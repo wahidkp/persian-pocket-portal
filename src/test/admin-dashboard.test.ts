@@ -130,23 +130,13 @@ describe("dashboard rules", () => {
     expect(snapshotStatus(s, false).emoji).toBe("🟢");
     expect(snapshotStatus(s, true).emoji).toBe("🟡");
   });
-  it("all dashboard callbacks require full or owner", () => {
+  it("dashboard-only callbacks require full or owner", () => {
     const limited = {
       level: "limited",
       status: "active",
       allowed_sections: ["services", "finance"],
     } as AdminRecord;
-    for (const action of [
-      "dash",
-      "rep",
-      "repc",
-      "health",
-      "hsrv",
-      "fstat",
-      "sstat",
-      "sstsrv",
-      "dnop",
-    ]) {
+    for (const action of ["dash", "health", "hsrv", "sstat", "sstsrv", "dnop"]) {
       expect(adminRequirement(`admin:${action}`)).toBe("full");
       expect(canAccess(limited, adminRequirement(`admin:${action}`))).toBe(false);
     }

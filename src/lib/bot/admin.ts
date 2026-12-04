@@ -124,7 +124,6 @@ import {
   getPaySettings,
   last4,
   listCards,
-  luhnValid,
   mapPayment,
   parseAmount,
   toLatinDigits,
@@ -797,13 +796,6 @@ const USER_SEARCH = M(
   ],
   tip("ارقام فارسی هم پذیرفته می‌شوند."),
 );
-const WALLET_SEARCH = M(
-  "👛 کیف پول کاربر",
-  "کاربر مورد نظر را جستجو کنید.",
-  [[R("🆔", "شناسه تلگرام", code("123456789")), R("👤", "نام کاربری", "@username")]],
-  tip("پس از جستجو وارد صفحه کیف پول کاربر می‌شوید."),
-);
-
 async function usersList(ctx: Context, filter: string, page: number) {
   let q = adminDb().from("apexnet_users").select("*", { count: "exact" });
   if (filter === "active" || filter === "blocked") q = q.eq("status", filter);
@@ -1086,14 +1078,33 @@ async function txList(
   if (r.error) throw new Error(r.error.message);
   const rows = (r.data ?? []).map(mapTransaction);
   const total = r.count ?? 0;
+  const isGlobalLedger = opts.base === "admin:ftx";
   await edit(
     ctx,
-    M(
-      opts.title,
-      opts.desc,
-      [countRows(total, opts.page, TX_PAGE)],
-      total ? tip("برای مشاهده جزئیات روی هر مورد بزنید.") : tip("تراکنشی ثبت نشده است."),
-    ),
+    total
+      ? M(
+          opts.title,
+          isGlobalLedger ? "فهرست همه‌ی تراکنش‌های مالی کاربران." : opts.desc,
+          [[R("📄", "صفحه", `${fa(opts.page + 1)} از ${fa(pages(total, TX_PAGE))}`)]],
+          tip(
+            isGlobalLedger
+              ? "برای دیدن جزئیات هر تراکنش، روی آن بزنید."
+              : "برای مشاهده جزئیات روی هر مورد بزنید.",
+          ),
+        )
+      : isGlobalLedger
+        ? M(
+            "ℹ️ تراکنشی ثبت نشده است",
+            undefined,
+            [],
+            tip("با ثبت اولین تراکنش، در همین‌جا نشان داده می‌شود."),
+          )
+        : M(
+            opts.title,
+            opts.desc,
+            [countRows(total, opts.page, TX_PAGE)],
+            tip("تراکنشی ثبت نشده است."),
+          ),
     txListKb(rows, {
       base: opts.base,
       backTo: opts.backTo,
@@ -1109,7 +1120,16 @@ async function txDetail(ctx: Context, id: string) {
     await adminDb().from("apexnet_wallet_transactions").select("*").eq("id", id).maybeSingle(),
   );
   if (!row)
-    return edit(ctx, M("ℹ️ تراکنش پیدا نشد", "تراکنش مورد نظر در سیستم وجود ندارد."), homeOnly());
+    return edit(
+      ctx,
+      M(
+        "ℹ️ تراکنش پیدا نشد",
+        "تراکنش مورد نظر در سیستم وجود ندارد.",
+        [],
+        tip("شناسهٔ تراکنش را بررسی کنید."),
+      ),
+      homeOnly(),
+    );
   const t = mapTransaction(row);
   const u = await findUser(t.userId);
   let description = esc(t.description);
@@ -1125,19 +1145,21 @@ async function txDetail(ctx: Context, id: string) {
   } else if (t.referenceId === "admin") description = "اصلاح موجودی توسط مدیر";
   await edit(
     ctx,
-    M("🧾 جزئیات تراکنش", "اطلاعات کامل تراکنش.", [
+    M(
+      "🧾 جزئیات تراکنش",
+      "اطلاعات کامل تراکنش.",
       [
-        R("🆔", "شناسه", code(t.id.slice(0, 8))),
-        R("🧾", "نوع", TXT[t.type] ?? t.type),
-        R("👤", "کاربر", u ? payUserName(u) : `#${t.userId}`),
-        R("📅", "تاریخ", when(t.createdAt)),
+        [
+          R("🆔", "شناسه", code(t.id.slice(0, 8))),
+          R("🧾", "نوع", TXT[t.type] ?? t.type),
+          R("👤", "کاربر", code(`#${u?.telegramId ?? t.userId}`)),
+          R("📅", "تاریخ", day(t.createdAt)),
+          R("💵", "مبلغ", money(t.amountToman)),
+          R("📝", "توضیحات", description || "—"),
+        ],
       ],
-      [
-        R("💵", "مبلغ", money(t.amountToman)),
-        R("👛", "موجودی پس از تراکنش", money(t.balanceAfterToman)),
-        R("📝", "توضیحات", description),
-      ],
-    ]),
+      tip("برای بررسی سابقهٔ کامل، پروفایل کاربر را ببینید."),
+    ),
     kb([["👤 اطلاعات کاربر", `admin:u:${t.userId}`]], [back("admin:ftx:0")]),
   );
 }
@@ -2315,7 +2337,7 @@ export function financeSummaryText(s: FinanceStats): string {
     [
       [
         R("💵", "فروش امروز", mOr(s.salesToday)),
-        R("⏳", "پرداخت در انتظار", `${nOr(s.pending)} (${mOr(s.pendingAmount)})`),
+        R("🟡", "پرداخت در انتظار", `${nOr(s.pending)} (${mOr(s.pendingAmount)})`),
         R("👛", "مجموع کیف پول‌ها", mOr(s.balances)),
         R("🔁", "بازگشت وجه این ماه", mOr(s.refundsMonth)),
         R("📈", "روند ۷ روز اخیر", trendAvailable ? sparkline(s.weekSales) : "—"),
@@ -2371,18 +2393,102 @@ async function financeHome(ctx: Context) {
 export function financeKb(): InlineKeyboard {
   return kb(
     [
-      [`${KEEP_ROW}💳 پرداخت‌ها`, "admin:fpend:0"],
-      ["🧾 تراکنش‌ها", "admin:ftxh"],
+      [`${KEEP_ROW}💳 پرداخت‌ها`, "admin:fpay:0"],
+      ["🧾 تراکنش‌ها", "admin:ftx:0"],
     ],
     [
       [`${KEEP_ROW}👛 کیف پول`, "admin:fw"],
       ["↩️ بازگشت وجه", "admin:fref:0"],
     ],
     [
-      [`${KEEP_ROW}📈 گزارش مالی`, "admin:frep"],
+      [`${KEEP_ROW}📈 گزارش مالی`, "admin:rep"],
       ["⚙️ تنظیمات کارت", "admin:paycfg"],
     ],
     [HOME],
+  );
+}
+
+export type WalletOverview = { balances: number; depositsToday: number; withdrawalsToday: number };
+export function walletOverviewText(s: WalletOverview): string {
+  return M(
+    "👛 کیف پول کاربران",
+    "وضعیت کلی موجودی کیف پول‌های تمام کاربران.",
+    [
+      [
+        R("👛", "مجموع موجودی", money(s.balances)),
+        R("💵", "مجموع واریزی‌های امروز", money(s.depositsToday)),
+        R("💵", "مجموع برداشت‌های امروز", money(s.withdrawalsToday)),
+      ],
+    ],
+    tip("برای شارژ یا کسر موجودی یک کاربر خاص، از پروفایل همان کاربر استفاده کنید."),
+  );
+}
+async function walletHome(ctx: Context) {
+  const [balances, todayRows] = await Promise.all([
+    sumCol("apexnet_users", "balance_toman", (q) => q),
+    adminDb()
+      .from("apexnet_wallet_transactions")
+      .select("amount_toman")
+      .gte("created_at", tehranMidnight())
+      .limit(100000),
+  ]);
+  const rows = unwrap(todayRows) as { amount_toman: number }[];
+  const depositsToday = rows.reduce((sum, row) => sum + Math.max(0, Number(row.amount_toman)), 0);
+  const withdrawalsToday = rows.reduce(
+    (sum, row) => sum + Math.abs(Math.min(0, Number(row.amount_toman))),
+    0,
+  );
+  await edit(
+    ctx,
+    walletOverviewText({ balances, depositsToday, withdrawalsToday }),
+    backOnly("admin:fin"),
+  );
+}
+
+async function refundList(ctx: Context, page: number) {
+  const [result, refundsMonth] = await Promise.all([
+    adminDb()
+      .from("apexnet_wallet_transactions")
+      .select("*", { count: "exact" })
+      .eq("type", "refund")
+      .order("created_at", { ascending: false })
+      .range(page * TX_PAGE, page * TX_PAGE + TX_PAGE - 1),
+    sumTx(["refund"], monthStart()).then(Math.abs),
+  ]);
+  if (result.error) throw new Error(result.error.message);
+  const rows = (result.data ?? []).map(mapTransaction);
+  const total = result.count ?? 0;
+  const text = total
+    ? M(
+        "↩️ بازگشت‌های وجه",
+        "فهرست سفارش‌هایی که لغو و مبلغشان بازگردانده شده است.",
+        [
+          [
+            R("🔁", "بازگشت این ماه", money(refundsMonth)),
+            R("📄", "صفحه", `${fa(page + 1)} از ${fa(pages(total, TX_PAGE))}`),
+          ],
+        ],
+        tip("هر بازگشت وجه از طریق لغو سفارش ثبت می‌شود."),
+      )
+    : M(
+        "ℹ️ هنوز بازگشت وجهی ثبت نشده است",
+        undefined,
+        [],
+        tip("با لغو اولین سفارش، در همین‌جا نشان داده می‌شود."),
+      );
+  await edit(
+    ctx,
+    text,
+    kb(
+      ...rows.map((t): Btn[] => [
+        [
+          `${KEEP_ROW}${txRowLabel(t)}`,
+          t.referenceId && isUuid(t.referenceId) ? `admin:o:${t.referenceId}` : `admin:tx:${t.id}`,
+        ],
+      ]),
+      finPager("admin:fref", page, total, TX_PAGE),
+      [back("admin:fin")],
+    ),
   );
 }
 
@@ -2817,11 +2923,11 @@ export function renewalNoticeKb(serviceId: string): InlineKeyboard {
 
 /** Card payment status as shown in the payments list: [emoji, label]. */
 export const PAY_LIST_STATUS: Record<string, [string, string]> = {
-  approved: ["✅", "پرداخت‌شده"],
-  pending: ["⏳", "در انتظار"],
-  rejected: ["❌", "ردشده"],
-  pending_receipt: ["⏳", "در انتظار رسید"],
-  expired: ["⌛", "منقضی"],
+  approved: ["✅", "تأییدشده"],
+  pending: ["🟡", "در انتظار"],
+  rejected: ["🔴", "ردشده"],
+  pending_receipt: ["🟡", "در انتظار رسید"],
+  expired: ["⚪", "منقضی"],
 };
 export const paymentListLabel = (status: string, publicId: string) => {
   const [e, l] = PAY_LIST_STATUS[status] ?? ["⚪", status];
@@ -2834,18 +2940,25 @@ export function paymentsListText(
   page: number,
   total: number,
 ): string {
+  if (!total)
+    return M(
+      "ℹ️ پرداختی ثبت نشده است",
+      undefined,
+      [],
+      tip("با ثبت اولین پرداخت کارت‌به‌کارت، در همین‌جا نشان داده می‌شود."),
+    );
   return M(
     "💳 پرداخت‌ها",
-    "فهرست همه‌ی پرداخت‌های کارت به کارت.",
+    "فهرست پرداخت‌های کارت‌به‌کارت کاربران.",
     [
       [
-        R("⏳", "در انتظار", pending),
+        R("🟡", "در انتظار", pending),
         R("✅", "تأییدشده", approved),
-        R("❌", "ردشده", rejected),
+        R("🔴", "ردشده", rejected),
         R("📄", "صفحه", `${fa(page + 1)} از ${fa(pages(total))}`),
       ],
     ],
-    total ? "👇 برای دیدن جزئیات، روی هر پرداخت بزنید." : tip("پرداختی ثبت نشده است."),
+    tip("برای بررسی رسید و تأیید یا رد، روی هر پرداخت بزنید."),
   );
 }
 export function paymentsListKb(
@@ -2859,14 +2972,19 @@ export function paymentsListKb(
   if ((page + 1) * PAGE < total) pager.push(["بعدی ➡️", `${base}:${page + 1}`]);
   if (pager[0]) pager[0] = [`${KEEP_ROW}${pager[0][0]}`, pager[0][1]];
   return kb(
+    [
+      [`${KEEP_ROW}🟡 در انتظار`, "admin:fpay:pending:0"],
+      ["✅ تأییدشده", "admin:fpay:approved:0"],
+    ],
+    [
+      [`${KEEP_ROW}🔴 ردشده`, "admin:fpay:rejected:0"],
+      ["همه", "admin:fpay:0"],
+    ],
     ...rows.map((p): Btn[] => [
       [`${KEEP_ROW}${paymentListLabel(p.status, p.public_id)}`, `admin:pay:${p.id}`],
     ]),
     pager,
-    [
-      [`${KEEP_ROW}🏠 منوی اصلی`, "admin:home"],
-      ["↩️ بازگشت", "admin:fin"],
-    ],
+    [back("admin:fin")],
   );
 }
 
@@ -2905,8 +3023,8 @@ async function paymentsList(ctx: Context, page: number, filter?: string) {
 /* ============ card-to-card review ============ */
 
 const REJECT_REASONS: Record<string, string> = {
-  inv: "رسید نامعتبر",
-  amt: "مبلغ نمی‌خواند",
+  inv: "رسید نامعتبر است",
+  amt: "مبلغ مطابقت ندارد",
   unpaid: "پرداخت نشده",
   dup: "رسید تکراری",
   card: "واریز به کارت دیگری",
@@ -2925,26 +3043,18 @@ async function adminName(telegramId: string | null): Promise<string> {
 const payUserName = (u: User | null) =>
   u ? esc(`${u.firstName} ${u.lastName ?? ""}`.trim()) : "—";
 async function alreadyHandled(ctx: Context, p: CardPayment) {
-  const verb =
-    p.status === "approved"
-      ? "تأیید شده"
-      : p.status === "rejected"
-        ? "رد شده"
-        : (STATUS_FA[p.status]?.[1] ?? p.status);
+  const verb = p.status === "approved" ? "تأیید" : p.status === "rejected" ? "رد" : "بررسی";
+  const reviewer = await adminName(p.reviewedBy);
+  const at = p.reviewedAt ? JTIME.format(p.reviewedAt) : "—";
   await edit(
     ctx,
     M(
-      "⚠️ این رسید قبلاً بررسی شده است",
-      undefined,
-      [
-        [
-          FR("🆔", "شناسه", code(p.publicId)),
-          FR("📌", "وضعیت", `${verb} توسط ${await adminName(p.reviewedBy)}`),
-        ],
-      ],
-      tip("دوباره ثبت نمی‌شود و موجودی تکراری اضافه نشد."),
+      "⚠️ قبلاً رسیدگی شده",
+      `این پرداخت را «${reviewer}» در ${at} ${verb} کرده است.`,
+      [],
+      tip("برای جزئیات دوباره وارد شوید."),
     ),
-    kb([["🧾 جزئیات", `admin:pay:${p.id}`]], [back("admin:fpend:0")]),
+    kb([["🧾 جزئیات پرداخت", `admin:pay:${p.id}`]], [back("admin:fpay:0")]),
   );
 }
 async function editAlerts(ctx: Context, p: CardPayment, caption: string) {
@@ -2961,81 +3071,72 @@ async function editAlerts(ctx: Context, p: CardPayment, caption: string) {
 async function paymentDetail(ctx: Context, id: string) {
   await expireStaleCardPayments();
   const p = await getCardPayment(id);
-  if (!p) return edit(ctx, CT("⚠️ پرداخت پیدا نشد", "این پرداخت وجود ندارد."), homeOnly());
-  const u = await findUser(p.userId);
+  if (!p)
+    return edit(
+      ctx,
+      M("ℹ️ پرداخت پیدا نشد", "این پرداخت وجود ندارد.", [], tip("شناسهٔ پرداخت را بررسی کنید.")),
+      homeOnly(),
+    );
+  const [u, card] = await Promise.all([findUser(p.userId), p.cardId ? getCard(p.cardId) : null]);
   const pending = p.status === "pending";
   const [se, sl] = PAY_LIST_STATUS[p.status] ?? ["⚪", esc(p.status)];
-  const rows = pending
-    ? [
-        FR("🆔", "شناسه", code(p.publicId)),
-        FR("👤", "کاربر", userLink(u)),
-        FR("🔢", "آیدی", u ? code(u.telegramId) : "—"),
-        FR("💰", "مبلغ", money(p.amount)),
-        FR("💳", "روش", "کارت‌به‌کارت"),
-        FR("🎯", "بابت", "شارژ کیف‌پول"),
-        FR("⏱", "زمان ثبت", when(p.createdAt)),
-        FR("📎", "رسید", p.receiptFileId ? "با دکمه‌ی «🖼️ مشاهده رسید»" : "—"),
-      ]
-    : [
-        FR("🆔", "شناسه", code(p.publicId)),
-        FR("👤", "کاربر", userLink(u)),
-        FR("🎯", "نوع", "شارژ کیف‌پول"),
-        FR("💰", "مبلغ", money(p.amount)),
-        FR("💳", "روش", "کارت‌به‌کارت"),
-        FR("📌", "وضعیت", `${se} ${sl}`),
-        p.reviewedBy
-          ? FR(
-              "👮",
-              p.status === "rejected" ? "ردکننده" : "تأییدکننده",
-              await adminName(p.reviewedBy),
-            )
-          : null,
-        p.rejectReason && p.status === "rejected" ? FR("📝", "دلیل", esc(p.rejectReason)) : null,
-        FR("⏱", "زمان", when(p.reviewedAt ?? p.createdAt)),
-      ];
   await edit(
     ctx,
     M(
-      pending ? "🧾 رسید پرداخت" : "🧾 جزئیات تراکنش",
-      undefined,
-      [rows],
+      "🧾 جزئیات پرداخت",
+      "اطلاعات کامل این پرداخت کارت‌به‌کارت.",
+      [
+        [
+          FR("🆔", "پرداخت", code(p.publicId)),
+          FR("👤", "کاربر", userLink(u)),
+          FR("💰", "مبلغ", money(p.amount)),
+          FR("💳", "کارت مقصد", card ? `${esc(card.bank)} · ${last4(card.cardNumber)}` : "—"),
+          FR(se, "وضعیت", sl),
+          FR("📅", "ثبت", when(p.createdAt)),
+          p.rejectReason && p.status === "rejected" ? FR("📝", "دلیل", esc(p.rejectReason)) : null,
+        ],
+      ],
       tip(
         pending
-          ? "مبلغ و زمان رسید را با حساب بانکی تطبیق دهید."
-          : "تغییرات موجودی در تاریخچه‌ی کاربر هم ثبت شده است.",
+          ? "رسید را بررسی و تأیید یا رد کنید."
+          : "برای بررسی سابقه، پروفایل کاربر را ببینید.",
       ),
     ),
     kb(
       pending
         ? [
-            [`${KEEP_ROW}✅ تأیید`, `admin:payokc:${p.id}`],
+            [`${KEEP_ROW}✅ تأیید`, `admin:payok:${p.id}`],
             ["❌ رد", `admin:payno:${p.id}`],
           ]
         : [],
-      [
-        p.receiptFileId ? [`${KEEP_ROW}🖼️ مشاهده رسید`, `admin:payimg:${p.id}`] : null,
-        ["👤 پروفایل کاربر", `admin:u:${p.userId}`],
-      ],
-      [back(pending ? "admin:fpend:0" : "admin:ftxh")],
+      p.receiptFileId ? [[`${KEEP_ROW}🖼️ مشاهده رسید`, `admin:payimg:${p.id}`]] : [],
+      [back("admin:fpay:0")],
     ),
   );
 }
 async function approveConfirm(ctx: Context, id: string) {
   const p = await getCardPayment(id);
-  if (!p) return edit(ctx, CT("⚠️ پرداخت پیدا نشد", "این پرداخت وجود ندارد."), homeOnly());
+  if (!p)
+    return edit(
+      ctx,
+      M("ℹ️ پرداخت پیدا نشد", "این پرداخت وجود ندارد.", [], tip("شناسهٔ پرداخت را بررسی کنید.")),
+      homeOnly(),
+    );
   if (p.status !== "pending") return alreadyHandled(ctx, p);
   const u = await findUser(p.userId);
   await edit(
     ctx,
-    CT(
-      "✅ تأیید پرداخت",
-      "مبلغ زیر به کیف پول کاربر اضافه می‌شود.",
+    M(
+      "⚠️ تأیید پرداخت",
+      "لطفاً جزئیات را بررسی و تأیید کنید.",
       [
-        CL("👤", "کاربر", payUserName(u)),
-        CL("💰", "مبلغ", money(p.amount)),
-        CL("👛", "موجودی بعد از شارژ", u ? money(u.balanceToman + p.amount) : "—"),
+        [
+          FR("👤", "کاربر", payUserName(u)),
+          FR("💰", "مبلغ", money(p.amount)),
+          FR("🧾", "کد پیگیری", p.trackingCode ? code(p.trackingCode) : code(p.publicId)),
+        ],
       ],
-      tip("این عملیات در لاگ ثبت می‌شود."),
+      tip("با تأیید، مبلغ خودکار به کیف پول کاربر اضافه می‌شود."),
     ),
     kb([
       ["✅ بله، تأیید می‌کنم", `admin:payokc:${p.id}`],
@@ -3073,29 +3174,25 @@ async function approvePayment(ctx: Context, id: string, adminId: string) {
     : false;
   const text = M(
     "✅ پرداخت تأیید شد",
-    undefined,
+    "مبلغ زیر به کیف پول کاربر اضافه می‌شود.",
     [
       [
-        FR("🆔", "شناسه", code(p.publicId)),
         FR("👤", "کاربر", userLink(u)),
         FR("💰", "مبلغ", money(p.amount)),
-        FR("💳", "موجودی قبل", money(after - p.amount)),
-        FR("💳", "موجودی بعد", `<b>${money(after)}</b>`),
-        FR("⏱", "زمان", when(new Date())),
+        FR("👛", "موجودی بعد از شارژ", money(after)),
+        FR("🕐", "زمان", when(new Date())),
       ],
     ],
     delivered
-      ? tip("پیام تأیید برای کاربر ارسال شد.")
-      : warn(
-          "پرداخت ثبت شد ولی پیام به کاربر نرسید؛ احتمالاً ربات را بلاک کرده است. موجودی او بدون مشکل شارژ شد.",
-        ),
+      ? tip("این عملیات در لاگ ثبت می‌شود.")
+      : warn("پرداخت ثبت شد ولی پیام به کاربر نرسید؛ موجودی او بدون مشکل شارژ شد."),
   );
   await editAlerts(ctx, p, text);
   if (!p.adminAlerts.some((a) => a.message_id === (ctx.callbackQuery?.message as any)?.message_id))
     await edit(
       ctx,
       text,
-      kb([[`${KEEP_ROW}👤 پروفایل کاربر`, `admin:u:${p.userId}`], back("admin:fpend:0")]),
+      kb([[`${KEEP_ROW}👤 پروفایل کاربر`, `admin:u:${p.userId}`], back("admin:fpay:0")]),
     );
 }
 async function rejectPayment(ctx: Context, id: string, adminId: string, reason: string) {
@@ -3138,10 +3235,16 @@ async function rejectPayment(ctx: Context, id: string, adminId: string, reason: 
         )
     : false;
   const text = M(
-    "❌ رسید رد شد",
+    "❌ پرداخت رد شد",
     undefined,
-    [[FR("🆔", "شناسه", code(p.publicId)), FR("📝", "دلیل", esc(reason))]],
-    delivered ? tip("پیام رد برای کاربر ارسال شد.") : warn("رسید رد شد ولی پیام به کاربر نرسید."),
+    [
+      [
+        FR("👤", "کاربر", userLink(u)),
+        FR("💰", "مبلغ", money(p.amount)),
+        FR("📝", "دلیل", esc(reason)),
+      ],
+    ],
+    delivered ? tip("دلیل برای کاربر ارسال شد.") : warn("پرداخت رد شد ولی پیام به کاربر نرسید."),
   );
   await editAlerts(ctx, p, text);
   const fromAlert = p.adminAlerts.some(
@@ -3151,7 +3254,7 @@ async function rejectPayment(ctx: Context, id: string, adminId: string, reason: 
     await edit(
       ctx,
       text,
-      kb([[`${KEEP_ROW}👤 پروفایل کاربر`, `admin:u:${p.userId}`], back("admin:fpend:0")]),
+      kb([[`${KEEP_ROW}👤 پروفایل کاربر`, `admin:u:${p.userId}`], back("admin:fpay:0")]),
     );
 }
 
@@ -3165,41 +3268,55 @@ const BANKS: Record<string, string> = {
   saman: "سامان",
   other: "سایر",
 };
+const maskCard = (num: string) =>
+  `•••• ${num.slice(-4).replace(/\d/g, (d) => String.fromCharCode(0x06f0 + Number(d)))}`;
+
 async function payConfig(ctx: Context) {
   const [s, cards] = await Promise.all([getPaySettings(), listCards()]);
+  const card = cards[0] ?? null;
+  if (!card) {
+    await edit(
+      ctx,
+      M(
+        "⚙️ تنظیمات کارت پذیرنده",
+        "هنوز کارتی برای دریافت پرداخت ثبت نشده است.",
+        [],
+        tip("با دکمهٔ زیر، کارت خود را ثبت کنید."),
+      ),
+      kb([["➕ ثبت کارت", "admin:cardadd"]], [back("admin:fin")]),
+    );
+    return;
+  }
+  const active = s.cardEnabled && card.enabled;
   await edit(
     ctx,
     M(
-      "⚙️ روش‌های پرداخت",
-      "تعیین کنید کاربران چطور کیف‌پول را شارژ کنند.",
+      "⚙️ تنظیمات کارت پذیرنده",
+      "اطلاعات کارت دریافت پرداخت و قوانین سفارش را مدیریت کنید.",
       [
         [
-          FR("💳", "کارت‌به‌کارت", s.cardEnabled ? "🟢 فعال" : "🔴 غیرفعال"),
-          FR("🗂", "کارت‌های فعال", fa(cards.filter((c) => c.enabled).length)),
-          FR("📉", "حداقل شارژ", money(s.minAmount)),
-          FR("📈", "حداکثر شارژ", money(s.maxAmount)),
-          FR("⏱", "مهلت ارسال رسید", `${fa(s.windowMinutes)} دقیقه`),
+          FR("💳", "شماره کارت", maskCard(card.cardNumber)),
+          FR("👤", "صاحب کارت", esc(card.ownerName)),
+          FR(active ? "🟢" : "⚪", "وضعیت", active ? "فعال" : "غیرفعال"),
+          FR("📉", "حداقل سفارش", money(s.minAmount)),
+          FR("📈", "حداکثر سفارش", money(s.maxAmount)),
+          FR("⏳", "مهلت پرداخت", `${fa(s.windowMinutes)} دقیقه`),
         ],
       ],
-      tip(
-        s.cardEnabled
-          ? "با خاموش‌کردن کارت‌به‌کارت، شارژ کیف‌پول برای کاربران بسته می‌شود."
-          : "شارژ کیف‌پول الان برای کاربران بسته است.",
-      ),
+      tip("کاربران این کارت را برای واریز می‌بینند."),
     ),
     kb(
       [
-        [`${KEEP_ROW}💳 کارت‌ها`, "admin:cards"],
-        ["➕ افزودن کارت", "admin:cardadd"],
+        [`${KEEP_ROW}✏️ ویرایش کارت`, `admin:cardedit:${card.id}`],
+        card.enabled
+          ? ["⚪ غیرفعال کردن", `admin:cardtg:${card.id}`]
+          : ["🟢 فعال کردن", `admin:cardtg:${card.id}`],
       ],
       [
-        [`${KEEP_ROW}📉 حداقل شارژ`, "admin:paymin"],
-        ["📈 حداکثر شارژ", "admin:paymax"],
+        [`${KEEP_ROW}📉 حداقل`, "admin:paymin"],
+        ["📈 حداکثر", "admin:paymax"],
       ],
-      [
-        [`${KEEP_ROW}⏱ مهلت رسید`, "admin:paywin"],
-        s.cardEnabled ? ["🔴 خاموش‌کردن", "admin:paytg"] : ["🟢 روشن‌کردن", "admin:paytg"],
-      ],
+      [["⏳ مهلت پرداخت", "admin:paywin"]],
       [back("admin:fin")],
     ),
   );
@@ -3247,11 +3364,18 @@ async function cardDetail(ctx: Context, c: Card) {
   );
 }
 const cardConfirmText = (num: string, owner: string, bank: string) =>
-  CT("✅ کارت ذخیره شود؟", [
-    CL("💳", "شماره کارت", cpCode(num)),
-    CL("👤", "صاحب کارت", esc(owner)),
-    CL("🏦", "بانک", esc(bank)),
-  ]);
+  M(
+    "✅ کارت ذخیره شود؟",
+    undefined,
+    [
+      [
+        FR("💳", "شماره کارت", maskCard(num)),
+        FR("👤", "صاحب کارت", esc(owner)),
+        FR("🏦", "بانک", esc(bank)),
+      ],
+    ],
+    tip("بعد از ذخیره، این کارت برای دریافت پرداخت نمایش داده می‌شود."),
+  );
 const bankKb = () =>
   kb(
     [
@@ -3309,18 +3433,18 @@ async function cardRoute(
       }
       await edit(
         ctx,
-        M("❌ دلیل رد رسید", "دلیل را انتخاب کنید تا برای کاربر ارسال شود.", [
-          [FR("🆔", "شناسه", code(p.publicId))],
-        ]),
+        M(
+          "❌ رد پرداخت",
+          "دلیل رد را انتخاب کنید.",
+          [],
+          tip("دلیل انتخاب‌شده مستقیم برای کاربر ارسال می‌شود."),
+        ),
         kb(
           [
-            [`${KEEP_ROW}رسید نامعتبر`, `admin:paynord:${p.id}:inv`],
-            ["مبلغ نمی‌خواند", `admin:paynord:${p.id}:amt`],
+            [`${KEEP_ROW}💰 مبلغ مطابقت ندارد`, `admin:paynor:${p.id}:amt`],
+            ["🧾 رسید نامعتبر است", `admin:paynor:${p.id}:inv`],
           ],
-          [
-            [`${KEEP_ROW}پرداخت نشده`, `admin:paynord:${p.id}:unpaid`],
-            ["رسید تکراری", `admin:paynord:${p.id}:dup`],
-          ],
+          [[`${KEEP_ROW}💳 واریز به کارت دیگری`, `admin:paynor:${p.id}:card`]],
           [["✏️ دلیل دلخواه", `admin:payrc:${p.id}`]],
           [back(`admin:pay:${p.id}`)],
         ),
@@ -3338,16 +3462,22 @@ async function cardRoute(
       const u = await findUser(p.userId);
       await edit(
         ctx,
-        CT(
+        M(
           "⚠️ تأیید رد پرداخت",
-          "لطفاً جزئیات را بررسی و تأیید کنید. این دلیل برای کاربر ارسال می‌شود.",
+          "پرداخت زیر رد شود؟ دلیل برای کاربر ارسال می‌شود.",
           [
-            CL("👤", "کاربر", payUserName(u)),
-            CL("💰", "مبلغ", money(p.amount)),
-            CL("📝", "دلیل", esc(REJECT_REASONS[c]!)),
+            [
+              FR("👤", "کاربر", payUserName(u)),
+              FR("💰", "مبلغ", money(p.amount)),
+              FR("📝", "دلیل", esc(REJECT_REASONS[c]!)),
+            ],
           ],
+          tip("پس از تأیید، این دلیل برای کاربر ارسال می‌شود."),
         ),
-        kb([["✅ بله، تأیید می‌کنم", `admin:paynord:${p.id}:${c}`]], [back(`admin:payno:${p.id}`)]),
+        kb(
+          [["❌ بله، رد کن", `admin:paynord:${p.id}:${c}`]],
+          [["↩️ انصراف", `admin:payno:${p.id}`]],
+        ),
       );
       return true;
     }
@@ -3359,12 +3489,7 @@ async function cardRoute(
       if (isUuid(b))
         await ask(
           `admin:payrsn:${b}`,
-          M(
-            "✏️ دلیل دلخواه",
-            "متن دلیل را بفرستید (حداکثر ۲۰۰ حرف).",
-            [],
-            tip("این متن عیناً برای کاربر ارسال می‌شود."),
-          ),
+          M("✏️ دلیل رد", "دلیل را بنویسید و بفرستید.", [], tip("حداکثر ۲۰۰ کاراکتر.")),
         );
       return true;
     case "paynocustok": {
@@ -3418,27 +3543,24 @@ async function cardRoute(
     case "paymin":
       await ask(
         "admin:paymin",
-        CT(
-          "📉 حداقل شارژ",
-          "حداقل مبلغ شارژ را به تومان بفرستید.",
-          tip("باید کمتر از حداکثر باشد."),
-        ),
+        M("📉 حداقل سفارش", "حداقل مبلغ سفارش را به تومان بفرستید.", [], tip("مثال: 50000")),
       );
       return true;
     case "paymax":
       await ask(
         "admin:paymax",
-        CT(
-          "📈 حداکثر شارژ",
-          "حداکثر مبلغ شارژ را به تومان بفرستید.",
-          tip("باید بیشتر از حداقل باشد."),
-        ),
+        M("📈 حداکثر سفارش", "حداکثر مبلغ سفارش را به تومان بفرستید.", [], tip("مثال: 5000000")),
       );
       return true;
     case "paywin":
       await ask(
         "admin:paywin",
-        CT("⏳ مهلت پرداخت", "مهلت پرداخت را به دقیقه بفرستید.", tip("بین ۵ تا ۱۸۰ دقیقه.")),
+        M(
+          "⏳ مهلت پرداخت",
+          "مهلت پرداخت را به دقیقه بفرستید.",
+          [],
+          tip("بین ۵ تا ۱۸۰ دقیقه؛ مثال: 30"),
+        ),
       );
       return true;
     case "cards":
@@ -3452,9 +3574,10 @@ async function cardRoute(
     case "cardadd":
       await ask(
         "admin:cardnum",
-        CT(
-          "➕ افزودن کارت",
+        M(
+          "💳 شماره کارت",
           "شماره‌ی ۱۶ رقمی کارت را بفرستید.",
+          [],
           tip("با اعداد فارسی یا انگلیسی، بدون فاصله."),
         ),
       );
@@ -3463,11 +3586,12 @@ async function cardRoute(
       const card = isUuid(b) ? await getCard(b!) : null;
       if (card)
         await ask(
-          `admin:cardown:${card.id}`,
-          CT(
-            "✏️ ویرایش کارت",
-            "نام جدید صاحب کارت را بنویسید.",
-            CL("👤", "نام فعلی", esc(card.ownerName)),
+          `admin:cardnum:${card.id}`,
+          M(
+            "💳 شماره کارت",
+            "شماره‌ی ۱۶ رقمی کارت را بفرستید.",
+            [],
+            tip("با اعداد فارسی یا انگلیسی، بدون فاصله."),
           ),
         );
       return true;
@@ -3480,14 +3604,15 @@ async function cardRoute(
       if (card.enabled) {
         await edit(
           ctx,
-          CT(
-            "⚠️ غیرفعال کردن کارت",
-            `آیا از غیرفعال کردن کارت ${esc(card.bank)} · ${last4(card.cardNumber)} مطمئن هستید؟`,
-            tip("هر وقت می‌توانید دوباره فعالش کنید."),
+          M(
+            "⚠️ غیرفعالسازی کارت",
+            `کارت ${esc(card.bank)} · ${last4(card.cardNumber)} غیرفعال شود؟ کاربران دیگر نمی‌توانند با این کارت پرداخت کنند.`,
+            [],
+            tip("می‌توانید بعداً دوباره فعالش کنید."),
           ),
           kb([
             ["⚪ تأیید غیرفعال‌سازی", `admin:cardtgoff:${card.id}`],
-            ["❌ انصراف", `admin:card:${card.id}`],
+            ["❌ انصراف", "admin:paycfg"],
           ]),
         );
         return true;
@@ -3503,7 +3628,7 @@ async function cardRoute(
         enabled: !card.enabled,
         last4: last4(card.cardNumber),
       });
-      await cardDetail(ctx, { ...card, enabled: !card.enabled });
+      await payConfig(ctx);
       return true;
     }
     case "cardtgoff": {
@@ -3520,7 +3645,16 @@ async function cardRoute(
         enabled: false,
         last4: last4(card.cardNumber),
       });
-      await cardDetail(ctx, { ...card, enabled: false });
+      await edit(
+        ctx,
+        M(
+          "✅ کارت غیرفعال شد",
+          undefined,
+          [],
+          tip("تا فعالسازی دوباره، کاربران این کارت را نمی‌بینند."),
+        ),
+        kb([back("admin:paycfg")]),
+      );
       return true;
     }
     case "carddel":
@@ -3574,61 +3708,132 @@ async function cardRoute(
     }
     case "cardbk": {
       const me = adminUserId ? await findUser(adminUserId) : null;
-      const m = me?.chatState?.match(/^admin:cardbank:(\d{16}):(.+)$/);
-      if (!m || !BANKS[b ?? ""]) {
+      const live = me?.chatStateExpiresAt && me.chatStateExpiresAt.getTime() > Date.now();
+      const add = live ? me?.chatState?.match(/^admin:cardbank:(\d{16}):(.+)$/) : null;
+      const editDraft = live
+        ? me?.chatState?.match(/^admin:cardbank:([0-9a-f-]{36}):(\d{16}):(.+)$/i)
+        : null;
+      const num = add?.[1] ?? editDraft?.[2];
+      const encodedOwner = add?.[2] ?? editDraft?.[3];
+      if (!num || !encodedOwner || !BANKS[b ?? ""]) {
         await edit(
           ctx,
-          CT("⌛ زمان عملیات تمام شد", "دوباره از افزودن کارت شروع کنید."),
-          kb([["➕ افزودن کارت", "admin:cardadd"]]),
+          M(
+            "⌛ زمان عملیات تمام شد",
+            "دوباره از ثبت کارت شروع کنید.",
+            [],
+            tip("از دکمهٔ «➕ ثبت کارت» دوباره شروع کنید."),
+          ),
+          kb([["➕ ثبت کارت", "admin:cardadd"]]),
         );
         return true;
       }
-      const owner = decodeURIComponent(m[2]!);
-      await setChatState(
-        adminUserId!,
-        `admin:cardconf:${m[1]}:${encodeURIComponent(owner)}:${encodeURIComponent(BANKS[b!]!)}`,
-      );
+      const owner = decodeURIComponent(encodedOwner);
+      const state = editDraft?.[1]
+        ? `admin:cardconf:${editDraft[1]}:${num}:${encodedOwner}:${encodeURIComponent(BANKS[b!]!)}`
+        : `admin:cardconf:${num}:${encodedOwner}:${encodeURIComponent(BANKS[b!]!)}`;
+      await setChatState(adminUserId!, state);
       await edit(
         ctx,
-        cardConfirmText(m[1]!, owner, BANKS[b!]!),
+        cardConfirmText(num, owner, BANKS[b!]!),
         kb([["✅ ذخیره", "admin:cardsave"], CANCEL]),
       );
       return true;
     }
     case "cardsave": {
       const me = adminUserId ? await findUser(adminUserId) : null;
-      const m = me?.chatState?.match(/^admin:cardconf:(\d{16}):([^:]+):([^:]+)$/);
-      if (adminUserId) await setChatState(adminUserId, null);
-      if (!m) {
+      const live = me?.chatStateExpiresAt && me.chatStateExpiresAt.getTime() > Date.now();
+      const add = live ? me?.chatState?.match(/^admin:cardconf:(\d{16}):([^:]+):([^:]+)$/) : null;
+      const editDraft = live
+        ? me?.chatState?.match(/^admin:cardconf:([0-9a-f-]{36}):(\d{16}):([^:]+):([^:]+)$/i)
+        : null;
+      const num = add?.[1] ?? editDraft?.[2];
+      const encodedOwner = add?.[2] ?? editDraft?.[3];
+      const encodedBank = add?.[3] ?? editDraft?.[4];
+      if (!num || !encodedOwner || !encodedBank) {
         await edit(
           ctx,
-          CT("⌛ زمان عملیات تمام شد", "دوباره از افزودن کارت شروع کنید."),
-          kb([["➕ افزودن کارت", "admin:cardadd"]]),
+          M(
+            "⌛ زمان عملیات تمام شد",
+            "دوباره از ثبت کارت شروع کنید.",
+            [],
+            tip("از دکمهٔ «➕ ثبت کارت» دوباره شروع کنید."),
+          ),
+          kb([["➕ ثبت کارت", "admin:cardadd"]]),
         );
         return true;
       }
-      const cards = await listCards();
-      const row = unwrap(
-        await adminDb()
-          .from("apexnet_payment_cards" as any)
-          .insert({
-            card_number: m[1],
-            owner_name: decodeURIComponent(m[2]!),
-            bank: decodeURIComponent(m[3]!),
-            sort_order: cards.length,
-          })
-          .select("*")
-          .single(),
-      ) as any;
-      await audit(adminId, "card_add", "card", row.id, { last4: last4(m[1]) });
+      const values = {
+        card_number: num,
+        owner_name: decodeURIComponent(encodedOwner),
+        bank: decodeURIComponent(encodedBank),
+      };
+      let row: any;
+      if (editDraft?.[1]) {
+        row = unwrap(
+          await adminDb()
+            .from("apexnet_payment_cards" as any)
+            .update(values)
+            .eq("id", editDraft[1])
+            .select("*")
+            .single(),
+        );
+      } else {
+        const cards = await listCards();
+        row = unwrap(
+          await adminDb()
+            .from("apexnet_payment_cards" as any)
+            .insert({ ...values, sort_order: cards.length })
+            .select("*")
+            .single(),
+        );
+      }
+      await updatePaySettings({ card_enabled: true });
+      await setChatState(adminUserId!, null);
+      await audit(adminId, editDraft?.[1] ? "card_edit" : "card_add", "card", row.id, {
+        last4: last4(num),
+      });
       await edit(
         ctx,
-        CT("✅ کارت ذخیره شد", `کارت ${esc(decodeURIComponent(m[3]!))} · ${last4(m[1])} اضافه شد.`),
-        kb([["💳 کارت‌ها", "admin:cards"]], [back("admin:paycfg"), HOME]),
+        M(
+          "✅ کارت ذخیره شد",
+          undefined,
+          [
+            [
+              FR("🏦", "بانک", esc(values.bank)),
+              FR("💳", "شماره", maskCard(num)),
+              FR("👤", "صاحب کارت", esc(values.owner_name)),
+            ],
+          ],
+          tip("این کارت از الان برای پرداخت‌های جدید نمایش داده می‌شود."),
+        ),
+        kb([back("admin:paycfg")]),
       );
       return true;
     }
   }
+  return null;
+}
+
+export type CardSettingKind = "min" | "max" | "window";
+export function validRejectionReason(reason: string): boolean {
+  const length = reason.trim().length;
+  return length >= 1 && length <= 200;
+}
+export function parseCardNumberInput(input: string): string | null {
+  const digits = toLatinDigits(input.trim());
+  return /^\d{16}$/.test(digits) ? digits : null;
+}
+export function cardSettingError(
+  kind: CardSettingKind,
+  value: number | null,
+  min: number,
+  max: number,
+): string | null {
+  if (value === null || value <= 0) return "یک عدد مثبت بفرستید.";
+  if (kind === "min" && value >= max) return "حداقل باید کمتر از حداکثر باشد.";
+  if (kind === "max" && value <= min) return "حداکثر باید بیشتر از حداقل باشد.";
+  if (kind === "window" && (value < 5 || value > 180)) return "مهلت باید بین ۵ تا ۱۸۰ دقیقه باشد.";
   return null;
 }
 
@@ -3644,10 +3849,10 @@ async function cardText(
   let m: RegExpMatchArray | null;
   if ((m = state.match(/^admin:payrsn:([0-9a-f-]{36})$/i))) {
     const reason = text.trim();
-    if (!reason || reason.length > 200) {
+    if (!validRejectionReason(reason)) {
       await say(
         ctx,
-        M("⚠️ متن بیش از حد طولانی است", "لطفاً دلیل را کوتاه‌تر (تا ۲۰۰ حرف) بفرستید."),
+        M("⚠️ دلیل نامعتبر", "دلیل باید بین ۱ تا ۲۰۰ کاراکتر باشد.", [], tip("دوباره بفرستید.")),
         cancelOnly(),
       );
       return true;
@@ -3670,83 +3875,155 @@ async function cardText(
     );
     await say(
       ctx,
-      CT(
+      M(
         "⚠️ تأیید رد پرداخت",
-        "لطفاً جزئیات را بررسی و تأیید کنید. این دلیل برای کاربر ارسال می‌شود.",
+        "پرداخت زیر رد شود؟ دلیل برای کاربر ارسال می‌شود.",
         [
-          CL("👤", "کاربر", payUserName(payUser)),
-          CL("💰", "مبلغ", money(pendingPayment.amount)),
-          CL("📝", "دلیل", esc(reason)),
+          [
+            FR("👤", "کاربر", payUserName(payUser)),
+            FR("💰", "مبلغ", money(pendingPayment.amount)),
+            FR("📝", "دلیل", esc(reason)),
+          ],
         ],
+        tip("پس از تأیید، این دلیل برای کاربر ارسال می‌شود."),
       ),
-      kb([["✅ بله، تأیید می‌کنم", `admin:paynocustok:${m[1]}`]], [back(`admin:payno:${m[1]}`)]),
+      kb([["❌ بله، رد کن", `admin:paynocustok:${m[1]}`]], [["↩️ انصراف", `admin:payno:${m[1]}`]]),
     );
     return true;
   }
   if (state === "admin:paymin" || state === "admin:paymax" || state === "admin:paywin") {
     const n = parseAmount(text);
-    const s = await getPaySettings();
-    const bad = (msg: string) =>
-      say(ctx, CT("⚠️ مقدار نامعتبر", msg, tip("فقط عدد بفرستید.")), cancelOnly()).then(() => true);
-    if (n == null || n <= 0) return bad("یک عدد مثبت بفرستید.");
-    if (state === "admin:paymin" && n >= s.maxAmount)
-      return bad(`حداقل باید کمتر از ${money(s.maxAmount)} باشد.`);
-    if (state === "admin:paymax" && n <= s.minAmount)
-      return bad(`حداکثر باید بیشتر از ${money(s.minAmount)} باشد.`);
-    if (state === "admin:paywin" && (n < 5 || n > 180))
-      return bad("مهلت باید بین ۵ تا ۱۸۰ دقیقه باشد.");
+    const settings = await getPaySettings();
+    const kind: CardSettingKind =
+      state === "admin:paymin" ? "min" : state === "admin:paymax" ? "max" : "window";
+    const error = cardSettingError(kind, n, settings.minAmount, settings.maxAmount);
+    if (error) {
+      await say(
+        ctx,
+        M(
+          "⚠️ مقدار نامعتبر",
+          error,
+          [],
+          tip(kind === "window" ? "دوباره بفرستید، مثال: 30" : "عدد دیگری بفرستید."),
+        ),
+        cancelOnly(),
+      );
+      return true;
+    }
+    const value = n!;
     const col =
-      state === "admin:paymin"
+      kind === "min"
         ? "min_amount_toman"
-        : state === "admin:paymax"
+        : kind === "max"
           ? "max_amount_toman"
           : "pay_window_minutes";
-    await updatePaySettings({ [col]: n });
+    await updatePaySettings({ [col]: value });
     await done();
-    await audit(adminId, "card_settings", "settings", "payment", { [col]: n });
+    await audit(adminId, "card_settings", "settings", "payment", { [col]: value });
+    const label =
+      kind === "min"
+        ? "حداقل سفارش جدید"
+        : kind === "max"
+          ? "حداکثر سفارش جدید"
+          : "مهلت پرداخت جدید";
+    const emoji = kind === "min" ? "📉" : kind === "max" ? "📈" : "⏳";
     await say(
       ctx,
-      CT("✅ تنظیمات ذخیره شد", "مقدار جدید اعمال شد."),
-      kb([["💳 کارت‌ها و تنظیمات", "admin:paycfg"]], [HOME]),
+      M(
+        "✅ تنظیمات ذخیره شد",
+        undefined,
+        [[FR(emoji, label, kind === "window" ? `${fa(value)} دقیقه` : money(value))]],
+        tip(kind === "window" ? "از پرداخت بعدی اعمال می‌شود." : "از سفارش بعدی اعمال می‌شود."),
+      ),
+      kb([back("admin:paycfg")]),
     );
     return true;
   }
-  if (state === "admin:cardnum") {
-    const num = toLatinDigits(text).replace(/[\s-]/g, "");
-    if (!/^\d{16}$/.test(num) || !luhnValid(num)) {
-      await say(ctx, CT("⚠️ شماره کارت نامعتبر", "شماره‌ی کارت باید ۱۶ رقم باشد."), cancelOnly());
+
+  const editNum = state.match(/^admin:cardnum:([0-9a-f-]{36})$/i);
+  if (state === "admin:cardnum" || editNum) {
+    const num = parseCardNumberInput(text);
+    if (!num) {
+      await say(
+        ctx,
+        M(
+          "⚠️ شماره کارت نامعتبر",
+          "شماره‌ی کارت باید ۱۶ رقم باشد.",
+          [],
+          tip("فقط عدد، بدون فاصله یا خط فاصله."),
+        ),
+        cancelOnly(),
+      );
       return true;
     }
-    await setChatState(admin.id, `admin:cardowner:${num}`);
+    await setChatState(
+      admin.id,
+      editNum?.[1] ? `admin:cardowner:${editNum[1]}:${num}` : `admin:cardowner:${num}`,
+    );
     await say(
       ctx,
-      CT("👤 نام صاحب کارت", "نام و نام خانوادگی صاحب کارت را بنویسید."),
+      M(
+        "👤 نام صاحب کارت",
+        "نام و نام خانوادگی صاحب کارت را بنویسید.",
+        [],
+        tip("دقیقاً مطابق نام ثبت‌شده روی کارت باشد."),
+      ),
       cancelOnly(),
     );
     return true;
   }
-  if ((m = state.match(/^admin:cardowner:(\d{16})$/))) {
+
+  const editOwner = state.match(/^admin:cardowner:([0-9a-f-]{36}):(\d{16})$/i);
+  const addOwner = state.match(/^admin:cardowner:(\d{16})$/);
+  if (editOwner || addOwner) {
     const owner = text.trim().slice(0, 80);
     if (!owner) return true;
-    await setChatState(admin.id, `admin:cardbank:${m[1]}:${encodeURIComponent(owner)}`);
-    await say(ctx, CT("🏦 بانک", "نام بانک را بنویسید یا انتخاب کنید."), bankKb());
-    return true;
-  }
-  if ((m = state.match(/^admin:cardbank:(\d{16}):(.+)$/))) {
-    const bank = text.trim().slice(0, 40);
-    if (!bank) return true;
-    const owner = decodeURIComponent(m[2]!);
+    const editId = editOwner?.[1];
+    const num = editOwner?.[2] ?? addOwner?.[1] ?? "";
+    if (!num) return true;
     await setChatState(
       admin.id,
-      `admin:cardconf:${m[1]}:${encodeURIComponent(owner)}:${encodeURIComponent(bank)}`,
+      editId
+        ? `admin:cardbank:${editId}:${num}:${encodeURIComponent(owner)}`
+        : `admin:cardbank:${num}:${encodeURIComponent(owner)}`,
     );
     await say(
       ctx,
-      cardConfirmText(m[1]!, owner, bank),
+      M(
+        "🏦 بانک",
+        "نام بانک را بنویسید یا انتخاب کنید.",
+        [],
+        tip("اگر بانک در لیست نیست، نامش را تایپ کنید."),
+      ),
+      bankKb(),
+    );
+    return true;
+  }
+
+  const editBank = state.match(/^admin:cardbank:([0-9a-f-]{36}):(\d{16}):(.+)$/i);
+  const addBank = state.match(/^admin:cardbank:(\d{16}):(.+)$/);
+  if (editBank || addBank) {
+    const bank = text.trim().slice(0, 40);
+    if (!bank) return true;
+    const editId = editBank?.[1];
+    const num = editBank?.[2] ?? addBank?.[1] ?? "";
+    const encodedOwner = editBank?.[3] ?? addBank?.[2] ?? "";
+    if (!num || !encodedOwner) return true;
+    await setChatState(
+      admin.id,
+      editId
+        ? `admin:cardconf:${editId}:${num}:${encodedOwner}:${encodeURIComponent(bank)}`
+        : `admin:cardconf:${num}:${encodedOwner}:${encodeURIComponent(bank)}`,
+    );
+    await say(
+      ctx,
+      cardConfirmText(num, decodeURIComponent(encodedOwner), bank),
       kb([["✅ ذخیره", "admin:cardsave"], CANCEL]),
     );
     return true;
   }
+
+  // Compatibility for edit prompts sent before the full three-step card wizard.
   if ((m = state.match(/^admin:cardown:([0-9a-f-]{36})$/i))) {
     const owner = text.trim().slice(0, 80);
     if (!owner) return true;
@@ -3759,11 +4036,7 @@ async function cardText(
     );
     await done();
     await audit(adminId, "card_edit", "card", m[1]!, {});
-    await say(
-      ctx,
-      CT("✅ کارت بروزرسانی شد", "نام صاحب کارت تغییر کرد."),
-      kb([["💳 مشاهده کارت", `admin:card:${m[1]}`]], [HOME]),
-    );
+    await say(ctx, M("✅ کارت ذخیره شد", "نام صاحب کارت تغییر کرد."), kb([back("admin:paycfg")]));
     return true;
   }
   return false;
@@ -7086,27 +7359,20 @@ async function route(ctx: Context, data: string, adminUserId: number | null): Pr
         base: "admin:ftx",
         backTo: "admin:fin",
         title: "🧾 تراکنش‌ها",
-        desc: "فهرست تراکنش‌ها، جدیدترین اول.",
+        desc: "فهرست همه‌ی تراکنش‌های مالی کاربران.",
         page: num(b) || 0,
         apply: (q) => q,
       });
       return true;
     case "fref":
-      await txList(ctx, {
-        base: "admin:fref",
-        backTo: "admin:fin",
-        title: "↩️ بازگشت وجه",
-        desc: "فهرست بازگشت‌های وجه، جدیدترین اول.",
-        page: num(b) || 0,
-        apply: (q) => q.eq("type", "refund"),
-      });
+      await refundList(ctx, num(b) || 0);
       return true;
     case "fpay":
       if (b && PAY_FILTERS[b]) await paymentsList(ctx, num(c) || 0, PAY_FILTERS[b]);
       else await paymentsList(ctx, num(b) || 0);
       return true;
     case "fw":
-      await ask("admin:fw", WALLET_SEARCH);
+      await walletHome(ctx);
       return true;
     case "tx":
       if (isUuid(b)) await txDetail(ctx, b!);
@@ -7892,15 +8158,23 @@ export async function handleAdminText(ctx: Context, admin: User, text: string): 
   }
   if (!admin.chatStateExpiresAt || admin.chatStateExpiresAt.getTime() <= Date.now()) {
     await setChatState(admin.id, null);
+    const cardInput = state.startsWith("admin:card");
     await say(
       ctx,
-      M(
-        "⌛ زمان عملیات تمام شد",
-        "مهلت ورود اطلاعات به پایان رسید.",
-        [],
-        tip("دوباره از منو شروع کنید."),
-      ),
-      homeOnly(),
+      cardInput
+        ? M(
+            "⌛ زمان عملیات تمام شد",
+            "دوباره از ثبت کارت شروع کنید.",
+            [],
+            tip("از دکمهٔ «➕ ثبت کارت» دوباره شروع کنید."),
+          )
+        : M(
+            "⌛ زمان عملیات تمام شد",
+            "مهلت ورود اطلاعات به پایان رسید.",
+            [],
+            tip("دوباره از منو شروع کنید."),
+          ),
+      cardInput ? kb([["➕ ثبت کارت", "admin:cardadd"]]) : homeOnly(),
     );
     return true;
   }

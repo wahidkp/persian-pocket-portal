@@ -14,22 +14,24 @@ const labels = (rows: InlineKeyboardButton[][]) =>
   layoutInlineKeyboard(rows).map((r) => r.map((b) => b.text));
 
 describe("payments list", () => {
-  it("labels each payment as status | label | PY code", () => {
-    expect(paymentListLabel("approved", "AX-456566")).toBe("✅ | پرداخت‌شده | AX-456566");
-    expect(paymentListLabel("pending", "AX-931205")).toBe("⏳ | در انتظار | AX-931205");
-    expect(paymentListLabel("rejected", "AX-720018")).toBe("❌ | ردشده | AX-720018");
+  it("labels each payment with its review status and public id", () => {
+    expect(paymentListLabel("approved", "AX-456566")).toBe("✅ | تأییدشده | AX-456566");
+    expect(paymentListLabel("pending", "AX-931205")).toBe("🟡 | در انتظار | AX-931205");
+    expect(paymentListLabel("rejected", "AX-720018")).toBe("🔴 | ردشده | AX-720018");
   });
-  it("keeps one payment per row, then pager, then home | back", () => {
+  it("keeps filters first, one payment per row, then pager and back", () => {
     const rows = [
       { id: "a", status: "approved", public_id: "AX-456566" },
       { id: "b", status: "pending", public_id: "AX-931205" },
     ];
     const k = paymentsListKb(rows, "admin:fpay", 1, 30);
     expect(labels(k.inline_keyboard)).toEqual([
-      ["✅ | پرداخت‌شده | AX-456566"],
-      ["⏳ | در انتظار | AX-931205"],
+      ["🟡 در انتظار", "✅ تأییدشده"],
+      ["🔴 ردشده", "همه"],
+      ["✅ | تأییدشده | AX-456566"],
+      ["🟡 | در انتظار | AX-931205"],
       ["⬅️ قبلی", "بعدی ➡️"],
-      ["🏠 منوی اصلی", "↩️ بازگشت"],
+      ["↩️ بازگشت"],
     ]);
   });
   it("shows card payment counters and page", () => {
@@ -46,11 +48,11 @@ describe("finance menu", () => {
         .inline_keyboard.flat()
         .map((b) => ("callback_data" in b ? b.callback_data : null)),
     ).toEqual([
-      "admin:fpend:0",
-      "admin:ftxh",
+      "admin:fpay:0",
+      "admin:ftx:0",
       "admin:fw",
       "admin:fref:0",
-      "admin:frep",
+      "admin:rep",
       "admin:paycfg",
       "admin:home",
     ]);

@@ -33,6 +33,6 @@
 
 ## Migration to this project (Dec 2026)
 - [x] Bot code, database and Telegram connection moved here
-- [ ] Apply «💰 مالی» design doc (all levels, success/error states)
+- [x] Apply «💰 مالی» design doc (all levels, success/error states): payments and review, ledger, wallet totals, refunds, comparative reports and single-card settings; 71 targeted tests pass (live Telegram display not exercised)
 - [ ] Apply «🎯 تشویقی» design doc (discounts, trial, referrals)
 - [ ] Publish, then point the webhook and one-minute scheduler at the published URL

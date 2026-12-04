@@ -149,10 +149,8 @@ export function adminRequirement(data: string): Requirement {
   )
     return "admins";
   if (["home", "console", "cancel", "logout", "search"].includes(action)) return "entry";
-  if (
-    ["dash", "rep", "repc", "health", "hsrv", "fstat", "sstat", "sstsrv", "dnop"].includes(action)
-  )
-    return "full";
+  if (["rep", "repc", "fstat"].includes(action)) return "finance";
+  if (["dash", "health", "hsrv", "sstat", "sstsrv", "dnop"].includes(action)) return "full";
   if (action === "ocanok") return ["services", "finance"];
   if (action === "su") return ["services", "users"];
   // New submenus (design-doc main-menu reorg): reachable by anyone who can reach ANY

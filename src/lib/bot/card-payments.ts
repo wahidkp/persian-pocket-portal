@@ -192,6 +192,7 @@ export type CardPayment = {
   rejectReason: string | null;
   reviewedBy: string | null;
   reviewedAt: Date | null;
+  trackingCode: string | null;
   expiresAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
@@ -208,6 +209,7 @@ export const mapPayment = (r: any): CardPayment => ({
   rejectReason: r.reject_reason ?? null,
   reviewedBy: r.reviewed_by ?? null,
   reviewedAt: r.reviewed_at ? new Date(r.reviewed_at) : null,
+  trackingCode: r.tracking_code ?? r.provider_reference ?? null,
   expiresAt: r.expires_at ? new Date(r.expires_at) : null,
   createdAt: new Date(r.created_at),
   updatedAt: new Date(r.updated_at),

@@ -247,7 +247,7 @@ export const startOfToday = (now = Date.now()) => tehranParts(now).midnight;
 export function pct(cur: number, prev: number | null | undefined): string {
   if (prev === null || prev === undefined || prev <= 0) return DASH;
   const p = Math.round(((cur - prev) / prev) * 100);
-  return `${p > 0 ? "+" : p < 0 ? "-" : ""}${fa(Math.abs(p))}٪`;
+  return `${p > 0 ? "+" : p < 0 ? "−" : ""}${fa(Math.abs(p))}٪`;
 }
 
 /** Normalised Jalali date input (Persian/Arabic/Latin digits, / - . separators) → YYYYMMDD key or null. */
@@ -645,7 +645,12 @@ const REPORT_META: Record<RangeKind, { title: string; vs: string }> = {
   m: { title: "📈 گزارش این ماه", vs: "ماه قبل" },
 };
 export const REPORTS_MENU = {
-  text: P("📈 گزارش‌ها", "بازهٔ گزارش را انتخاب کنید."),
+  text: P(
+    "📈 گزارش مالی",
+    "بازه‌ی گزارش را انتخاب کنید.",
+    [],
+    "💡 هر بازه را می‌توان با بازهٔ قبل از خودش مقایسه کرد.",
+  ),
   keyboard: K(
     [
       ["📅 امروز", "admin:rep:d"],
@@ -655,7 +660,7 @@ export const REPORTS_MENU = {
       ["📅 این ماه", "admin:rep:m"],
       ["✏️ بازهٔ دلخواه", "admin:repc"],
     ],
-    nav("admin:dash"),
+    [BACK("admin:fin")],
   ),
 };
 
@@ -670,44 +675,24 @@ export function reportScreen(opts: {
   rangeLabel: string;
 }) {
   const { cur, prev, finance } = opts;
-  const cmp = (c: number, p: number | undefined) =>
-    opts.kind === "c" ? fa(c) : `${fa(c)} (${pct(c, prev ? p : null)})`;
-  const t = tehranParts(opts.range.to);
-  const note =
-    opts.kind === "c"
-      ? `💡 این بازه ${fa(opts.customDays ?? 0)} روز است.`
-      : opts.kind === "m"
-        ? `💡 تا امروز ${fa(t.jd)} از ${fa(monthLength(t.jy, t.jm))} روز ماه گذشته است.`
-        : opts.kind === "w"
-          ? `💡 تا امروز ${fa(((t.dow + 1) % 7) + 1)} از ۷ روز هفته گذشته است.`
-          : `💡 آخرین به‌روزرسانی: ${hhmm(new Date(opts.range.to))}`;
+  const cmp = (c: number, p: number | undefined) => `${fa(c)} (${pct(c, prev ? p : null)})`;
+  const comparison = opts.kind === "c" ? "بازهٔ قبل" : REPORT_META[opts.kind].vs;
   const text = P(
     opts.kind === "c" ? "📈 گزارش بازهٔ دلخواه" : REPORT_META[opts.kind].title,
-    opts.kind === "c"
-      ? "گزارش بازهٔ انتخاب‌شده."
-      : `مقایسه با ${REPORT_META[opts.kind].vs} در پرانتز است.`,
+    `گزارش بازه‌ی انتخاب‌شده، مقایسه با ${comparison} در پرانتز.`,
     [
-      row("📅", "بازه", opts.rangeLabel),
       row("👤", "کاربر جدید", cmp(cur.users, prev?.users)),
       row("🛒", "سفارش پرداخت‌شده", cmp(cur.paid, prev?.paid)),
-      finance &&
-        row(
-          "💰",
-          "فروش",
-          opts.kind === "c"
-            ? money(cur.sales)
-            : `${money(cur.sales)} (${pct(cur.sales, prev ? prev.sales : null)})`,
-        ),
+      finance && row("💰", "فروش", `${money(cur.sales)} (${pct(cur.sales, prev?.sales)})`),
       row("📦", "سرویس جدید", fa(cur.newServices)),
       row("🔁", "تمدید", fa(cur.renewals)),
-      row("💬", "تیکت", `${fa(cur.tickets)} (${fa(cur.solved)} حل‌شده)`),
     ],
-    note,
+    `💡 آخرین به‌روزرسانی: ${hhmm(new Date(opts.range.to))}`,
   );
   const keyboard = K(
-    [REFRESH(opts.refresh), ["📈 بازه‌ها", "admin:rep"]],
+    [["📈 بازه‌ها", "admin:rep"]],
     [finance && ["💰 آمار مالی", "admin:fstat"], ["📦 آمار سرویس", "admin:sstat"]],
-    nav("admin:rep"),
+    [BACK("admin:fin")],
   );
   return { text, keyboard };
 }
@@ -734,7 +719,12 @@ export const customStep2 = (fromKey: string) => ({
 });
 export const customInvalid = (problem: string, sample: string) =>
   P("⚠️ ورودی نامعتبر", problem, [], `💡 مثال: <code>${sample}</code>`);
-export const CUSTOM_EXPIRED = P("⌛ مهلت ورود تمام شد", "از منو دوباره شروع کنید.");
+export const CUSTOM_EXPIRED = P(
+  "⌛ مهلت ورود تمام شد",
+  "از منو دوباره شروع کنید.",
+  [],
+  "💡 بازه‌ها از منوی «📈 گزارش مالی» دوباره قابل انتخاب هستند.",
+);
 
 /* ============ finance stats ============ */
 
@@ -1038,11 +1028,16 @@ export async function dashboardCallback(
         }
         await guarded(ctx, "report", `admin:rep:c:${c}:${d}`, "admin:rep", async () => {
           const range = { from: keyMs(c) ?? 0, to: (keyMs(d) ?? 0) + 864e5 };
+          const duration = range.to - range.from;
+          const [cur, prev] = await Promise.all([
+            reportStats(range.from, range.to),
+            reportStats(range.from - duration, range.from).catch(() => null),
+          ]);
           const s = reportScreen({
             kind: "c",
             range: { ...range, to: Math.min(range.to, now) },
-            cur: await reportStats(range.from, range.to),
-            prev: null,
+            cur,
+            prev,
             finance: actor.finance,
             refresh: `admin:rep:c:${c}:${d}`,
             customDays: keyDays(c, d),
@@ -1223,12 +1218,17 @@ export async function dashboardText(
   const from = m[3] ?? "";
   try {
     const range = { from: keyMs(from) ?? 0, to: (keyMs(key ?? "") ?? 0) + 864e5 };
+    const duration = range.to - range.from;
+    const [cur, prev] = await Promise.all([
+      reportStats(range.from, range.to),
+      reportStats(range.from - duration, range.from).catch(() => null),
+    ]);
     await put(
       reportScreen({
         kind: "c",
         range: { ...range, to: Math.min(range.to, Date.now()) },
-        cur: await reportStats(range.from, range.to),
-        prev: null,
+        cur,
+        prev,
         finance,
         refresh: `admin:rep:c:${from}:${key}`,
         customDays: keyDays(from, key ?? ""),
