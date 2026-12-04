@@ -1,0 +1,38 @@
+# Roadmap
+
+## Transactions home message and menu (Dec 3, 2026)
+- [x] Apply the requested text, live period counts and exact keyboard rows
+- [x] Connect date ranges, existing filters/search and CSV export without changing financial mutations
+- [x] Verify targeted tests and regenerate the bot message reference (live Telegram display not exercised)
+
+## Finance home message and menu (Dec 3, 2026)
+- [x] Apply the requested summary and seven-button menu, keeping existing financial actions and using live totals
+- [x] Verify finance callbacks and regenerate the bot message reference (49 targeted tests pass; live Telegram display not exercised)
+
+## Bring the uploaded ApexNet bot online in this project (Nov 30, 2026)
+- [x] Copy bot code, install the Telegram library, enable the database and rebuild all bot tables and actions with their settings rows
+- [x] Save the bot token and an encryption key
+- [x] Register the Telegram webhook on the stable dev address; a signed test message was processed and real messages arrive
+- [x] Admin main menu as a Telegram reply keyboard (like the customer menu)
+- [ ] One-minute scheduler timer is created but only runs once the app is published; after publishing, move the webhook to the published address
+- [ ] Existing data (users, servers, services) from the old project — waits on the owner's export
+- [ ] 53 older tests that came failing with the upload (stale expected texts) — not caused by this import
+
+## Admin menu per the owner's written spec (Nov 30, 2026)
+- [x] Five-row admin reply keyboard, console message wording, support button → support-contact settings, back buttons return to the console
+- [x] Dashboard and ticket list removed from the menus (owner's choice)
+
+## Remix bring-up (Dec 1, 2026)
+- [x] Bot token and encryption key replaced with the owner's new values
+- [x] Singleton settings rows re-inserted: scheduler, support contact, forced membership, referrals, free trial, card payments, thank-you message, admin marker
+- [x] One-minute scheduler timer recreated
+- [x] Telegram webhook registered on the stable dev address; a signed update was accepted, an unsigned one rejected
+- [ ] Scheduler only starts writing once the app is published (ticks call the published URL); after publishing, move the webhook to the published address
+- [ ] Existing data (users, servers, services) from the old project — waits on the owner's export
+- [ ] Older tests that came failing with the upload (stale expected texts) — not caused by this import
+
+## Migration to this project (Dec 2026)
+- [x] Bot code, database and Telegram connection moved here
+- [ ] Apply «💰 مالی» design doc (all levels, success/error states)
+- [ ] Apply «🎯 تشویقی» design doc (discounts, trial, referrals)
+- [ ] Publish, then point the webhook and one-minute scheduler at the published URL
