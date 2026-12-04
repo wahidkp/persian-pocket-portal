@@ -21,11 +21,18 @@ export const userItemLabel = (fullName: string) => `👤 ${clipLabel(fullName)}`
 
 /** Order status emoji shown on order buttons. */
 export function orderStatusEmoji(status: string): string {
-  return status === "provisioning" || status === "pending" ? "⏳" : status === "failed" ? "🔴" : status === "cancelled" ? "⚪" : "✅";
+  return status === "provisioning" || status === "pending"
+    ? "⏳"
+    : status === "failed"
+      ? "🔴"
+      : status === "cancelled"
+        ? "⚪"
+        : "✅";
 }
 
 /** Order button: «🛒 | AX-456566 | ✅». The public order id is never clipped. */
-export const orderItemLabel = (publicId: string, status: string) => `🛒 | ${publicId} | ${orderStatusEmoji(status)}`;
+export const orderItemLabel = (publicId: string, status: string) =>
+  `🛒 | ${publicId} | ${orderStatusEmoji(status)}`;
 
 /** One item per row (for labels too long to share a row, e.g. orders with their full id). */
 export function itemList(items: Btn[]): Btn[][] {

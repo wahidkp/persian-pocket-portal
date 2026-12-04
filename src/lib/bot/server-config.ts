@@ -39,13 +39,7 @@ function parseServerConfig(raw: string): ServerInput[] {
     }
     const panelUrl = String(row["panelUrl"]);
     const url = new URL(panelUrl);
-    if (
-      url.protocol !== "https:" ||
-      url.username ||
-      url.password ||
-      url.search ||
-      url.hash
-    ) {
+    if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) {
       throw new Error("3X-UI panels must use an HTTPS URL without embedded credentials.");
     }
     const price = row["pricePerGbDayToman"];

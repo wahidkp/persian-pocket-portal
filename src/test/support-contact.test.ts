@@ -1,9 +1,17 @@
 import { describe, expect, it } from "vitest";
 import type { InlineKeyboardButton } from "grammy/types";
 import { layoutInlineKeyboard } from "@/lib/bot/keyboard-layout";
-import { SUPPORT_INVALID_TEXT, directSupportActive, normalizeSupportUsername, supportContactKeyboard, supportSettingsKeyboard, supportUnavailableKeyboard } from "@/lib/bot/support-contact";
+import {
+  SUPPORT_INVALID_TEXT,
+  directSupportActive,
+  normalizeSupportUsername,
+  supportContactKeyboard,
+  supportSettingsKeyboard,
+  supportUnavailableKeyboard,
+} from "@/lib/bot/support-contact";
 
-const labels = (rows: InlineKeyboardButton[][]) => layoutInlineKeyboard(rows).map(r => r.map(b => b.text));
+const labels = (rows: InlineKeyboardButton[][]) =>
+  layoutInlineKeyboard(rows).map((r) => r.map((b) => b.text));
 
 describe("support username", () => {
   it("accepts @name, bare name and t.me links", () => {
@@ -24,7 +32,10 @@ describe("support screens", () => {
   it("customer gets a direct link to the admin's private chat, then home | back", () => {
     const k = supportContactKeyboard("fa", "apexnet_admin");
     expect(k.inline_keyboard[0]?.[0]).toMatchObject({ url: "https://t.me/apexnet_admin" });
-    expect(labels(k.inline_keyboard)).toEqual([["💬 ارتباط با پشتیبانی"], ["🏠 منوی اصلی", "🔙 بازگشت"]]);
+    expect(labels(k.inline_keyboard)).toEqual([
+      ["💬 ارتباط با پشتیبانی"],
+      ["🏠 منوی اصلی", "🔙 بازگشت"],
+    ]);
   });
   it("direct contact is used only when switched on and a username is set", () => {
     expect(directSupportActive({ username: "apexnet_admin", enabled: true })).toBe(true);
@@ -35,8 +46,13 @@ describe("support screens", () => {
     expect(labels(supportUnavailableKeyboard("fa").inline_keyboard)).toEqual([["🏠 منوی اصلی"]]);
   });
   it("admin settings offer change, toggle and home | back", () => {
-    expect(labels(supportSettingsKeyboard({ username: "apexnet_admin", enabled: true }).inline_keyboard))
-      .toEqual([["✏️ تغییر آیدی پشتیبانی"], ["🔴 غیرفعال کردن"], ["🏠 منوی اصلی", "🔙 بازگشت"]]);
-    expect(labels(supportSettingsKeyboard({ username: "apexnet_admin", enabled: false }).inline_keyboard)[1]).toEqual(["🟢 فعال کردن"]);
+    expect(
+      labels(supportSettingsKeyboard({ username: "apexnet_admin", enabled: true }).inline_keyboard),
+    ).toEqual([["✏️ تغییر آیدی پشتیبانی"], ["🔴 غیرفعال کردن"], ["🏠 منوی اصلی", "🔙 بازگشت"]]);
+    expect(
+      labels(
+        supportSettingsKeyboard({ username: "apexnet_admin", enabled: false }).inline_keyboard,
+      )[1],
+    ).toEqual(["🟢 فعال کردن"]);
   });
 });

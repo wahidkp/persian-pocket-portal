@@ -6,8 +6,7 @@ import { useTwoColumnKeyboards } from "./keyboard-layout";
 let cached: Bot | null = null;
 
 export function botToken(): string {
-  const token =
-    process.env["TELEGRAM_BOT_TOKEN"] ?? process.env["BOT_TOKEN"] ?? "";
+  const token = process.env["TELEGRAM_BOT_TOKEN"] ?? process.env["BOT_TOKEN"] ?? "";
   if (!token) {
     throw new Error("TELEGRAM_BOT_TOKEN is not configured.");
   }
@@ -23,8 +22,7 @@ export async function getBot(): Promise<Bot> {
     logger.error(
       {
         updateId: error.ctx?.update?.update_id,
-        errorType:
-          error.error instanceof Error ? error.error.constructor.name : "UnknownError",
+        errorType: error.error instanceof Error ? error.error.constructor.name : "UnknownError",
         detail: error.error instanceof Error ? error.error.message : String(error.error),
         operation: "telegram_update",
       },

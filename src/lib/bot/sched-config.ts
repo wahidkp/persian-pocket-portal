@@ -12,7 +12,7 @@ export const MIN_INTERVAL_SECONDS = INTERVAL_OPTIONS[0];
 export const DUE_TOLERANCE_MS = 3000;
 /** Work budget of one tick; the managed call must return quickly. */
 export const TICK_BUDGET_MS = 8000;
-export const TICK_LOCK_NAME = 'tick';
+export const TICK_LOCK_NAME = "tick";
 export const TICK_LOCK_SECONDS = 25;
 /** One panel request per server, bounded. */
 export const PANEL_TIMEOUT_MS = 3000;
@@ -29,7 +29,12 @@ export const STATS_RETENTION_MS = 3 * 86_400_000;
 export const CLEANUP_EVERY_MS = 3_600_000;
 export const REPORT_EVENTS = 5;
 
-export type ThresholdKey = 'usage_percent' | 'expiry_days' | 'health_fail_count' | 'payment_overdue_min' | 'payment_repeat_hours';
+export type ThresholdKey =
+  | "usage_percent"
+  | "expiry_days"
+  | "health_fail_count"
+  | "payment_overdue_min"
+  | "payment_repeat_hours";
 export const THRESHOLD_RANGE: Record<ThresholdKey, { min: number; max: number }> = {
   usage_percent: { min: 50, max: 99 },
   expiry_days: { min: 1, max: 30 },
@@ -38,16 +43,29 @@ export const THRESHOLD_RANGE: Record<ThresholdKey, { min: number; max: number }>
   payment_repeat_hours: { min: 1, max: 48 },
 };
 
-export type GroupKey = 'fast' | 'expiry' | 'payments';
-export const GROUPS: GroupKey[] = ['fast', 'expiry', 'payments'];
+export type GroupKey = "fast" | "expiry" | "payments";
+export const GROUPS: GroupKey[] = ["fast", "expiry", "payments"];
 
-export type AlertToggle = 'alert_usage85' | 'alert_usage100' | 'alert_exp5' | 'alert_expired' | 'alert_health' | 'alert_payments';
-export const ALERT_TOGGLES: AlertToggle[] = ['alert_usage85', 'alert_usage100', 'alert_exp5', 'alert_expired', 'alert_health', 'alert_payments'];
+export type AlertToggle =
+  | "alert_usage85"
+  | "alert_usage100"
+  | "alert_exp5"
+  | "alert_expired"
+  | "alert_health"
+  | "alert_payments";
+export const ALERT_TOGGLES: AlertToggle[] = [
+  "alert_usage85",
+  "alert_usage100",
+  "alert_exp5",
+  "alert_expired",
+  "alert_health",
+  "alert_payments",
+];
 
 /** Hidden maintenance tasks moved from the old jobs at their previous intervals. */
-export type MaintenanceKey = 'pex' | 'sex' | 'cln';
+export type MaintenanceKey = "pex" | "sex" | "cln";
 export const MAINTENANCE: { key: MaintenanceKey; seconds: number }[] = [
-  { key: 'pex', seconds: 60 },   // expire unpaid card payments + tell the user
-  { key: 'sex', seconds: 300 },  // mark expired services
-  { key: 'cln', seconds: 3600 }, // old log cleanup
+  { key: "pex", seconds: 60 }, // expire unpaid card payments + tell the user
+  { key: "sex", seconds: 300 }, // mark expired services
+  { key: "cln", seconds: 3600 }, // old log cleanup
 ];

@@ -1,12 +1,27 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Context } from "grammy";
-vi.mock("@/lib/bot/admin-permissions", async original => {
+vi.mock("@/lib/bot/admin-permissions", async (original) => {
   const actual = await original<typeof import("@/lib/bot/admin-permissions")>();
-  const owner = { telegram_id: "8461877328", name: "Owner", username: null, level: "owner" as const, allowed_sections: [], status: "active" as const, added_by: "8461877328", created_at: "2026-10-23T00:00:00Z", last_active_at: null };
-  return { ...actual, getAdminRecord: async () => owner, adminLanguage: async () => "fa", requireAdmin: async (ctx: Context, req: Parameters<typeof actual.canAccess>[1]) => {
-    if (ctx.from?.id === 8461877328 && actual.canAccess(owner, req)) return owner;
-    return null;
-  }};
+  const owner = {
+    telegram_id: "8461877328",
+    name: "Owner",
+    username: null,
+    level: "owner" as const,
+    allowed_sections: [],
+    status: "active" as const,
+    added_by: "8461877328",
+    created_at: "2026-10-23T00:00:00Z",
+    last_active_at: null,
+  };
+  return {
+    ...actual,
+    getAdminRecord: async () => owner,
+    adminLanguage: async () => "fa",
+    requireAdmin: async (ctx: Context, req: Parameters<typeof actual.canAccess>[1]) => {
+      if (ctx.from?.id === 8461877328 && actual.canAccess(owner, req)) return owner;
+      return null;
+    },
+  };
 });
 
 import { openAdminPanel } from "@/lib/bot/admin";
@@ -49,7 +64,7 @@ function resolve(table: string, filters: string[]) {
 }
 
 vi.mock("@/lib/bot/db.server", async (original) => ({
-  ...await original<typeof import("@/lib/bot/db.server")>(),
+  ...(await original<typeof import("@/lib/bot/db.server")>()),
   adminDb: () => ({ from: (table: string) => builder(table) }),
 }));
 
@@ -78,7 +93,11 @@ const EXPECTED = [
 function sentMessage() {
   const reply = vi.fn().mockResolvedValue({});
   const ctx = { from: { id: 8461877328 }, reply } as unknown as Context;
-  return { ctx, text: () => String(reply.mock.calls[0]?.[0]), options: () => reply.mock.calls[0]?.[1] as any };
+  return {
+    ctx,
+    text: () => String(reply.mock.calls[0]?.[0]),
+    options: () => reply.mock.calls[0]?.[1] as any,
+  };
 }
 
 describe("admin console entry message", () => {
@@ -117,7 +136,9 @@ describe("admin console entry message", () => {
     expect(markup.resize_keyboard).toBe(true);
     expect(markup.is_persistent).toBeUndefined();
     const rows = markup.build() as Array<Array<string | { text: string }>>;
-    expect(rows.map((r) => r.map((button) => (typeof button === "string" ? button : button.text)))).toEqual([
+    expect(
+      rows.map((r) => r.map((button) => (typeof button === "string" ? button : button.text))),
+    ).toEqual([
       ["🔍 جست‌وجو", "👤 کاربران"],
       ["📦 سرویس‌ها", "🛒 سفارش‌ها"],
       ["💰 مالی", "🖥 سرورها"],

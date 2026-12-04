@@ -5,7 +5,10 @@ import { normalizePanelUrl } from "./three-x-ui";
 /** Base URL of the server's 3X-UI Subscription Service, from the per-server settings. */
 export function subscriptionBase(server: Server): string {
   const panel = new URL(normalizePanelUrl(server.panelUrl));
-  let host = (server.subDomain ?? "").trim().replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
+  let host = (server.subDomain ?? "")
+    .trim()
+    .replace(/^https?:\/\//i, "")
+    .replace(/\/.*$/, "");
   // Settings use a literal dash for the existing panel-domain fallback.
   if (host === "-") host = "";
   if (!host) {
@@ -37,10 +40,16 @@ export function createSubscriptionQr(link: string): string {
 }
 
 /** Checks that the Subscription Service answers (any HTTP response below 500 counts as up). */
-export async function checkSubscriptionService(server: Server): Promise<{ ok: boolean; url: string; error?: string }> {
+export async function checkSubscriptionService(
+  server: Server,
+): Promise<{ ok: boolean; url: string; error?: string }> {
   const url = subscriptionBase(server);
   try {
-    const res = await fetch(url, { method: "GET", redirect: "manual", signal: AbortSignal.timeout(10_000) });
+    const res = await fetch(url, {
+      method: "GET",
+      redirect: "manual",
+      signal: AbortSignal.timeout(10_000),
+    });
     if (res.status >= 500) return { ok: false, url, error: `HTTP ${res.status}` };
     return { ok: true, url };
   } catch (e) {

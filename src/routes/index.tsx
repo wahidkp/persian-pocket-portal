@@ -49,11 +49,7 @@ function Index() {
   const menu = menus[tab];
 
   return (
-    <main
-      dir="rtl"
-      lang="fa"
-      className="flex min-h-screen justify-center bg-tg-bg px-3 py-5"
-    >
+    <main dir="rtl" lang="fa" className="flex min-h-screen justify-center bg-tg-bg px-3 py-5">
       <div className="flex w-full max-w-[420px] flex-col gap-4">
         {/* Tab switcher */}
         <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-tg-surface p-1.5">
@@ -90,12 +86,7 @@ function Index() {
             </div>
           ))}
           {menu.fullWidth ? (
-            <KeyButton
-              button={menu.fullWidth}
-              onTap={showToast}
-              danger
-              className="col-span-2"
-            />
+            <KeyButton button={menu.fullWidth} onTap={showToast} danger className="col-span-2" />
           ) : null}
         </div>
       </div>
@@ -135,10 +126,7 @@ function KeyButton({
 
 function Toast({ text }: { text: string }) {
   return (
-    <div
-      dir="rtl"
-      className="fixed inset-x-0 bottom-6 z-50 flex justify-center px-4"
-    >
+    <div dir="rtl" className="fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
       <div className="animate-in fade-in slide-in-from-bottom-2 rounded-full bg-tg-surface px-4 py-2 text-sm text-tg-button-text shadow-lg">
         {text}
       </div>

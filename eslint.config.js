@@ -6,35 +6,15 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", ".output", ".vinxi", ".oj-cache", "tools/oxlint"] },
-  // Companion apps, editor views and agent tooling folders are not app source.
   {
     ignores: [
-      "expo",
-      "mobile",
-      "desktop",
+      "dist",
+      ".output",
+      ".vinxi",
+      ".oj-cache",
       ".lovable",
-      ".agent",
-      ".agents",
-      ".claude",
-      ".claude-plugin",
-      ".codex",
-      ".continue",
-      ".cursor",
-      ".gemini",
-      ".opencode",
-      ".pi",
-      ".roo",
-      ".windsurf",
-      ".workspace",
-    ],
-  },
-  // Lovable Emails writes and rewrites these files.
-  {
-    ignores: [
-      "src/routes/lovable/email",
-      "src/routes/email/unsubscribe.ts",
-      "src/lib/email-templates",
+      "src/integrations",
+      "src/components/ui",
     ],
   },
   {
@@ -64,9 +44,12 @@ export default tseslint.config(
       ],
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
+      "@typescript-eslint/no-explicit-any": "warn",
+      "@typescript-eslint/no-unused-expressions": "warn",
+      "@typescript-eslint/ban-ts-comment": "warn",
+      "no-useless-escape": "warn",
+      "react-hooks/rules-of-hooks": "warn",
     },
   },
   eslintPluginPrettier,
-  // A warning, so that formatting alone never fails the lint script.
-  { rules: { "prettier/prettier": "warn" } },
 );

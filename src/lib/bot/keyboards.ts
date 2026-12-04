@@ -5,19 +5,24 @@ import { messages } from "./messages";
 import type { Server } from "./db.server";
 
 export function languageKeyboard() {
-  return new InlineKeyboard()
-    .text("🇮🇷 فارسی", "language:fa")
-    .text("🇬🇧 English", "language:en");
+  return new InlineKeyboard().text("🇮🇷 فارسی", "language:fa").text("🇬🇧 English", "language:en");
 }
 
 /** Permanent bottom reply keyboard — global navigation. */
 export function mainKeyboard(language: Language) {
   const t = messages[language];
   return new Keyboard()
-    .text(t.menuBuy).text(t.menuServices).row()
-    .text(t.menuTrial).text(t.menuWallet).row()
-    .text(t.menuGuide).text(t.menuReferrals).row()
-    .text(t.menuSupport).text(t.menuAccount)
+    .text(t.menuBuy)
+    .text(t.menuServices)
+    .row()
+    .text(t.menuTrial)
+    .text(t.menuWallet)
+    .row()
+    .text(t.menuGuide)
+    .text(t.menuReferrals)
+    .row()
+    .text(t.menuSupport)
+    .text(t.menuAccount)
     .resized();
 }
 
@@ -87,8 +92,12 @@ export function volumeKeyboard(language: Language) {
     if (index % 2 === 1) keyboard.row();
   }
   // 4 presets = clean 2x2 grid; custom volume gets its own full-width row
-  keyboard.text(language === "fa" ? "✏️ حجم دلخواه" : "✏️ Custom volume", "buy:volume:custom").row();
-  return keyboard.text(messages[language].back, "buy:back").text(messages[language].cancel, "buy:cancel");
+  keyboard
+    .text(language === "fa" ? "✏️ حجم دلخواه" : "✏️ Custom volume", "buy:volume:custom")
+    .row();
+  return keyboard
+    .text(messages[language].back, "buy:back")
+    .text(messages[language].cancel, "buy:cancel");
 }
 
 /** Cancel-only keyboard for the custom volume prompt; returns to the volume grid. */
@@ -105,15 +114,31 @@ export function durationKeyboard(language: Language) {
     );
     if (index % 2 === 1) keyboard.row();
   }
-  return keyboard.row().text(messages[language].back, "buy:back").text(messages[language].cancel, "buy:cancel");
+  return keyboard
+    .row()
+    .text(messages[language].back, "buy:back")
+    .text(messages[language].cancel, "buy:cancel");
 }
 
-function discountButton(kb: InlineKeyboard, language: Language, hasDiscount: boolean, prefix: "buy" | "renew") {
+function discountButton(
+  kb: InlineKeyboard,
+  language: Language,
+  hasDiscount: boolean,
+  prefix: "buy" | "renew",
+) {
   const fa = language === "fa";
-  return kb.text(
-    hasDiscount ? (fa ? "🗑️ حذف کد تخفیف" : "🗑️ Remove discount code") : (fa ? "🏷️ اعمال کد تخفیف" : "🏷️ Apply discount code"),
-    hasDiscount ? `${prefix}:discount:remove` : `${prefix}:discount:apply`,
-  ).row();
+  return kb
+    .text(
+      hasDiscount
+        ? fa
+          ? "🗑️ حذف کد تخفیف"
+          : "🗑️ Remove discount code"
+        : fa
+          ? "🏷️ اعمال کد تخفیف"
+          : "🏷️ Apply discount code",
+      hasDiscount ? `${prefix}:discount:remove` : `${prefix}:discount:apply`,
+    )
+    .row();
 }
 
 /** Purchase review: confirm, apply-discount (hidden once a code is applied), then cancel | back. Rows are kept as built. */
@@ -123,7 +148,9 @@ export function reviewKeyboard(language: Language, hasDiscount = false) {
     .text(`${KEEP_ROW}${fa ? "✅ تأیید و پرداخت" : "✅ Confirm and pay"}`, "buy:confirm")
     .row();
   if (!hasDiscount) {
-    keyboard.text(`${KEEP_ROW}${fa ? "🎟 اعمال کد تخفیف" : "🎟 Apply discount code"}`, "buy:discount:apply").row();
+    keyboard
+      .text(`${KEEP_ROW}${fa ? "🎟 اعمال کد تخفیف" : "🎟 Apply discount code"}`, "buy:discount:apply")
+      .row();
   }
   return keyboard
     .text(`${KEEP_ROW}${fa ? "❌ لغو" : "❌ Cancel"}`, "buy:cancel")
@@ -131,7 +158,14 @@ export function reviewKeyboard(language: Language, hasDiscount = false) {
 }
 
 export function servicesKeyboard(
-  rows: Array<{ id: string; code: string; location: string; flag: string; status: string; isTrial?: boolean }>,
+  rows: Array<{
+    id: string;
+    code: string;
+    location: string;
+    flag: string;
+    status: string;
+    isTrial?: boolean;
+  }>,
   language: Language,
 ) {
   const keyboard = new InlineKeyboard();
@@ -150,14 +184,13 @@ export function servicesKeyboard(
     }
     keyboard.row();
   }
-  return keyboard.text(messages[language].menuBuy, "menu:buy").row().text(messages[language].back, "menu:home");
+  return keyboard
+    .text(messages[language].menuBuy, "menu:buy")
+    .row()
+    .text(messages[language].back, "menu:home");
 }
 
-export function serviceKeyboard(
-  language: Language,
-  serviceId: string,
-  canRenew = true,
-) {
+export function serviceKeyboard(language: Language, serviceId: string, canRenew = true) {
   const fa = language === "fa";
   return new InlineKeyboard()
     .text(fa ? "🔐 دریافت کانفیگ" : "🔐 Get configuration", `service:config:${serviceId}`)
@@ -165,9 +198,7 @@ export function serviceKeyboard(
     .row()
     .text(fa ? "📊 مصرف سرویس" : "📊 Service usage", `service:usage:${serviceId}`)
     .text(
-      canRenew
-        ? (fa ? "🔄 تمدید سرویس" : "🔄 Renew service")
-        : (fa ? "↩️ بازگشت" : "↩️ Back"),
+      canRenew ? (fa ? "🔄 تمدید سرویس" : "🔄 Renew service") : fa ? "↩️ بازگشت" : "↩️ Back",
       canRenew ? `service:renew:${serviceId}` : "menu:services",
     )
     .row()
@@ -178,11 +209,10 @@ export function renewalDurationKeyboard(language: Language) {
   const days = [30, 60, 90, 180];
   const keyboard = new InlineKeyboard();
   for (const [index, duration] of days.entries()) {
-    keyboard
-      .text(
-        `${new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(duration)} ${language === "fa" ? "روز" : "days"}`,
-        `renew:days:${duration}`,
-      );
+    keyboard.text(
+      `${new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(duration)} ${language === "fa" ? "روز" : "days"}`,
+      `renew:days:${duration}`,
+    );
     if (index % 2 === 1) keyboard.row();
   }
   return keyboard
@@ -227,7 +257,13 @@ export function supportKeyboard(language: Language, activeTickets = 0) {
     .text(fa ? "🛒 مشکل خرید" : "🛒 Purchase", "support:subject:purchase")
     .row()
     .text(fa ? "❓ سایر موارد" : "❓ Other", "support:subject:other")
-    .text((fa ? "📋 درخواست‌های من" : "📋 My requests") + (activeTickets > 0 ? ` (${new Intl.NumberFormat(fa ? "fa-IR" : "en-US").format(activeTickets)})` : ""), "menu:tickets")
+    .text(
+      (fa ? "📋 درخواست‌های من" : "📋 My requests") +
+        (activeTickets > 0
+          ? ` (${new Intl.NumberFormat(fa ? "fa-IR" : "en-US").format(activeTickets)})`
+          : ""),
+      "menu:tickets",
+    )
     .row()
     .text(fa ? "↩️ بازگشت" : "↩️ Back", "menu:home")
     .text(fa ? "🏠 منوی اصلی" : "🏠 Main menu", "menu:home");
@@ -273,13 +309,15 @@ export function trialIntroKeyboard(language: Language) {
   return new InlineKeyboard()
     .text(fa ? "✅ دریافت تست رایگان" : "✅ Claim free trial", "trial:claim")
     .row()
-    .text(trialBack(fa), "menu:home").text(trialHome(fa), "menu:home");
+    .text(trialBack(fa), "menu:home")
+    .text(trialHome(fa), "menu:home");
 }
 
 export function trialSuccessKeyboard(language: Language) {
   const fa = language === "fa";
   return new InlineKeyboard()
-    .text(messages[language].menuGuide, "menu:guide").text(fa ? "📦 سرویس‌های من" : "📦 My services", "menu:services")
+    .text(messages[language].menuGuide, "menu:guide")
+    .text(fa ? "📦 سرویس‌های من" : "📦 My services", "menu:services")
     .row()
     .text(messages[language].menuBuy, "menu:buy")
     .row()
@@ -289,7 +327,8 @@ export function trialSuccessKeyboard(language: Language) {
 export function trialAlreadyUsedKeyboard(language: Language) {
   const fa = language === "fa";
   return new InlineKeyboard()
-    .text(messages[language].menuBuy, "menu:buy").text(fa ? "📦 سرویس‌های من" : "📦 My services", "menu:services")
+    .text(messages[language].menuBuy, "menu:buy")
+    .text(fa ? "📦 سرویس‌های من" : "📦 My services", "menu:services")
     .row()
     .text(trialHome(fa), "menu:home");
 }
@@ -297,7 +336,8 @@ export function trialAlreadyUsedKeyboard(language: Language) {
 export function trialUnavailableKeyboard(language: Language) {
   const fa = language === "fa";
   return new InlineKeyboard()
-    .text(messages[language].menuBuy, "menu:buy").text(messages[language].menuSupport, "menu:support")
+    .text(messages[language].menuBuy, "menu:buy")
+    .text(messages[language].menuSupport, "menu:support")
     .row()
     .text(trialHome(fa), "menu:home");
 }
@@ -308,5 +348,6 @@ export function trialFailedKeyboard(language: Language) {
   return new InlineKeyboard()
     .text(messages[language].menuSupport, "menu:support")
     .row()
-    .text(trialBack(fa), "menu:home").text(trialHome(fa), "menu:home");
+    .text(trialBack(fa), "menu:home")
+    .text(trialHome(fa), "menu:home");
 }

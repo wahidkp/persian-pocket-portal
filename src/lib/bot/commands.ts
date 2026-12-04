@@ -9,8 +9,14 @@ export type CommandItem = { command: string; description: string };
 
 /** Command name → existing main-menu action (handleMenu) it opens. */
 export const COMMAND_ACTIONS: Record<string, string> = {
-  menu: "home", buy: "buy", services: "services", wallet: "wallet",
-  support: "support", help: "guide", test: "trial", invite: "referrals",
+  menu: "home",
+  buy: "buy",
+  services: "services",
+  wallet: "wallet",
+  support: "support",
+  help: "guide",
+  test: "trial",
+  invite: "referrals",
 };
 
 export function publicCommands(trialEnabled: boolean, referralEnabled: boolean): CommandItem[] {
@@ -37,8 +43,11 @@ export async function syncBotCommands(api: Api): Promise<void> {
     const pub = publicCommands(trial.enabled, referral.enabled);
     await api.setMyCommands(pub, { scope: { type: "default" } });
     for (const id of await activeAdminIds()) {
-      await api.setMyCommands([...pub, ADMIN_COMMAND], { scope: { type: "chat", chat_id: Number(id) } })
-        .catch((err) => logger.warn({ err, operation: "admin_commands", id }, "Admin command scope failed"));
+      await api
+        .setMyCommands([...pub, ADMIN_COMMAND], { scope: { type: "chat", chat_id: Number(id) } })
+        .catch((err) =>
+          logger.warn({ err, operation: "admin_commands", id }, "Admin command scope failed"),
+        );
     }
   } catch (err) {
     logger.error({ err, operation: "sync_commands" }, "Bot command sync failed");

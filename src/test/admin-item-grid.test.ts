@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { layoutInlineKeyboard } from "@/lib/bot/keyboard-layout";
-import { ITEM_PAGE, clipLabel, itemGrid, orderItemLabel, serviceItemLabel, userItemLabel } from "@/lib/bot/item-grid";
+import {
+  ITEM_PAGE,
+  clipLabel,
+  itemGrid,
+  orderItemLabel,
+  serviceItemLabel,
+  userItemLabel,
+} from "@/lib/bot/item-grid";
 
-const btns = (rows: [string, string][][]) => rows.map((r) => r.map(([text, callback_data]) => ({ text, callback_data })));
+const btns = (rows: [string, string][][]) =>
+  rows.map((r) => r.map(([text, callback_data]) => ({ text, callback_data })));
 
 describe("admin item buttons", () => {
   it("labels a service with its upper-case code", () => {
@@ -24,12 +32,46 @@ describe("admin item buttons", () => {
     expect(ITEM_PAGE).toBe(4);
   });
   it("lays 4 items out as 2 rows of 2, before the action and last rows", () => {
-    const items = itemGrid([["a", "1"], ["b", "2"], ["c", "3"], ["d", "4"]]);
-    const out = layoutInlineKeyboard(btns([...items, [["◀️ قبلی", "p"], ["بعدی ▶️", "n"]], [["↩️ بازگشت", "back"]]]));
-    expect(out.map((r) => r.map((b) => b.text))).toEqual([["a", "b"], ["c", "d"], ["◀️ قبلی", "بعدی ▶️"], ["↩️ بازگشت"]]);
+    const items = itemGrid([
+      ["a", "1"],
+      ["b", "2"],
+      ["c", "3"],
+      ["d", "4"],
+    ]);
+    const out = layoutInlineKeyboard(
+      btns([
+        ...items,
+        [
+          ["◀️ قبلی", "p"],
+          ["بعدی ▶️", "n"],
+        ],
+        [["↩️ بازگشت", "back"]],
+      ]),
+    );
+    expect(out.map((r) => r.map((b) => b.text))).toEqual([
+      ["a", "b"],
+      ["c", "d"],
+      ["◀️ قبلی", "بعدی ▶️"],
+      ["↩️ بازگشت"],
+    ]);
   });
   it("keeps a lone last item full width", () => {
-    const out = layoutInlineKeyboard(btns([...itemGrid([["a", "1"], ["b", "2"], ["c", "3"]]), [["🔎 جستجوی دوباره", "again"]], [["↩️ بازگشت", "back"]]]));
-    expect(out.map((r) => r.map((b) => b.text))).toEqual([["a", "b"], ["c"], ["🔎 جستجوی دوباره"], ["↩️ بازگشت"]]);
+    const out = layoutInlineKeyboard(
+      btns([
+        ...itemGrid([
+          ["a", "1"],
+          ["b", "2"],
+          ["c", "3"],
+        ]),
+        [["🔎 جستجوی دوباره", "again"]],
+        [["↩️ بازگشت", "back"]],
+      ]),
+    );
+    expect(out.map((r) => r.map((b) => b.text))).toEqual([
+      ["a", "b"],
+      ["c"],
+      ["🔎 جستجوی دوباره"],
+      ["↩️ بازگشت"],
+    ]);
   });
 });

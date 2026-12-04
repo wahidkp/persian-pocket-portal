@@ -15,7 +15,18 @@ describe("public id search input", () => {
     expect(normalizePublicId("۴۵۶۵۶۶")).toBe("AX-456566");
   });
   it("rejects anything outside AX-100000..AX-999999 and the old formats", () => {
-    for (const bad of ["AX-099999", "AX-45656", "AX-4565667", "AX-#456566", "#456566", "OR-7K3M9X", "PY-4K7M2X", "3f2a9c1e", "user@apex", ""]) {
+    for (const bad of [
+      "AX-099999",
+      "AX-45656",
+      "AX-4565667",
+      "AX-#456566",
+      "#456566",
+      "OR-7K3M9X",
+      "PY-4K7M2X",
+      "3f2a9c1e",
+      "user@apex",
+      "",
+    ]) {
       expect(normalizePublicId(bad)).toBeNull();
     }
   });

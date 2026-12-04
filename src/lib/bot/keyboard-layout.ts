@@ -37,7 +37,7 @@ export function layoutInlineKeyboard(rows: InlineKeyboardButton[][]): InlineKeyb
   // A two-button menu built as «one action + its own back button» (e.g. «👤 پروفایل کاربر | ↩️ بازگشت»)
   // is kept side by side instead of being split into two single-button rows.
   const flat = rows.flat();
-  const nonEmpty = rows.filter(r => r.length > 0);
+  const nonEmpty = rows.filter((r) => r.length > 0);
   const pair = nonEmpty.length === 1 && flat.length === 2 ? nonEmpty[0] : null;
   if (pair && !pair.some(isPagerButton)) {
     const [a, b] = pair;
@@ -77,7 +77,7 @@ export function layoutInlineKeyboard(rows: InlineKeyboardButton[][]): InlineKeyb
     }
   }
   flush();
-  return out.map(r => r.map(unmark));
+  return out.map((r) => r.map(unmark));
 }
 
 type Markup = { inline_keyboard?: InlineKeyboardButton[][] };

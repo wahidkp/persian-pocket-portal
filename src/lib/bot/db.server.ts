@@ -226,7 +226,8 @@ export function mapDraft(row: Row): Draft {
     quotedPriceToman: row.quoted_price_toman,
     discountCodeId: row.discount_code_id ?? null,
     discountCode: row.discount_code ?? null,
-    discountAmountToman: row.discount_amount_toman == null ? null : Number(row.discount_amount_toman),
+    discountAmountToman:
+      row.discount_amount_toman == null ? null : Number(row.discount_amount_toman),
     idempotencyKey: row.idempotency_key,
     expiresAt: new Date(row.expires_at),
     updatedAt: new Date(row.updated_at),

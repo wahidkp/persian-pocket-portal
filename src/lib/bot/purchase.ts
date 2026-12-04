@@ -14,7 +14,11 @@ export class PurchaseError extends Error {
       | "trial_already_used"
       | "trial_disabled",
     readonly details?: { required: number; balance: number },
-    readonly discount?: { reason: string; minOrderToman?: number | undefined; appliesTo?: string | undefined },
+    readonly discount?: {
+      reason: string;
+      minOrderToman?: number | undefined;
+      appliesTo?: string | undefined;
+    },
   ) {
     super(message);
     this.name = "PurchaseError";
@@ -75,7 +79,11 @@ function throwIfError(payload: any): any {
         ? { required: Number(payload.required), balance: Number(payload.balance) }
         : undefined,
       code === "discount_invalid"
-        ? { reason: String(payload.reason), minOrderToman: payload.minOrder == null ? undefined : Number(payload.minOrder), appliesTo: payload.appliesTo ?? undefined }
+        ? {
+            reason: String(payload.reason),
+            minOrderToman: payload.minOrder == null ? undefined : Number(payload.minOrder),
+            appliesTo: payload.appliesTo ?? undefined,
+          }
         : undefined,
     );
   }
@@ -88,11 +96,7 @@ async function callRpc(name: string, args: Record<string, unknown>): Promise<any
   return throwIfError(data);
 }
 
-export function quotePrice(
-  server: Server,
-  volumeGb: number,
-  durationDays: number,
-): number {
+export function quotePrice(server: Server, volumeGb: number, durationDays: number): number {
   if (
     !Number.isInteger(volumeGb) ||
     volumeGb < 1 ||
@@ -109,10 +113,7 @@ export function quotePrice(
   return amount;
 }
 
-export async function reservePurchase(
-  userId: number,
-  draft: Draft,
-): Promise<ReservedPurchase> {
+export async function reservePurchase(userId: number, draft: Draft): Promise<ReservedPurchase> {
   if (draft.expiresAt.getTime() <= Date.now()) {
     throw new PurchaseError("Purchase draft expired.", "expired");
   }
@@ -273,7 +274,10 @@ export async function completeTrial(reservation: ReservedTrial, configLink: stri
   });
 }
 
-export async function failAndRevertTrial(reservation: ReservedTrial, reasonCode: string): Promise<void> {
+export async function failAndRevertTrial(
+  reservation: ReservedTrial,
+  reasonCode: string,
+): Promise<void> {
   await callRpc("apexnet_refund_trial", {
     p_service_id: reservation.serviceId,
     p_user_id: reservation.userId,

@@ -2,7 +2,14 @@ import { installAnswerOnce, setAckPlan, adminAckPlan } from "./callback-ack";
 import { GrammyError, InlineKeyboard, InputFile, Keyboard, type Bot, type Context } from "grammy";
 import { logger } from "./logger";
 import type { Language } from "./messages";
-import { formatCount, formatDate, formatGigabytes, formatToman, formatUsageProgress, messages } from "./messages";
+import {
+  formatCount,
+  formatDate,
+  formatGigabytes,
+  formatToman,
+  formatUsageProgress,
+  messages,
+} from "./messages";
 import { usageErrorPage, usagePage, usageUpToDateToast } from "./usage";
 import {
   backKeyboard,
@@ -85,27 +92,76 @@ import { adminDb } from "./db.server";
 import { createSubscriptionQr } from "./subscription";
 import { handleCardPayCallback, handleCardPayPhoto, handleCardPayText } from "./card-payments";
 import { forcedUsageGuard, forcedAdminText } from "./forced";
-import { ACCESS_DENIED, adminTelegramIds, adminLabelTarget, openAdminPanel, handleAdminPanelCallback, handleAdminText, handleAdminPhoto, isAdminId, subscriptionQrCaption, notifyAdminsNewTicket, handleTicketUserCallback, handleTicketFollowupText } from "./admin";
+import {
+  ACCESS_DENIED,
+  adminTelegramIds,
+  adminLabelTarget,
+  openAdminPanel,
+  handleAdminPanelCallback,
+  handleAdminText,
+  handleAdminPhoto,
+  isAdminId,
+  subscriptionQrCaption,
+  notifyAdminsNewTicket,
+  handleTicketUserCallback,
+  handleTicketFollowupText,
+} from "./admin";
 import { sendThankYouIfEnabled } from "./thank-you";
-import { getReferralSettings, handleReferralCallback, notifyReferralJoinReward, referralScreen } from "./referrals";
-import { directSupportActive, getSupportContact, supportContactKeyboard, supportContactText, supportUnavailableKeyboard, supportUnavailableText } from "./support-contact";
-import { supportHomeText, supportList, supportListKeyboard, supportCreated, supportSavedKeyboard, supportPrompt, supportCancel, supportValidation, validSupportDescription } from "./support";
+import {
+  getReferralSettings,
+  handleReferralCallback,
+  notifyReferralJoinReward,
+  referralScreen,
+} from "./referrals";
+import {
+  directSupportActive,
+  getSupportContact,
+  supportContactKeyboard,
+  supportContactText,
+  supportUnavailableKeyboard,
+  supportUnavailableText,
+} from "./support-contact";
+import {
+  supportHomeText,
+  supportList,
+  supportListKeyboard,
+  supportCreated,
+  supportSavedKeyboard,
+  supportPrompt,
+  supportCancel,
+  supportValidation,
+  validSupportDescription,
+} from "./support";
 import { resetRenewalFlags, setServiceAlertsMuted } from "./sched-flags";
 import { mutedMessage, unmutedText } from "./sched-pure";
-import { activeAdminIds, adminLanguage, adminPanelOpen, adminRequirement, requireAdmin, setAdminPanelOpen } from "./admin-permissions";
+import {
+  activeAdminIds,
+  adminLanguage,
+  adminPanelOpen,
+  adminRequirement,
+  requireAdmin,
+  setAdminPanelOpen,
+} from "./admin-permissions";
 import { handleAdminsInput } from "./admin-management";
 import { COMMAND_ACTIONS } from "./commands";
 
-
-const escapeHtml = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const escapeHtml = (v: string) =>
+  v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** Sends exactly the stored subscription_link and subscription_qr — nothing rebuilt. */
-async function deliverConfig(ctx: Context, link: string | null, qrBase64: string | null, language: string): Promise<void> {
+async function deliverConfig(
+  ctx: Context,
+  link: string | null,
+  qrBase64: string | null,
+  language: string,
+): Promise<void> {
   const fa = language === "fa";
   if (!link || !qrBase64) {
-    await ctx.reply(fa
-      ? "⚠️ لینک اشتراک این سرویس ثبت نشده است. لطفاً با پشتیبانی تماس بگیرید."
-      : "⚠️ This service has no stored subscription link. Please contact support.");
+    await ctx.reply(
+      fa
+        ? "⚠️ لینک اشتراک این سرویس ثبت نشده است. لطفاً با پشتیبانی تماس بگیرید."
+        : "⚠️ This service has no stored subscription link. Please contact support.",
+    );
     return;
   }
   const lines = [
@@ -113,9 +169,14 @@ async function deliverConfig(ctx: Context, link: string | null, qrBase64: string
     "",
     `<code>${escapeHtml(link)}</code>`,
     "",
-    fa ? "💡 برای کپی، روی لینک بزنید و در برنامه به‌عنوان Subscription\u200F اضافه کنید." : "💡 Tap to copy and add it as a Subscription in your app.",
+    fa
+      ? "💡 برای کپی، روی لینک بزنید و در برنامه به‌عنوان Subscription\u200F اضافه کنید."
+      : "💡 Tap to copy and add it as a Subscription in your app.",
   ];
-  await ctx.reply(lines.join("\n"), { parse_mode: "HTML", link_preview_options: { is_disabled: true } });
+  await ctx.reply(lines.join("\n"), {
+    parse_mode: "HTML",
+    link_preview_options: { is_disabled: true },
+  });
   await ctx.replyWithPhoto(new InputFile(Buffer.from(qrBase64, "base64"), "apexnet-sub-qr.gif"), {
     caption: subscriptionQrCaption(fa),
     parse_mode: "HTML",
@@ -144,12 +205,10 @@ async function show(
   }
   if (message && "message_id" in message) {
     try {
-      await ctx.api.editMessageText(
-        message.chat.id,
-        message.message_id,
-        text,
-        { ...options, ...(keyboard ? { reply_markup: keyboard } : {}) },
-      );
+      await ctx.api.editMessageText(message.chat.id, message.message_id, text, {
+        ...options,
+        ...(keyboard ? { reply_markup: keyboard } : {}),
+      });
       return;
     } catch (error) {
       if (
@@ -218,12 +277,19 @@ const TERMS_TEXT = [
 ].join("\n");
 
 /** Telegram cannot combine keyboard removal and inline buttons in one request. */
-async function sendWithoutBottomKeyboard(ctx: Context, text: string, markup: InlineKeyboard): Promise<void> {
+async function sendWithoutBottomKeyboard(
+  ctx: Context,
+  text: string,
+  markup: InlineKeyboard,
+): Promise<void> {
   try {
     const cleanup = await ctx.reply(`${RLM}⏳`, { reply_markup: { remove_keyboard: true } });
     await ctx.api.deleteMessage(cleanup.chat.id, cleanup.message_id).catch(() => undefined);
   } catch (error) {
-    logger.warn({ err: error, operation: "onboarding_keyboard_cleanup" }, "Could not remove old reply keyboard");
+    logger.warn(
+      { err: error, operation: "onboarding_keyboard_cleanup" },
+      "Could not remove old reply keyboard",
+    );
   }
   await ctx.reply(text, {
     parse_mode: "HTML",
@@ -236,8 +302,12 @@ async function sendTerms(ctx: Context): Promise<void> {
   const markup = new InlineKeyboard().text("✅ قوانین را می‌پذیرم", "terms:accept");
   if (ctx.callbackQuery?.message) {
     const message = ctx.callbackQuery.message;
-    if ("text" in message && message.text === TERMS_TEXT.replace(/<\/?b>/g, "") &&
-        JSON.stringify(message.reply_markup?.inline_keyboard) === JSON.stringify(markup.inline_keyboard)) {
+    if (
+      "text" in message &&
+      message.text === TERMS_TEXT.replace(/<\/?b>/g, "") &&
+      JSON.stringify(message.reply_markup?.inline_keyboard) ===
+        JSON.stringify(markup.inline_keyboard)
+    ) {
       return;
     }
     try {
@@ -270,11 +340,17 @@ async function home(ctx: Context, telegramId: string): Promise<void> {
   const t = messages[languageOf(user.language)];
   const allServices = await listUserServices(user.id);
   const activeCount = allServices.filter(
-    ({ service }) =>
-      service.status === "active" && service.expiresAt.getTime() > Date.now(),
+    ({ service }) => service.status === "active" && service.expiresAt.getTime() > Date.now(),
   ).length;
   const name = [user.firstName, user.lastName].filter(Boolean).join(" ");
-  const status = user.status === "active" ? (user.language === "fa" ? "فعال" : "Active") : (user.language === "fa" ? "مسدود" : "Blocked");
+  const status =
+    user.status === "active"
+      ? user.language === "fa"
+        ? "فعال"
+        : "Active"
+      : user.language === "fa"
+        ? "مسدود"
+        : "Blocked";
   const text =
     `<b>${t.welcomeTitle}</b>\n\n${t.welcomeBody}\n\n` +
     `👤 ${user.language === "fa" ? "شناسه کاربری" : "User ID"} : <code>${escapeHtml(user.telegramId)}</code>\n` +
@@ -284,7 +360,8 @@ async function home(ctx: Context, telegramId: string): Promise<void> {
     t.welcomeNotice;
   await showHtml(ctx, text, mainKeyboard(languageOf(user.language)));
   // The customer keyboard just replaced the admin one: admin labels stop routing until /admin.
-  if (await isAdminId(telegramId)) await setAdminPanelOpen(telegramId, false).catch(() => undefined);
+  if (await isAdminId(telegramId))
+    await setAdminPanelOpen(telegramId, false).catch(() => undefined);
 }
 
 async function renderServices(ctx: Context, userId: number, language: Language) {
@@ -329,7 +406,12 @@ async function showServiceDetails(
     void new ThreeXUIClient(owned.server).syncClientName(
       owned.service.clientEmail,
       owned.service.clientUuid,
-      clientDisplayName(owned.service.publicId, owned.service.volumeGb, owned.service.expiresAt.getTime(), ctx.from?.id ?? ""),
+      clientDisplayName(
+        owned.service.publicId,
+        owned.service.volumeGb,
+        owned.service.expiresAt.getTime(),
+        ctx.from?.id ?? "",
+      ),
     );
     used = formatGigabytes(Number((usedBytes / 1024 ** 3).toFixed(2)), language);
     remaining = formatGigabytes(
@@ -349,7 +431,8 @@ async function showServiceDetails(
     );
     used = language === "fa" ? "قابل دریافت نیست" : "Unavailable";
     remaining = language === "fa" ? "قابل دریافت نیست" : "Unavailable";
-    usageProgress = language === "fa" ? "📈 میزان مصرف:\n░░░░░░░░░░ نامشخص" : "📈 Usage:\n░░░░░░░░░░ Unavailable";
+    usageProgress =
+      language === "fa" ? "📈 میزان مصرف:\n░░░░░░░░░░ نامشخص" : "📈 Usage:\n░░░░░░░░░░ Unavailable";
   }
   const expiresAt = owned.service.expiresAt;
   const daysLeft = Math.max(
@@ -374,11 +457,7 @@ async function showServiceDetails(
       serviceStatus(status, language),
       owned.service.publicId,
     ),
-    serviceKeyboard(
-      language,
-      owned.service.id,
-      ["active", "expired"].includes(status),
-    ),
+    serviceKeyboard(language, owned.service.id, ["active", "expired"].includes(status)),
   );
 }
 
@@ -419,19 +498,42 @@ async function activeDraft(ctx: Context, userId: number, language: Language) {
   return draft;
 }
 
-const NO_DISCOUNT = { discountCodeId: null, discountCode: null, discountAmountToman: null } as const;
+const NO_DISCOUNT = {
+  discountCodeId: null,
+  discountCode: null,
+  discountAmountToman: null,
+} as const;
 
-function discountErrorText(language: Language, v: Extract<DiscountValidation, { ok: false }> | { reason: string; minOrderToman?: number | undefined; appliesTo?: string | undefined }, amount: number): string {
+function discountErrorText(
+  language: Language,
+  v:
+    | Extract<DiscountValidation, { ok: false }>
+    | { reason: string; minOrderToman?: number | undefined; appliesTo?: string | undefined },
+  amount: number,
+): string {
   const t = messages[language];
   switch (v.reason) {
-    case "disabled": return t.discountErrorDisabled;
-    case "expired": return t.discountErrorExpired;
-    case "not_started": return t.discountErrorNotStarted;
-    case "usage_limit_reached": return t.discountErrorUsageLimit;
-    case "user_limit_reached": return t.discountErrorUserLimit;
-    case "min_order_not_met": return t.discountErrorMinOrder(formatToman(v.minOrderToman ?? 0, language), formatToman(amount, language));
-    case "wrong_order_type": return t.discountErrorWrongOrderType(v.appliesTo === "renewal" ? t.orderTypeRenewal : t.orderTypePurchase);
-    default: return t.discountErrorNotFound;
+    case "disabled":
+      return t.discountErrorDisabled;
+    case "expired":
+      return t.discountErrorExpired;
+    case "not_started":
+      return t.discountErrorNotStarted;
+    case "usage_limit_reached":
+      return t.discountErrorUsageLimit;
+    case "user_limit_reached":
+      return t.discountErrorUserLimit;
+    case "min_order_not_met":
+      return t.discountErrorMinOrder(
+        formatToman(v.minOrderToman ?? 0, language),
+        formatToman(amount, language),
+      );
+    case "wrong_order_type":
+      return t.discountErrorWrongOrderType(
+        v.appliesTo === "renewal" ? t.orderTypeRenewal : t.orderTypePurchase,
+      );
+    default:
+      return t.discountErrorNotFound;
   }
 }
 
@@ -442,25 +544,21 @@ function discountLabel(v: Extract<DiscountValidation, { ok: true }>, language: L
 }
 
 /** Re-checks a draft's discount against the current amount; drops it silently when no longer valid. */
-async function revalidateDraftDiscount(userId: number, draft: { discountCode: string | null }, orderType: "purchase" | "renewal", amount: number) {
+async function revalidateDraftDiscount(
+  userId: number,
+  draft: { discountCode: string | null },
+  orderType: "purchase" | "renewal",
+  amount: number,
+) {
   if (!draft.discountCode) return null;
   const v = await validateDiscountCode(draft.discountCode, userId, orderType, amount);
   if (!v.ok) return null;
   return v;
 }
 
-async function showPurchaseReview(
-  ctx: Context,
-  userId: number,
-  language: Language,
-): Promise<void> {
+async function showPurchaseReview(ctx: Context, userId: number, language: Language): Promise<void> {
   const draft = await activeDraft(ctx, userId, language);
-  if (
-    !draft ||
-    !draft.serverId ||
-    !draft.volumeGb ||
-    !draft.durationDays
-  ) {
+  if (!draft || !draft.serverId || !draft.volumeGb || !draft.durationDays) {
     return;
   }
   const server = await getServer(draft.serverId);
@@ -474,7 +572,11 @@ async function showPurchaseReview(
     step: "review",
     quotedPriceToman: amount,
     ...(discount
-      ? { discountCodeId: discount.discountCode.id, discountCode: discount.discountCode.code, discountAmountToman: discount.discountAmountToman }
+      ? {
+          discountCodeId: discount.discountCode.id,
+          discountCode: discount.discountCode.code,
+          discountAmountToman: discount.discountAmountToman,
+        }
       : NO_DISCOUNT),
   });
   const user = await getUserById(userId);
@@ -486,7 +588,9 @@ async function showPurchaseReview(
     ctx,
     discount
       ? messages[language].reviewWithDiscount(
-          location, volume, days,
+          location,
+          volume,
+          days,
           formatToman(amount, language),
           discount.discountCode.code,
           discount.discountCode.discountType === "percent"
@@ -495,14 +599,26 @@ async function showPurchaseReview(
           formatToman(discount.finalAmountToman, language),
           formatToman(user.balanceToman, language),
         )
-      : messages[language].review(location, volume, days, formatToman(amount, language), formatToman(user.balanceToman, language)),
+      : messages[language].review(
+          location,
+          volume,
+          days,
+          formatToman(amount, language),
+          formatToman(user.balanceToman, language),
+        ),
     reviewKeyboard(language, !!discount),
   );
 }
 
 async function showRenewalReview(ctx: Context, userId: number, language: Language): Promise<void> {
   const draft = await getPurchaseDraft(userId);
-  if (!draft || draft.expiresAt.getTime() <= Date.now() || draft.step !== "renew:review" || !draft.serviceId || !draft.durationDays) {
+  if (
+    !draft ||
+    draft.expiresAt.getTime() <= Date.now() ||
+    draft.step !== "renew:review" ||
+    !draft.serviceId ||
+    !draft.durationDays
+  ) {
     await show(ctx, messages[language].expiredDraft, backKeyboard(language, "menu:services"));
     return;
   }
@@ -518,7 +634,11 @@ async function showRenewalReview(ctx: Context, userId: number, language: Languag
     step: "renew:review",
     quotedPriceToman: amount,
     ...(discount
-      ? { discountCodeId: discount.discountCode.id, discountCode: discount.discountCode.code, discountAmountToman: discount.discountAmountToman }
+      ? {
+          discountCodeId: discount.discountCode.id,
+          discountCode: discount.discountCode.code,
+          discountAmountToman: discount.discountAmountToman,
+        }
       : NO_DISCOUNT),
   });
   const location = `${owned.server.location} ${owned.server.flag}`;
@@ -528,21 +648,33 @@ async function showRenewalReview(ctx: Context, userId: number, language: Languag
     ctx,
     discount
       ? messages[language].renewReviewWithDiscount(
-          location, volume, days,
+          location,
+          volume,
+          days,
           formatToman(amount, language),
           discount.discountCode.code,
           discountLabel(discount, language),
           formatToman(discount.finalAmountToman, language),
           formatToman(user.balanceToman, language),
         )
-      : messages[language].renewReview(location, volume, days, formatToman(amount, language), formatToman(user.balanceToman, language)) +
-          messages[language].reviewDiscountHint,
+      : messages[language].renewReview(
+          location,
+          volume,
+          days,
+          formatToman(amount, language),
+          formatToman(user.balanceToman, language),
+        ) + messages[language].reviewDiscountHint,
     renewalReviewKeyboard(language, !!discount),
   );
 }
 
 /** Shared discount callbacks for purchase ("buy") and renewal ("renew") reviews. */
-async function handleDiscountCallback(ctx: Context, data: string, userId: number, language: Language): Promise<boolean> {
+async function handleDiscountCallback(
+  ctx: Context,
+  data: string,
+  userId: number,
+  language: Language,
+): Promise<boolean> {
   const m = data.match(/^(buy|renew):discount:(apply|remove|cancel)$/);
   if (!m) return false;
   const prefix = m[1] as "buy" | "renew";
@@ -551,13 +683,24 @@ async function handleDiscountCallback(ctx: Context, data: string, userId: number
   const draft = await getPurchaseDraft(userId);
   if (!draft || draft.expiresAt.getTime() <= Date.now() || draft.step !== reviewStep) {
     await setChatState(userId, null);
-    await show(ctx, messages[language].expiredDraft, backKeyboard(language, prefix === "buy" ? "menu:home" : "menu:services"));
+    await show(
+      ctx,
+      messages[language].expiredDraft,
+      backKeyboard(language, prefix === "buy" ? "menu:home" : "menu:services"),
+    );
     return true;
   }
-  const review = () => (prefix === "buy" ? showPurchaseReview(ctx, userId, language) : showRenewalReview(ctx, userId, language));
+  const review = () =>
+    prefix === "buy"
+      ? showPurchaseReview(ctx, userId, language)
+      : showRenewalReview(ctx, userId, language);
   if (action === "apply") {
     await setChatState(userId, `discount:${prefix}`);
-    await show(ctx, messages[language].discountPromptTitle, discountPromptKeyboard(language, prefix));
+    await show(
+      ctx,
+      messages[language].discountPromptTitle,
+      discountPromptKeyboard(language, prefix),
+    );
     return true;
   }
   await setChatState(userId, null);
@@ -570,31 +713,64 @@ async function handleDiscountCallback(ctx: Context, data: string, userId: number
 }
 
 /** Free-text discount code entry (chat state "discount:buy" / "discount:renew"). */
-async function handleDiscountText(ctx: Context, userId: number, language: Language, chatState: string, text: string): Promise<void> {
+async function handleDiscountText(
+  ctx: Context,
+  userId: number,
+  language: Language,
+  chatState: string,
+  text: string,
+): Promise<void> {
   const prefix = chatState === "discount:renew" ? "renew" : "buy";
   const reviewStep = prefix === "buy" ? "review" : "renew:review";
   const draft = await getPurchaseDraft(userId);
-  if (!draft || draft.expiresAt.getTime() <= Date.now() || draft.step !== reviewStep || !draft.quotedPriceToman) {
+  if (
+    !draft ||
+    draft.expiresAt.getTime() <= Date.now() ||
+    draft.step !== reviewStep ||
+    !draft.quotedPriceToman
+  ) {
     await setChatState(userId, null);
     await ctx.reply(messages[language].expiredDraft);
     return;
   }
   const code = text.trim().toUpperCase().replace(/\s+/g, "");
   const amount = draft.quotedPriceToman;
-  const v = code.length > 0 && code.length <= 32 ? await validateDiscountCode(code, userId, prefix === "buy" ? "purchase" : "renewal", amount) : ({ ok: false, reason: "not_found" } as const);
+  const v =
+    code.length > 0 && code.length <= 32
+      ? await validateDiscountCode(code, userId, prefix === "buy" ? "purchase" : "renewal", amount)
+      : ({ ok: false, reason: "not_found" } as const);
   if (!v.ok) {
-    await ctx.reply(discountErrorText(language, v, amount), { reply_markup: discountPromptKeyboard(language, prefix) });
+    await ctx.reply(discountErrorText(language, v, amount), {
+      reply_markup: discountPromptKeyboard(language, prefix),
+    });
     return;
   }
   await setChatState(userId, null);
-  await setPurchaseDraft(userId, { step: reviewStep, discountCodeId: v.discountCode.id, discountCode: v.discountCode.code, discountAmountToman: v.discountAmountToman });
-  await ctx.reply(messages[language].discountApplied(v.discountCode.code, discountLabel(v, language), formatToman(v.finalAmountToman, language)), { parse_mode: "HTML" });
+  await setPurchaseDraft(userId, {
+    step: reviewStep,
+    discountCodeId: v.discountCode.id,
+    discountCode: v.discountCode.code,
+    discountAmountToman: v.discountAmountToman,
+  });
+  await ctx.reply(
+    messages[language].discountApplied(
+      v.discountCode.code,
+      discountLabel(v, language),
+      formatToman(v.finalAmountToman, language),
+    ),
+    { parse_mode: "HTML" },
+  );
   if (prefix === "buy") await showPurchaseReview(ctx, userId, language);
   else await showRenewalReview(ctx, userId, language);
 }
 
 /** Free-text custom volume entry (chat state "buy:volume:custom"); accepts Persian/Arabic digits. */
-async function handleCustomVolumeText(ctx: Context, userId: number, language: Language, text: string): Promise<void> {
+async function handleCustomVolumeText(
+  ctx: Context,
+  userId: number,
+  language: Language,
+  text: string,
+): Promise<void> {
   const draft = await getPurchaseDraft(userId);
   if (!draft || draft.expiresAt.getTime() <= Date.now() || draft.step !== "volume") {
     await setChatState(userId, null);
@@ -612,19 +788,23 @@ async function handleCustomVolumeText(ctx: Context, userId: number, language: La
     return;
   }
   await setChatState(userId, null);
-  await setPurchaseDraft(userId, { step: "days", volumeGb: volume, durationDays: null, quotedPriceToman: null });
+  await setPurchaseDraft(userId, {
+    step: "days",
+    volumeGb: volume,
+    durationDays: null,
+    quotedPriceToman: null,
+  });
   const server = draft.serverId ? await getServer(draft.serverId) : undefined;
   await ctx.reply(
-    messages[language].chooseDuration(server ? `${server.location} ${server.flag}` : "—", formatGigabytes(volume, language)),
+    messages[language].chooseDuration(
+      server ? `${server.location} ${server.flag}` : "—",
+      formatGigabytes(volume, language),
+    ),
     { parse_mode: "HTML", reply_markup: durationKeyboard(language) },
   );
 }
 
-async function startPurchase(
-  ctx: Context,
-  userId: number,
-  language: Language,
-): Promise<void> {
+async function startPurchase(ctx: Context, userId: number, language: Language): Promise<void> {
   const servers = await listSellableServers();
   if (servers.length === 0) {
     await deletePurchaseDraft(userId);
@@ -654,7 +834,11 @@ async function showTrialIntro(ctx: Context, userId: number, language: Language):
   }
   const server = settings.serverId ? await getServer(settings.serverId) : undefined;
   if (!server || !server.enabled) {
-    await showHtml(ctx, messages[language].trialServerUnavailable, trialUnavailableKeyboard(language));
+    await showHtml(
+      ctx,
+      messages[language].trialServerUnavailable,
+      trialUnavailableKeyboard(language),
+    );
     return;
   }
   await showHtml(
@@ -695,7 +879,13 @@ async function claimTrial(ctx: Context, userId: number, language: Language): Pro
       };
       const text = map[error.code];
       if (text) {
-        await showHtml(ctx, text, error.code === "trial_already_used" ? trialAlreadyUsedKeyboard(language) : trialUnavailableKeyboard(language));
+        await showHtml(
+          ctx,
+          text,
+          error.code === "trial_already_used"
+            ? trialAlreadyUsedKeyboard(language)
+            : trialUnavailableKeyboard(language),
+        );
         return;
       }
     }
@@ -718,7 +908,12 @@ async function claimTrial(ctx: Context, userId: number, language: Language): Pro
     const subscriptionQr = createSubscriptionQr(provisioned.subscriptionLink);
     const { error: subSaveError } = await adminDb()
       .from("apexnet_services")
-      .update({ telegram_user_id: telegramUserId, sub_id: provisioned.subId, subscription_link: provisioned.subscriptionLink, subscription_qr: subscriptionQr })
+      .update({
+        telegram_user_id: telegramUserId,
+        sub_id: provisioned.subId,
+        subscription_link: provisioned.subscriptionLink,
+        subscription_qr: subscriptionQr,
+      })
       .eq("id", reservation.serviceId);
     if (subSaveError) throw new Error(`Saving subscription failed: ${subSaveError.message}`);
     await completeTrial(reservation, provisioned.subscriptionLink);
@@ -735,23 +930,47 @@ async function claimTrial(ctx: Context, userId: number, language: Language): Pro
     );
     await deliverConfig(ctx, provisioned.subscriptionLink, subscriptionQr, language);
     await ctx.reply(t.nextStepAfterTrial, { reply_markup: trialSuccessKeyboard(language) });
-    logger.info({ userId, serviceId: reservation.serviceId, operation: "trial_provisioning", status: "active" }, "Trial provisioned");
+    logger.info(
+      {
+        userId,
+        serviceId: reservation.serviceId,
+        operation: "trial_provisioning",
+        status: "active",
+      },
+      "Trial provisioned",
+    );
   } catch (error) {
     let clientRemoved = false;
     try {
-      clientRemoved = await xui.deleteClientIfPresent(reservation.clientEmail, reservation.clientUuid);
+      clientRemoved = await xui.deleteClientIfPresent(
+        reservation.clientEmail,
+        reservation.clientUuid,
+      );
     } catch {
       clientRemoved = false;
     }
     if (clientRemoved) {
       try {
-        await failAndRevertTrial(reservation, error instanceof PurchaseError ? error.code : "provisioning_failed");
+        await failAndRevertTrial(
+          reservation,
+          error instanceof PurchaseError ? error.code : "provisioning_failed",
+        );
       } catch (revertError) {
-        logger.error({ err: revertError, userId, serviceId: reservation.serviceId, operation: "trial_revert" }, "Trial revert failed");
+        logger.error(
+          { err: revertError, userId, serviceId: reservation.serviceId, operation: "trial_revert" },
+          "Trial revert failed",
+        );
       }
     }
     logger.error(
-      { err: error, errorMessage: error instanceof Error ? error.message : String(error), userId, serviceId: reservation.serviceId, operation: "trial_provisioning", status: "failed" },
+      {
+        err: error,
+        errorMessage: error instanceof Error ? error.message : String(error),
+        userId,
+        serviceId: reservation.serviceId,
+        operation: "trial_provisioning",
+        status: "failed",
+      },
       "Trial provisioning failed",
     );
     await showHtml(ctx, t.trialCreateFailed, trialFailedKeyboard(language));
@@ -768,11 +987,7 @@ async function handlePurchaseCallback(
   if (callbackData === "buy:cancel") {
     const draft = await getPurchaseDraft(userId);
     if (draft?.step === "processing") {
-      await show(
-        ctx,
-        messages[language].provisioning,
-        backKeyboard(language, "menu:services"),
-      );
+      await show(ctx, messages[language].provisioning, backKeyboard(language, "menu:services"));
       return true;
     }
     await deletePurchaseDraft(userId);
@@ -799,9 +1014,7 @@ async function handlePurchaseCallback(
       const server = draft.serverId ? await getServer(draft.serverId) : undefined;
       await showHtml(
         ctx,
-        messages[language].chooseVolume(
-          server ? `${server.location} ${server.flag}` : "—",
-        ),
+        messages[language].chooseVolume(server ? `${server.location} ${server.flag}` : "—"),
         volumeKeyboard(language),
       );
     } else if (draft.step === "volume") {
@@ -815,9 +1028,7 @@ async function handlePurchaseCallback(
       await showHtml(
         ctx,
         servers.length ? messages[language].chooseServer : messages[language].noServers,
-        servers.length
-          ? serverKeyboard(servers, language)
-          : backKeyboard(language),
+        servers.length ? serverKeyboard(servers, language) : backKeyboard(language),
       );
     } else {
       await showHtml(ctx, messages[language].chooseServer, backKeyboard(language));
@@ -844,9 +1055,7 @@ async function handlePurchaseCallback(
       const server = draft.serverId ? await getServer(draft.serverId) : undefined;
       await showHtml(
         ctx,
-        messages[language].chooseVolume(
-          server ? `${server.location} ${server.flag}` : "—",
-        ),
+        messages[language].chooseVolume(server ? `${server.location} ${server.flag}` : "—"),
         volumeKeyboard(language),
       );
     } else {
@@ -904,7 +1113,11 @@ async function handlePurchaseCallback(
     const location = server ? `${server.location} ${server.flag}` : "—";
     if (callbackData === "buy:volume:custom") {
       await setChatState(userId, "buy:volume:custom");
-      await showHtml(ctx, messages[language].customVolumePrompt(location), customVolumeKeyboard(language));
+      await showHtml(
+        ctx,
+        messages[language].customVolumePrompt(location),
+        customVolumeKeyboard(language),
+      );
     } else {
       await setChatState(userId, null);
       await showHtml(ctx, messages[language].chooseVolume(location), volumeKeyboard(language));
@@ -1025,11 +1238,7 @@ async function handlePurchaseCallback(
         return true;
       }
       if (error instanceof PurchaseError && error.code === "already_processing") {
-        await show(
-          ctx,
-          messages[language].provisioning,
-          backKeyboard(language, "menu:services"),
-        );
+        await show(ctx, messages[language].provisioning, backKeyboard(language, "menu:services"));
         return true;
       }
       if (error instanceof PurchaseError && error.code === "server_unavailable") {
@@ -1056,7 +1265,12 @@ async function handlePurchaseCallback(
       const subscriptionQr = createSubscriptionQr(provisioned.subscriptionLink);
       const { error: subSaveError } = await adminDb()
         .from("apexnet_services")
-        .update({ telegram_user_id: telegramUserId, sub_id: provisioned.subId, subscription_link: provisioned.subscriptionLink, subscription_qr: subscriptionQr })
+        .update({
+          telegram_user_id: telegramUserId,
+          sub_id: provisioned.subId,
+          subscription_link: provisioned.subscriptionLink,
+          subscription_qr: subscriptionQr,
+        })
         .eq("id", reservation.serviceId);
       if (subSaveError) throw new Error(`Saving subscription failed: ${subSaveError.message}`);
       await completePurchase(reservation, provisioned.subscriptionLink);
@@ -1140,7 +1354,10 @@ async function handlePurchaseCallback(
       logger.error(
         {
           err: error,
-          errorMessage: error instanceof Error ? `${error.message}${(error as { detail?: string }).detail ? ` | ${(error as { detail?: string }).detail}` : ""}` : String(error),
+          errorMessage:
+            error instanceof Error
+              ? `${error.message}${(error as { detail?: string }).detail ? ` | ${(error as { detail?: string }).detail}` : ""}`
+              : String(error),
           userId,
           serviceId: reservation.serviceId,
           serverId: server.id,
@@ -1163,13 +1380,28 @@ async function handlePurchaseCallback(
   return false;
 }
 
-function renewalSuccessText(renewal: Awaited<ReturnType<typeof reserveRenewal>>, language: Language): string {
+function renewalSuccessText(
+  renewal: Awaited<ReturnType<typeof reserveRenewal>>,
+  language: Language,
+): string {
   const location = `${renewal.server.location} ${renewal.server.flag}`;
   const days = `${renewal.durationDays} ${language === "fa" ? "روز" : "days"}`;
   const expires = formatDate(renewal.nextExpiresAt, language);
   return renewal.discountCode
-    ? messages[language].renewalSucceededWithDiscount(location, days, expires, formatToman(renewal.baseAmountToman, language), renewal.discountCode, formatToman(renewal.amountToman, language))
-    : messages[language].renewalSucceeded(location, days, expires, formatToman(renewal.amountToman, language));
+    ? messages[language].renewalSucceededWithDiscount(
+        location,
+        days,
+        expires,
+        formatToman(renewal.baseAmountToman, language),
+        renewal.discountCode,
+        formatToman(renewal.amountToman, language),
+      )
+    : messages[language].renewalSucceeded(
+        location,
+        days,
+        expires,
+        formatToman(renewal.amountToman, language),
+      );
 }
 
 async function handleRenewalCallback(
@@ -1295,7 +1527,13 @@ async function handleRenewalCallback(
   } catch (error) {
     await setServerHealth(owned.server.id, "unavailable");
     logger.warn(
-      { err: error, userId, serviceId: owned.service.id, serverId: owned.server.id, operation: "renewal_panel_check" },
+      {
+        err: error,
+        userId,
+        serviceId: owned.service.id,
+        serverId: owned.server.id,
+        operation: "renewal_panel_check",
+      },
       "Could not verify the existing 3X-UI client before renewal",
     );
     await show(ctx, messages[language].noServers, backKeyboard(language, "menu:services"));
@@ -1352,18 +1590,11 @@ async function handleRenewalCallback(
     );
     await completeRenewal(renewal);
     await resetRenewalFlags(renewal.serviceId);
-    await show(
-      ctx,
-      renewalSuccessText(renewal, language),
-      backKeyboard(language, "menu:services"),
-    );
+    await show(ctx, renewalSuccessText(renewal, language), backKeyboard(language, "menu:services"));
   } catch (error) {
     let actualExpiry: number | undefined;
     try {
-      actualExpiry = await xui.getClientExpiryTime(
-        renewal.clientEmail,
-        renewal.clientUuid,
-      );
+      actualExpiry = await xui.getClientExpiryTime(renewal.clientEmail, renewal.clientUuid);
     } catch {
       actualExpiry = undefined;
     }
@@ -1402,7 +1633,14 @@ async function handleRenewalCallback(
       }
     }
     logger.error(
-      { err: error, userId, serviceId: renewal.serviceId, serverId: renewal.server.id, operation: "renewal_reconciliation", status: "manual_review_required" },
+      {
+        err: error,
+        userId,
+        serviceId: renewal.serviceId,
+        serverId: renewal.server.id,
+        operation: "renewal_reconciliation",
+        status: "manual_review_required",
+      },
       "Panel renewal outcome could not be safely reconciled; funds were not refunded automatically",
     );
     await show(
@@ -1445,8 +1683,7 @@ async function handleMenu(
       if (!user) return true;
       const services = await listUserServices(user.id);
       const activeCount = services.filter(
-        ({ service }) =>
-          service.status === "active" && service.expiresAt.getTime() > Date.now(),
+        ({ service }) => service.status === "active" && service.expiresAt.getTime() > Date.now(),
       ).length;
       const referrals = await countReferrals(user.id);
       await showHtml(
@@ -1487,7 +1724,11 @@ async function handleMenu(
     case "support": {
       const contact = await getSupportContact().catch(() => null);
       if (contact && directSupportActive(contact)) {
-        await showHtml(ctx, supportContactText(language), supportContactKeyboard(language, contact.username));
+        await showHtml(
+          ctx,
+          supportContactText(language),
+          supportContactKeyboard(language, contact.username),
+        );
         return true;
       }
       if (contact) {
@@ -1503,7 +1744,11 @@ async function handleMenu(
     }
     case "tickets": {
       const tickets = await listUserTickets(userId);
-      await showHtml(ctx, supportList(tickets, language), supportListKeyboard(tickets, 0, language));
+      await showHtml(
+        ctx,
+        supportList(tickets, language),
+        supportListKeyboard(tickets, 0, language),
+      );
       return true;
     }
     case "settings": {
@@ -1529,11 +1774,7 @@ async function handleMenu(
   }
 }
 
-async function handleAdmin(
-  ctx: Context,
-  data: string,
-  language: Language,
-): Promise<boolean> {
+async function handleAdmin(ctx: Context, data: string, language: Language): Promise<boolean> {
   if (!data.startsWith("admin:") && !data.startsWith("sch:")) return false;
   if (!ctx.from || !(await isAdmin(ctx.from.id)) || ctx.chat?.type !== "private") {
     await ctx.answerCallbackQuery().catch(() => undefined);
@@ -1565,20 +1806,17 @@ async function handleAdmin(
     const fa = language === "fa";
     if (servers.length) {
       for (const server of servers) {
-        const status = server.enabled
-          ? (fa ? "فعال" : "Enabled")
-          : (fa ? "غیرفعال" : "Disabled");
-        keyboard
-          .text(
-            `${server.flag} ${server.name} · ${status}`,
-            `admin:test:${server.id}`,
-          )
-          .row();
+        const status = server.enabled ? (fa ? "فعال" : "Enabled") : fa ? "غیرفعال" : "Disabled";
+        keyboard.text(`${server.flag} ${server.name} · ${status}`, `admin:test:${server.id}`).row();
         keyboard
           .text(
             server.enabled
-              ? (fa ? "🔴 غیرفعال‌سازی" : "🔴 Disable")
-              : (fa ? "🟢 فعال‌سازی" : "🟢 Enable"),
+              ? fa
+                ? "🔴 غیرفعال‌سازی"
+                : "🔴 Disable"
+              : fa
+                ? "🟢 فعال‌سازی"
+                : "🟢 Enable",
             `admin:toggle:${server.id}:${!server.enabled}`,
           )
           .text(fa ? "🗑 حذف" : "🗑 Delete", `admin:delete:${server.id}`)
@@ -1622,10 +1860,7 @@ async function handleAdmin(
     const keyboard = new InlineKeyboard();
     for (const ticket of tickets) {
       keyboard
-        .text(
-          `✅ ${ticket.subject} · ${ticket.publicId}`,
-          `admin:ticket:resolve:${ticket.id}`,
-        )
+        .text(`✅ ${ticket.subject} · ${ticket.publicId}`, `admin:ticket:resolve:${ticket.id}`)
         .row();
     }
     keyboard.text(messages[language].back, "admin:dashboard");
@@ -1690,7 +1925,7 @@ async function handleAdmin(
     await updateServerAvailability(server.id, enable);
     await show(
       ctx,
-      `✅ ${server.name} · ${enable ? (language === "fa" ? "فعال شد" : "enabled") : (language === "fa" ? "غیرفعال شد" : "disabled")}`,
+      `✅ ${server.name} · ${enable ? (language === "fa" ? "فعال شد" : "enabled") : language === "fa" ? "غیرفعال شد" : "disabled"}`,
       backKeyboard(language, "admin:servers"),
     );
     return true;
@@ -1727,13 +1962,14 @@ async function handleAdmin(
 export function registerBotHandlers(bot: Bot): void {
   const membershipPassed = async (ctx: Context, user: Awaited<ReturnType<typeof getUser>>) => {
     const language = languageOf(user?.language);
-    await ctx.reply(language === "fa" ? "🏠 منوی اصلی" : "🏠 Main menu", { reply_markup: mainKeyboard(language) });
+    await ctx.reply(language === "fa" ? "🏠 منوی اصلی" : "🏠 Main menu", {
+      reply_markup: mainKeyboard(language),
+    });
   };
   bot.command("start", async (ctx) => {
     if (ctx.chat.type !== "private" || !ctx.from) return;
     try {
-      const startParameter =
-        typeof ctx.match === "string" ? ctx.match.trim().slice(0, 64) : "";
+      const startParameter = typeof ctx.match === "string" ? ctx.match.trim().slice(0, 64) : "";
       const { user, isNew, referralReward } = await getOrCreateUser({
         telegramId: String(ctx.from.id),
         username: ctx.from.username,
@@ -1760,7 +1996,10 @@ export function registerBotHandlers(bot: Bot): void {
   bot.command("admin", async (ctx) => {
     if (ctx.chat.type !== "private" || !ctx.from) return;
     if (!(await isAdmin(ctx.from.id))) {
-      logger.warn({ telegramUserId: String(ctx.from.id), operation: "admin_denied" }, "Unauthorized admin access attempt");
+      logger.warn(
+        { telegramUserId: String(ctx.from.id), operation: "admin_denied" },
+        "Unauthorized admin access attempt",
+      );
       await ctx.reply(ACCESS_DENIED, { parse_mode: "HTML" });
       return;
     }
@@ -1788,7 +2027,10 @@ export function registerBotHandlers(bot: Bot): void {
     if (!action) return;
     if (await forcedUsageGuard(ctx, membershipPassed)) return;
     const user = await getUser(String(ctx.from.id));
-    if (!user) { await ctx.reply("برای شروع /start را بفرستید."); return; }
+    if (!user) {
+      await ctx.reply("برای شروع /start را بفرستید.");
+      return;
+    }
     const admin = await isAdmin(ctx.from.id);
     if (user.status === "blocked" && !admin) {
       await ctx.reply("⛔ حساب شما مسدود شده است. برای پیگیری با پشتیبانی تماس بگیرید.");
@@ -1834,36 +2076,63 @@ export function registerBotHandlers(bot: Bot): void {
     if (!user || !photo) return;
     if (user.chatState?.startsWith("cpay:receipt:")) {
       if (user.status === "blocked" && !(await isAdmin(ctx.from.id))) return;
-      try { await handleCardPayPhoto(ctx, user, photo.file_id, await activeAdminIds("finance")); } catch (error) {
+      try {
+        await handleCardPayPhoto(ctx, user, photo.file_id, await activeAdminIds("finance"));
+      } catch (error) {
         logger.error({ err: error, operation: "card_receipt" }, "Card receipt failed");
         await ctx.reply(messages[languageOf(user.language)].genericError);
       }
       return;
     }
     if (!(await isAdmin(ctx.from.id))) return;
-    if (user.chatState === "admin:amaddinput") { await handleAdminsInput(ctx, user.id, ctx.message.caption ?? ""); return; }
-    if (user.chatState === "admin:fcadd" && user.chatStateExpiresAt && user.chatStateExpiresAt.getTime() > Date.now()) {
-      if (!await requireAdmin(ctx, "settings")) return;
-      try { await forcedAdminText(ctx, user, user.chatState, ctx.message.caption ?? "", String(ctx.from.id)); } catch (error) {
+    if (user.chatState === "admin:amaddinput") {
+      await handleAdminsInput(ctx, user.id, ctx.message.caption ?? "");
+      return;
+    }
+    if (
+      user.chatState === "admin:fcadd" &&
+      user.chatStateExpiresAt &&
+      user.chatStateExpiresAt.getTime() > Date.now()
+    ) {
+      if (!(await requireAdmin(ctx, "settings"))) return;
+      try {
+        await forcedAdminText(
+          ctx,
+          user,
+          user.chatState,
+          ctx.message.caption ?? "",
+          String(ctx.from.id),
+        );
+      } catch (error) {
         logger.error({ err: error, operation: "forced_add_photo" }, "Forced channel add failed");
       }
       return;
     }
-    try { await handleAdminPhoto(ctx, user, photo.file_id); } catch (error) {
+    try {
+      await handleAdminPhoto(ctx, user, photo.file_id);
+    } catch (error) {
       logger.error({ err: error, operation: "admin_photo" }, "Admin photo failed");
       await ctx.reply("⚠️ عملیات با خطا مواجه شد. دوباره تلاش کنید.");
     }
   });
 
-  bot.on(["message:document", "message:video", "message:sticker", "message:voice", "message:animation"], async (ctx) => {
-    if (ctx.chat.type !== "private" || !ctx.from) return;
-    const user = await getUser(String(ctx.from.id));
-    if (user?.chatState === "admin:amaddinput") { await handleAdminsInput(ctx, user.id, ""); return; }
-    if (!user?.chatState?.startsWith("cpay:receipt:")) return;
-    try { await handleCardPayText(ctx, user, ""); } catch (error) {
-      logger.error({ err: error, operation: "card_receipt_other" }, "Card receipt input failed");
-    }
-  });
+  bot.on(
+    ["message:document", "message:video", "message:sticker", "message:voice", "message:animation"],
+    async (ctx) => {
+      if (ctx.chat.type !== "private" || !ctx.from) return;
+      const user = await getUser(String(ctx.from.id));
+      if (user?.chatState === "admin:amaddinput") {
+        await handleAdminsInput(ctx, user.id, "");
+        return;
+      }
+      if (!user?.chatState?.startsWith("cpay:receipt:")) return;
+      try {
+        await handleCardPayText(ctx, user, "");
+      } catch (error) {
+        logger.error({ err: error, operation: "card_receipt_other" }, "Card receipt input failed");
+      }
+    },
+  );
 
   bot.on("message:text", async (ctx) => {
     if (ctx.chat.type !== "private" || !ctx.from) return;
@@ -1883,7 +2152,8 @@ export function registerBotHandlers(bot: Bot): void {
     let adminTarget = (await isAdmin(ctx.from.id)) ? adminLabelTarget(text) : null;
     // A label shared with the customer menu (e.g. «💬 پشتیبانی») belongs to whichever
     // keyboard is open: admin only after /admin, customer after /start.
-    if (adminTarget && menuActionFromLabel(text) && !(await adminPanelOpen(ctx.from.id))) adminTarget = null;
+    if (adminTarget && menuActionFromLabel(text) && !(await adminPanelOpen(ctx.from.id)))
+      adminTarget = null;
     if (user && adminTarget) {
       if (user.chatState) await setChatState(user.id, null);
       await handleAdminPanelCallback(ctx, adminTarget, user.id);
@@ -1894,7 +2164,10 @@ export function registerBotHandlers(bot: Bot): void {
         if (await handleAdminText(ctx, user, text)) return;
       } catch (error) {
         logger.error({ err: error, operation: "admin_text" }, "Admin input failed");
-        if (!user.chatState?.startsWith("admin:srvsub:") && !user.chatState?.startsWith("admin:sse:")) {
+        if (
+          !user.chatState?.startsWith("admin:srvsub:") &&
+          !user.chatState?.startsWith("admin:sse:")
+        ) {
           await setChatState(user.id, null).catch(() => undefined);
         }
         // No reply (bubble) keyboard here — the admin panel is fully inline-driven; the
@@ -1907,13 +2180,7 @@ export function registerBotHandlers(bot: Bot): void {
     if (user && menuAction) {
       if (user.chatState) await setChatState(user.id, null);
       try {
-        await handleMenu(
-          ctx,
-          menuAction,
-          user.id,
-          String(ctx.from.id),
-          languageOf(user.language),
-        );
+        await handleMenu(ctx, menuAction, user.id, String(ctx.from.id), languageOf(user.language));
       } catch (error) {
         logger.error(
           { err: error, userId: user.id, operation: "main_menu" },
@@ -1937,7 +2204,10 @@ export function registerBotHandlers(bot: Bot): void {
       try {
         await handleCustomVolumeText(ctx, user.id, language, text);
       } catch (error) {
-        logger.error({ err: error, userId: user.id, operation: "custom_volume" }, "Custom volume input failed");
+        logger.error(
+          { err: error, userId: user.id, operation: "custom_volume" },
+          "Custom volume input failed",
+        );
         await ctx.reply(messages[language].genericError);
       }
       return;
@@ -1947,7 +2217,10 @@ export function registerBotHandlers(bot: Bot): void {
       try {
         await handleDiscountText(ctx, user.id, language, user.chatState, text);
       } catch (error) {
-        logger.error({ err: error, userId: user.id, operation: "discount_apply" }, "Discount code input failed");
+        logger.error(
+          { err: error, userId: user.id, operation: "discount_apply" },
+          "Discount code input failed",
+        );
         await ctx.reply(messages[language].genericError);
       }
       return;
@@ -1957,7 +2230,10 @@ export function registerBotHandlers(bot: Bot): void {
       try {
         await handleTicketFollowupText(ctx, user.id, user.chatState, text);
       } catch (error) {
-        logger.error({ err: error, userId: user.id, operation: "support_followup" }, "Could not append ticket follow-up");
+        logger.error(
+          { err: error, userId: user.id, operation: "support_followup" },
+          "Could not append ticket follow-up",
+        );
         await ctx.reply(messages[language].genericError);
       }
       return;
@@ -1969,36 +2245,32 @@ export function registerBotHandlers(bot: Bot): void {
             ? "برای شروع از /start استفاده کنید."
             : "Use /start to open ApexNet."
           : messages.fa.languageTitle,
-        user ? { reply_markup: mainKeyboard(languageOf(user.language)) } : { reply_markup: languageKeyboard() },
+        user
+          ? { reply_markup: mainKeyboard(languageOf(user.language)) }
+          : { reply_markup: languageKeyboard() },
       );
       return;
     }
-    if (
-      !user.chatStateExpiresAt ||
-      user.chatStateExpiresAt.getTime() <= Date.now()
-    ) {
+    if (!user.chatStateExpiresAt || user.chatStateExpiresAt.getTime() <= Date.now()) {
       await setChatState(user.id, null);
       await ctx.reply(messages[languageOf(user.language)].expiredDraft);
       return;
     }
     const language = languageOf(user.language);
     if (!validSupportDescription(text)) {
-      await ctx.reply(
-        supportValidation(text.length, language),
-        { parse_mode: "HTML", reply_markup: supportCancel(language) },
-      );
+      await ctx.reply(supportValidation(text.length, language), {
+        parse_mode: "HTML",
+        reply_markup: supportCancel(language),
+      });
       return;
     }
     const subject = user.chatState.split(":")[2] ?? "other";
     try {
-      const ticket = await createSupportTicket(
-        user.id,
-        supportSubject(subject, language),
-        text,
-      );
+      const ticket = await createSupportTicket(user.id, supportSubject(subject, language), text);
       await setChatState(user.id, null);
       await ctx.reply(supportCreated(ticket, language), {
-        parse_mode: "HTML", reply_markup: supportSavedKeyboard(language),
+        parse_mode: "HTML",
+        reply_markup: supportSavedKeyboard(language),
       });
       await notifyAdminsNewTicket(ctx, ticket, user);
     } catch (error) {
@@ -2013,15 +2285,19 @@ export function registerBotHandlers(bot: Bot): void {
   bot.on("callback_query:data", async (ctx) => {
     // Central acknowledgement: one answer per callback; later answers are no-ops.
     installAnswerOnce(ctx);
-    if (ctx.callbackQuery.data.startsWith("admin:")) setAckPlan(ctx, adminAckPlan(ctx.callbackQuery.data));
+    if (ctx.callbackQuery.data.startsWith("admin:"))
+      setAckPlan(ctx, adminAckPlan(ctx.callbackQuery.data));
     if (!ctx.from || ctx.chat?.type !== "private") {
       await ctx.answerCallbackQuery();
       return;
     }
     let callbackData = ctx.callbackQuery.data;
     const telegramId = String(ctx.from.id);
-    const isOnboarding = callbackData === "terms:accept" || callbackData === "language:fa" || callbackData === "language:en";
-    if (!isOnboarding && await forcedUsageGuard(ctx, membershipPassed)) return;
+    const isOnboarding =
+      callbackData === "terms:accept" ||
+      callbackData === "language:fa" ||
+      callbackData === "language:en";
+    if (!isOnboarding && (await forcedUsageGuard(ctx, membershipPassed))) return;
     if (callbackData === "terms:accept") {
       try {
         await ctx.answerCallbackQuery();
@@ -2040,7 +2316,12 @@ export function registerBotHandlers(bot: Bot): void {
       return;
     }
     // Usage refresh and alert opt-out answer their own callback so they can show a toast.
-    const deferAnswer = /^service:refresh:[a-f\d-]{36}$/i.test(callbackData) || /^al:(rn|us|off|on):[a-f\d-]{36}$/i.test(callbackData) || callbackData === "al:test" || /^admin:am/.test(callbackData) || /^sch:/.test(callbackData);
+    const deferAnswer =
+      /^service:refresh:[a-f\d-]{36}$/i.test(callbackData) ||
+      /^al:(rn|us|off|on):[a-f\d-]{36}$/i.test(callbackData) ||
+      callbackData === "al:test" ||
+      /^admin:am/.test(callbackData) ||
+      /^sch:/.test(callbackData);
     if (!deferAnswer) await ctx.answerCallbackQuery();
     try {
       const user = await getUser(telegramId);
@@ -2049,10 +2330,7 @@ export function registerBotHandlers(bot: Bot): void {
           await show(ctx, messages.fa.languageTitle, languageKeyboard());
           return;
         }
-        const updated = await setLanguage(
-          user.id,
-          callbackData === "language:en" ? "en" : "fa",
-        );
+        const updated = await setLanguage(user.id, callbackData === "language:en" ? "en" : "fa");
         if (!(await userAcceptedTerms(updated.id))) {
           await sendTerms(ctx);
           return;
@@ -2091,13 +2369,7 @@ export function registerBotHandlers(bot: Bot): void {
       if (await handleAdmin(ctx, callbackData, language)) return;
       if (callbackData.startsWith("menu:")) {
         if (
-          await handleMenu(
-            ctx,
-            callbackData.slice("menu:".length),
-            user.id,
-            telegramId,
-            language,
-          )
+          await handleMenu(ctx, callbackData.slice("menu:".length), user.id, telegramId, language)
         ) {
           return;
         }
@@ -2144,11 +2416,7 @@ export function registerBotHandlers(bot: Bot): void {
           return;
         }
         await setChatState(user.id, `support:description:${subject}`);
-        await showHtml(
-          ctx,
-          supportPrompt(subject, language),
-          supportCancel(language),
-        );
+        await showHtml(ctx, supportPrompt(subject, language), supportCancel(language));
         return;
       }
       if (callbackData === "settings:language") {
@@ -2156,18 +2424,14 @@ export function registerBotHandlers(bot: Bot): void {
         await show(ctx, messages[language].languageTitle, keyboard);
         return;
       }
-      const notificationMatch = callbackData.match(
-        /^settings:toggle:(service|payment|expiry)$/,
-      );
+      const notificationMatch = callbackData.match(/^settings:toggle:(service|payment|expiry)$/);
       if (notificationMatch) {
         const field = {
           service: "serviceNotifications",
           payment: "paymentNotifications",
           expiry: "expiryNotifications",
         }[notificationMatch[1]!] as
-          | "serviceNotifications"
-          | "paymentNotifications"
-          | "expiryNotifications";
+          "serviceNotifications" | "paymentNotifications" | "expiryNotifications";
         await toggleNotification(user.id, field);
         const refreshed = await getUser(telegramId);
         if (refreshed) {
@@ -2188,7 +2452,9 @@ export function registerBotHandlers(bot: Bot): void {
       }
 
       if (callbackData === "al:test") {
-        await ctx.answerCallbackQuery({ text: messages[language].usageAlerts.testToast }).catch(() => undefined);
+        await ctx
+          .answerCallbackQuery({ text: messages[language].usageAlerts.testToast })
+          .catch(() => undefined);
         return;
       }
       const alertAction = callbackData.match(/^al:(rn|us|off|on):([a-f\d-]{36})$/i);
@@ -2196,7 +2462,9 @@ export function registerBotHandlers(bot: Bot): void {
         const id = alertAction[2];
         const owned = id ? await getOwnedService(user.id, id) : null;
         if (!owned) {
-          await ctx.answerCallbackQuery({ text: messages[language].usageAlerts.notFound }).catch(() => undefined);
+          await ctx
+            .answerCallbackQuery({ text: messages[language].usageAlerts.notFound })
+            .catch(() => undefined);
           return;
         }
         if (alertAction[1] === "off" || alertAction[1] === "on") {
@@ -2205,8 +2473,15 @@ export function registerBotHandlers(bot: Bot): void {
           const muted = alertAction[1] === "off";
           await setServiceAlertsMuted(owned.service.id, muted);
           const code = owned.service.publicId;
-          if (muted) { const m = mutedMessage(code, owned.service.id, language); await ctx.editMessageText(m.text, { parse_mode: "HTML", reply_markup: m.keyboard }).catch(() => undefined); }
-          else await ctx.editMessageText(unmutedText(language), { parse_mode: "HTML" }).catch(() => undefined);
+          if (muted) {
+            const m = mutedMessage(code, owned.service.id, language);
+            await ctx
+              .editMessageText(m.text, { parse_mode: "HTML", reply_markup: m.keyboard })
+              .catch(() => undefined);
+          } else
+            await ctx
+              .editMessageText(unmutedText(language), { parse_mode: "HTML" })
+              .catch(() => undefined);
           return;
         }
         await ctx.answerCallbackQuery().catch(() => undefined);
@@ -2228,17 +2503,24 @@ export function registerBotHandlers(bot: Bot): void {
           return;
         }
         if (action === "renew" && owned.service.isTrial) {
-          await showHtml(ctx, messages[language].trialAlreadyUsed, backKeyboard(language, "menu:services"));
+          await showHtml(
+            ctx,
+            messages[language].trialAlreadyUsed,
+            backKeyboard(language, "menu:services"),
+          );
           return;
         }
         if (action === "renew") {
           const status =
-            owned.service.status === "active" &&
-            owned.service.expiresAt.getTime() <= Date.now()
+            owned.service.status === "active" && owned.service.expiresAt.getTime() <= Date.now()
               ? "expired"
               : owned.service.status;
           if (!["active", "expired"].includes(status)) {
-            await show(ctx, messages[language].genericError, serviceKeyboard(language, owned.service.id, false));
+            await show(
+              ctx,
+              messages[language].genericError,
+              serviceKeyboard(language, owned.service.id, false),
+            );
             return;
           }
           await setPurchaseDraft(user.id, {
@@ -2270,7 +2552,12 @@ export function registerBotHandlers(bot: Bot): void {
             );
             return;
           }
-          await deliverConfig(ctx, owned.service.subscriptionLink, owned.service.subscriptionQr, language);
+          await deliverConfig(
+            ctx,
+            owned.service.subscriptionLink,
+            owned.service.subscriptionQr,
+            language,
+          );
           return;
         }
         if (action === "usage" || action === "refresh") {
@@ -2313,8 +2600,13 @@ export function registerBotHandlers(bot: Bot): void {
               });
               await ctx.answerCallbackQuery().catch(() => undefined);
             } catch (error) {
-              if (error instanceof Error && error.message.toLowerCase().includes("message is not modified")) {
-                await ctx.answerCallbackQuery({ text: usageUpToDateToast(language) }).catch(() => undefined);
+              if (
+                error instanceof Error &&
+                error.message.toLowerCase().includes("message is not modified")
+              ) {
+                await ctx
+                  .answerCallbackQuery({ text: usageUpToDateToast(language) })
+                  .catch(() => undefined);
               } else {
                 await ctx.answerCallbackQuery().catch(() => undefined);
                 await showHtml(ctx, page.text, page.keyboard);

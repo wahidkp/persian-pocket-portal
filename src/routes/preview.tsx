@@ -18,12 +18,14 @@ export const Route = createFileRoute("/preview")({
       { title: "پیش‌نمایش پیام ربات — ApexNet" },
       {
         name: "description",
-        content: "پیش‌نمایش دقیق پیام «افزودن سرور جدید» ربات ApexNet در محیط تاریک تلگرام، با ویرایش زنده متن.",
+        content:
+          "پیش‌نمایش دقیق پیام «افزودن سرور جدید» ربات ApexNet در محیط تاریک تلگرام، با ویرایش زنده متن.",
       },
       { property: "og:title", content: "پیش‌نمایش پیام ربات — ApexNet" },
       {
         property: "og:description",
-        content: "پیام‌های ربات تلگرام ApexNet را قبل از ارسال ببینید و متن HTML آن‌ها را زنده ویرایش کنید.",
+        content:
+          "پیام‌های ربات تلگرام ApexNet را قبل از ارسال ببینید و متن HTML آن‌ها را زنده ویرایش کنید.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -67,9 +69,12 @@ function PreviewPage() {
 
   const nodes = useMemo(() => parseTgHtml(raw), [raw]);
 
-  useEffect(() => () => {
-    if (timer.current) window.clearTimeout(timer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (timer.current) window.clearTimeout(timer.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (cancelled) chatEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -104,7 +109,9 @@ function PreviewPage() {
 
           <div className="tgc-pattern flex-1 overflow-y-auto px-2.5 py-3">
             <div className="mb-3 flex justify-center">
-              <span className="rounded-full bg-tgc-bar/80 px-3 py-0.5 text-xs text-tgc-text/80">امروز</span>
+              <span className="rounded-full bg-tgc-bar/80 px-3 py-0.5 text-xs text-tgc-text/80">
+                امروز
+              </span>
             </div>
 
             {/* User message */}
@@ -154,12 +161,15 @@ function PreviewPage() {
             aria-expanded={editorOpen}
           >
             <span>✏️ ویرایش متن</span>
-            <ChevronDown className={"size-4 transition-transform " + (editorOpen ? "rotate-180" : "")} />
+            <ChevronDown
+              className={"size-4 transition-transform " + (editorOpen ? "rotate-180" : "")}
+            />
           </button>
           {editorOpen ? (
             <div className="flex flex-col gap-2 px-4 pb-4">
               <p className="text-xs text-tgc-muted">
-                متن به قالب HTML تلگرام است؛ تگ‌های &lt;b&gt;، &lt;i&gt;، &lt;code&gt; و &lt;pre&gt; پشتیبانی می‌شوند.
+                متن به قالب HTML تلگرام است؛ تگ‌های &lt;b&gt;، &lt;i&gt;، &lt;code&gt; و &lt;pre&gt;
+                پشتیبانی می‌شوند.
               </p>
               <textarea
                 dir="auto"
@@ -319,7 +329,12 @@ function TgNodeView({ node, onCopy }: { node: TgNode; onCopy: (text: string) => 
       );
     case "a":
       return (
-        <a href={node.href} target="_blank" rel="noreferrer" className="text-tgc-blue underline-offset-2 hover:underline">
+        <a
+          href={node.href}
+          target="_blank"
+          rel="noreferrer"
+          className="text-tgc-blue underline-offset-2 hover:underline"
+        >
           <TgContent nodes={node.children} onCopy={onCopy} />
         </a>
       );

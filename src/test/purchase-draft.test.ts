@@ -4,11 +4,15 @@ import { mapService } from "@/lib/bot/db.server";
 
 const db = vi.hoisted(() => ({ saved: null as Record<string, unknown> | null, upsert: vi.fn() }));
 vi.mock("@/lib/bot/db.server", async (original) => ({
-  ...await original<typeof import("@/lib/bot/db.server")>(),
-  adminDb: () => ({ from: () => ({
-    select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: db.saved, error: null }) }) }),
-    upsert: db.upsert,
-  }) }),
+  ...(await original<typeof import("@/lib/bot/db.server")>()),
+  adminDb: () => ({
+    from: () => ({
+      select: () => ({
+        eq: () => ({ maybeSingle: async () => ({ data: db.saved, error: null }) }),
+      }),
+      upsert: db.upsert,
+    }),
+  }),
 }));
 
 describe("purchase draft storage", () => {
@@ -18,12 +22,26 @@ describe("purchase draft storage", () => {
       db.saved = payload;
       return { select: async () => ({ data: { user_id: 1 }, error: null }) };
     });
-    const draft = await setPurchaseDraft(1, { step: "location", serverId: null, volumeGb: null,
-      durationDays: null, quotedPriceToman: null, discountCodeId: null, discountCode: null, discountAmountToman: null });
+    const draft = await setPurchaseDraft(1, {
+      step: "location",
+      serverId: null,
+      volumeGb: null,
+      durationDays: null,
+      quotedPriceToman: null,
+      discountCodeId: null,
+      discountCode: null,
+      discountAmountToman: null,
+    });
     expect(draft?.step).toBe("location");
-    expect(db.upsert).toHaveBeenCalledWith(expect.objectContaining({
-      user_id: 1, discount_code_id: null, discount_code: null, discount_amount_toman: null,
-    }), { onConflict: "user_id" });
+    expect(db.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        user_id: 1,
+        discount_code_id: null,
+        discount_code: null,
+        discount_amount_toman: null,
+      }),
+      { onConflict: "user_id" },
+    );
   });
 
   it("preserves the 0.2 GB trial rather than the rounded legacy zero", () => {

@@ -15,12 +15,14 @@ function fromBase64Url(value: string): Uint8Array {
 }
 
 async function encryptionKey(): Promise<CryptoKey> {
-  const secret =
-    process.env["SESSION_SECRET"] ?? process.env["SUPABASE_SERVICE_ROLE_KEY"];
+  const secret = process.env["SESSION_SECRET"] ?? process.env["SUPABASE_SERVICE_ROLE_KEY"];
   if (!secret) {
     throw new Error("SESSION_SECRET is required to encrypt server credentials.");
   }
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret) as unknown as BufferSource);
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(secret) as unknown as BufferSource,
+  );
   return crypto.subtle.importKey("raw", digest, "AES-GCM", false, ["encrypt", "decrypt"]);
 }
 
@@ -52,6 +54,10 @@ export async function decryptSecret(cipherText: string): Promise<string> {
   joined.set(body);
   joined.set(tag, body.length);
   const key = await encryptionKey();
-  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv as unknown as BufferSource }, key, joined as unknown as BufferSource);
+  const plain = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: iv as unknown as BufferSource },
+    key,
+    joined as unknown as BufferSource,
+  );
   return new TextDecoder().decode(plain);
 }

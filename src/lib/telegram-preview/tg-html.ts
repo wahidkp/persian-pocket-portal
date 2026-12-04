@@ -36,7 +36,11 @@ const TAG = /<(\/?)([a-zA-Z]+)([^>]*)>/g;
 
 export function parseTgHtml(input: string): TgNode[] {
   const root: TgNode[] = [];
-  type Frame = { type: Exclude<TgNode["type"], "text" | "pre">; children: TgNode[]; href?: string | undefined };
+  type Frame = {
+    type: Exclude<TgNode["type"], "text" | "pre">;
+    children: TgNode[];
+    href?: string | undefined;
+  };
   const stack: Frame[] = [];
   const current = () => (stack.length ? stack[stack.length - 1]!.children : root);
   const pushText = (raw: string) => {
