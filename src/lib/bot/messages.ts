@@ -133,7 +133,7 @@ const fa = {
   },
 
   languageTitle: "🌐 انتخاب زبان\n\nزبان موردنظر خود را انتخاب کنید.",
-  welcomeTitle: "👋 خوش آمدید",
+  welcomeTitle: '<tg-emoji emoji-id="5981018370890276663">🙂</tg-emoji> خوش آمدید',
   welcomeBody:
     "به ApexNet خوش آمدید.\nسرویس موردنظر خود را انتخاب کنید یا وضعیت حساب خود را ببینید.",
   welcomeNotice: "💡 راهنما: جهت تهیه اشتراک، روی دکمه «خرید سرویس» بزنید.",
@@ -473,7 +473,7 @@ const en = {
   },
 
   languageTitle: "🌐 Choose your language\n\nSelect your preferred language.",
-  welcomeTitle: "👋 Welcome",
+  welcomeTitle: '<tg-emoji emoji-id="5981018370890276663">🙂</tg-emoji> Welcome',
   welcomeBody: "Welcome to ApexNet.\nChoose a service or review your account.",
   welcomeNotice: "💡 Guide: To get a subscription, tap Buy a service.",
   mainMenu: "🏠 Main menu\n\nManage your ApexNet service using the options below.",
