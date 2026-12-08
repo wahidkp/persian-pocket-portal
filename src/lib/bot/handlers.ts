@@ -19,6 +19,7 @@ import {
   accountKeyboard,
   menuActionFromLabel,
   trialIntroKeyboard,
+  trialNameKeyboard,
   trialSuccessKeyboard,
   trialAlreadyUsedKeyboard,
   trialUnavailableKeyboard,
@@ -822,15 +823,16 @@ async function startPurchase(ctx: Context, userId: number, language: Language): 
   await showHtml(ctx, messages[language].chooseServer, serverKeyboard(servers, language));
 }
 
-async function showTrialIntro(ctx: Context, userId: number, language: Language): Promise<void> {
-  if (await userHasUsedTrial(userId)) {
-    await showHtml(ctx, messages[language].trialAlreadyUsed, trialAlreadyUsedKeyboard(language));
-    return;
-  }
+/** Entry checks shared by every free-test step; shows the matching notice and returns null when not eligible. */
+async function trialEligibility(ctx: Context, userId: number, language: Language) {
   const settings = await getTrialSettings();
   if (!settings.enabled) {
     await showHtml(ctx, messages[language].trialDisabled, trialUnavailableKeyboard(language));
-    return;
+    return null;
+  }
+  if (await userHasUsedTrial(userId)) {
+    await showHtml(ctx, messages[language].trialAlreadyUsed, trialAlreadyUsedKeyboard(language));
+    return null;
   }
   const server = settings.serverId ? await getServer(settings.serverId) : undefined;
   if (!server || !server.enabled) {
@@ -839,21 +841,82 @@ async function showTrialIntro(ctx: Context, userId: number, language: Language):
       messages[language].trialServerUnavailable,
       trialUnavailableKeyboard(language),
     );
-    return;
+    return null;
   }
+  return { settings, server };
+}
+
+async function showTrialIntro(ctx: Context, userId: number, language: Language): Promise<void> {
+  const eligible = await trialEligibility(ctx, userId, language);
+  if (!eligible) return;
   await showHtml(
     ctx,
     messages[language].trialIntro(
-      formatGigabytes(settings.volumeGb, language),
-      `${formatCount(settings.durationDays, language)} ${language === "fa" ? "روز" : "day(s)"}`,
-      `${server.location} ${server.flag}`,
+      formatGigabytes(eligible.settings.volumeGb, language),
+      `${formatCount(eligible.settings.durationDays, language)} ${language === "fa" ? "روز" : "day(s)"}`,
     ),
     trialIntroKeyboard(language),
   );
 }
 
-async function claimTrial(ctx: Context, userId: number, language: Language): Promise<void> {
+export const TRIAL_NAME_STATE = "trial:name";
+const TRIAL_NAME_MAX = 32;
+
+/** Strips the suggestion-button emoji and trims the chosen free-test service name. */
+export function cleanTrialServiceName(text: string): string {
+  return text
+    .replace(/^(?:👤|⚡)\uFE0F?\s*/u, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, TRIAL_NAME_MAX)
+    .trim();
+}
+
+/** Step 2: ask for the service name with the suggestion keyboard. */
+async function askTrialName(ctx: Context, userId: number, language: Language): Promise<void> {
+  const eligible = await trialEligibility(ctx, userId, language);
+  if (!eligible) return;
+  await setChatState(userId, TRIAL_NAME_STATE);
+  await show(
+    ctx,
+    messages[language].trialNamePrompt,
+    trialNameKeyboard(language, ctx.from?.first_name ?? ""),
+    true,
+  );
+}
+
+/** Step 3: a typed or suggested name arrived. */
+async function handleTrialNameText(
+  ctx: Context,
+  userId: number,
+  telegramId: string,
+  language: Language,
+  text: string,
+): Promise<void> {
   const t = messages[language];
+  if (text === messages.fa.trialNameBack || text === messages.en.trialNameBack) {
+    await setChatState(userId, null);
+    await home(ctx, telegramId);
+    return;
+  }
+  const name = cleanTrialServiceName(text);
+  if (!name) {
+    await ctx.reply(t.trialNamePrompt, { parse_mode: "HTML" });
+    return;
+  }
+  await setChatState(userId, null);
+  await claimTrial(ctx, userId, language, name);
+}
+
+async function claimTrial(
+  ctx: Context,
+  userId: number,
+  language: Language,
+  serviceName: string,
+): Promise<void> {
+  const t = messages[language];
+  // Restores the main menu keyboard before anything can fail.
+  await ctx.reply(t.trialProvisioning, { reply_markup: mainKeyboard(language) });
   const settings = await getTrialSettings();
   const server = settings.serverId ? await getServer(settings.serverId) : undefined;
   if (server) {
@@ -879,13 +942,10 @@ async function claimTrial(ctx: Context, userId: number, language: Language): Pro
       };
       const text = map[error.code];
       if (text) {
-        await showHtml(
-          ctx,
-          text,
-          error.code === "trial_already_used"
-            ? trialAlreadyUsedKeyboard(language)
-            : trialUnavailableKeyboard(language),
-        );
+        await ctx.reply(text, {
+          parse_mode: "HTML",
+          reply_markup: trialUnavailableKeyboard(language),
+        });
         return;
       }
     }
@@ -893,9 +953,8 @@ async function claimTrial(ctx: Context, userId: number, language: Language): Pro
   }
 
   const xui = new ThreeXUIClient(reservation.server);
-  await show(ctx, t.trialProvisioning);
   try {
-    const telegramUserId = sanitizeTelegramId(ctx.callbackQuery?.from.id ?? ctx.from?.id);
+    const telegramUserId = sanitizeTelegramId(ctx.from?.id);
     const provisioned = await xui.provision({
       userId,
       serviceId: reservation.serviceId,
@@ -913,23 +972,22 @@ async function claimTrial(ctx: Context, userId: number, language: Language): Pro
         sub_id: provisioned.subId,
         subscription_link: provisioned.subscriptionLink,
         subscription_qr: subscriptionQr,
+        display_name: serviceName,
       })
       .eq("id", reservation.serviceId);
     if (subSaveError) throw new Error(`Saving subscription failed: ${subSaveError.message}`);
     await completeTrial(reservation, provisioned.subscriptionLink);
 
+    // The config link is never sent here; the customer reads it from «سرویس‌های من».
     await ctx.reply(
       t.trialSucceeded(
-        reservation.publicId,
+        serviceName,
         formatGigabytes(reservation.volumeGb, language),
         `${formatCount(reservation.durationDays, language)} ${language === "fa" ? "روز" : "day(s)"}`,
         `${reservation.server.location} ${reservation.server.flag}`,
-        provisioned.subscriptionLink,
       ),
-      { reply_markup: mainKeyboard(language), parse_mode: "HTML" },
+      { reply_markup: trialSuccessKeyboard(language), parse_mode: "HTML" },
     );
-    await deliverConfig(ctx, provisioned.subscriptionLink, subscriptionQr, language);
-    await ctx.reply(t.nextStepAfterTrial, { reply_markup: trialSuccessKeyboard(language) });
     logger.info(
       {
         userId,
@@ -973,7 +1031,10 @@ async function claimTrial(ctx: Context, userId: number, language: Language): Pro
       },
       "Trial provisioning failed",
     );
-    await showHtml(ctx, t.trialCreateFailed, trialFailedKeyboard(language));
+    await ctx.reply(t.trialCreateFailed, {
+      parse_mode: "HTML",
+      reply_markup: trialFailedKeyboard(language),
+    });
   }
 }
 
@@ -1171,8 +1232,15 @@ async function handlePurchaseCallback(
     return true;
   }
 
-  if (callbackData === "trial:claim") {
-    await claimTrial(ctx, userId, language);
+  // «trial:claim» is the button on confirmation messages sent before the name step existed.
+  if (callbackData === "trial:confirm" || callbackData === "trial:claim") {
+    await askTrialName(ctx, userId, language);
+    return true;
+  }
+  if (callbackData === "trial:cancel") {
+    await setChatState(userId, null);
+    // home() removes the prompt and sends the main menu with its keyboard.
+    await home(ctx, String(ctx.from?.id ?? ""));
     return true;
   }
 
@@ -2190,6 +2258,21 @@ export function registerBotHandlers(bot: Bot): void {
       }
       return;
     }
+    if (user?.chatState === TRIAL_NAME_STATE) {
+      const language = languageOf(user.language);
+      try {
+        await handleTrialNameText(ctx, user.id, String(ctx.from.id), language, text);
+      } catch (error) {
+        logger.error(
+          { err: error, userId: user.id, operation: "trial_name" },
+          "Trial name input failed",
+        );
+        await ctx.reply(messages[language].genericError, {
+          reply_markup: mainKeyboard(language),
+        });
+      }
+      return;
+    }
     if (user?.chatState?.startsWith("cpay:")) {
       try {
         if (await handleCardPayText(ctx, user, text)) return;
@@ -2374,7 +2457,7 @@ export function registerBotHandlers(bot: Bot): void {
           return;
         }
       }
-      if (callbackData.startsWith("buy:") || callbackData === "trial:claim") {
+      if (callbackData.startsWith("buy:") || callbackData.startsWith("trial:")) {
         if (await handlePurchaseCallback(ctx, callbackData, user.id, language)) {
           return;
         }

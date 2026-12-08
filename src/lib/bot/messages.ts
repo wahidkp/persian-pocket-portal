@@ -147,23 +147,20 @@ const fa = {
   menuSupport: "💬 پشتیبانی",
   menuSettings: "⚙️ تنظیمات",
   menuTrial: "🧪 تست رایگان",
-  trialIntro: (volume: string, duration: string, location: string) =>
-    `🧪 <b>تست رایگان</b>\n\nپیش از خرید، سرویس ما را به‌صورت رایگان امتحان کنید.\n\n📦 حجم تست : ${escapeHtml(volume || "—")}\n📅 مدت اعتبار : ${escapeHtml(duration || "—")}\n🌍 موقعیت سرور : ${escapeHtml(location || "—")}\n\n💡 این تست فقط یک‌بار برای هر کاربر قابل استفاده است.`,
+  trialIntro: (volume: string, duration: string) =>
+    `🧪 <b>تست رایگان ApexNet</b>\n\n⚡ قبل از خرید اشتراک، سرعت و کیفیت سرویس‌های ما را با خیال راحت تست کنید!\n\n📦 حجم هدیه: ${escapeHtml(volume || "—")}\n⏳ مدت اعتبار: ${escapeHtml(duration || "—")}\n\n👇 برای ادامه و ساخت سرویس آزمایشی، روی دکمه تایید کلیک کنید:`,
+  trialConfirm: "✅ تایید و دریافت",
+  trialCancel: "❌ انصراف",
+  trialNamePrompt:
+    "✏️ <b>نام سرویس آزمایشی</b>\n\nلطفاً یک نام دلخواه برای سرویس خود بنویسید یا از دکمه‌های منوی پایین یکی را به صورت خودکار انتخاب کنید:",
+  trialNameBack: "🔙 بازگشت",
   trialProvisioning: "⏳ در حال آماده‌سازی...\n\nسرویس تست رایگان شما در حال ساخته شدن است.",
-  nextStepAfterTrial:
-    "🎁 گام بعدی\n\nامیدواریم از تست رایگان ApexNet راضی بوده باشید ❤️\n\n⚡ اگر سرعت و کیفیت اتصال مناسب بوده، همین حالا یک سرویس کامل تهیه کنید و از اتصال پایدارتر و امکانات بیشتر لذت ببرید.\n\n💬 برای هر سوالی پیش از خرید، ما در کنارتان هستیم 🤝",
-  trialSucceeded: (
-    code: string,
-    volume: string,
-    duration: string,
-    location: string,
-    link: string,
-  ) =>
-    `🎉 <b>تست رایگان شما فعال شد</b>\n\nسرویس آزمایشی شما آماده‌ی استفاده است 🌹\n\n📦 کد سرویس : <code>${escapeHtml(code || "—")}</code>\n📊 حجم : ${escapeHtml(volume || "—")}\n📅 مدت : ${escapeHtml(duration || "—")}\n🌍 موقعیت : ${escapeHtml(location || "—")}\n\n🔗 <b>لینک اشتراک</b>\n<code>${escapeHtml(link || "—")}</code>\n\n💡 لینک را کپی کنید و در برنامه وارد کنید. اگر راضی بودید، سرویس اصلی بخرید.`,
+  trialSucceeded: (name: string, volume: string, duration: string, server: string) =>
+    `🎉 <b>تست رایگان ApexNet فعال شد!</b>\n\n🏷 نام سرویس: ${escapeHtml(name || "—")}\n📦 حجم: ${escapeHtml(volume || "—")}\n⏳ مدت اعتبار: ${escapeHtml(duration || "—")}\n🌐 سرور: ${escapeHtml(server || "—")}\n\n📱 برای دریافت کانفیگ، وارد بخش «سرویس‌های من» شوید.\n\n💙 در صورت رضایت از سرعت و کیفیت، می‌توانید از بخش خرید، اشتراک اصلی تهیه کنید.`,
   trialAlreadyUsed:
-    "⚠️ <b>تست رایگان قبلاً دریافت شده</b>\n\nهر کاربر فقط یک‌بار می‌تواند تست رایگان بگیرد.\n\n💡 اگر از تست راضی بودید، سرویس اصلی را بخرید.",
+    "⚠️ شما قبلاً از تست رایگان استفاده کرده‌اید.\n\n🛒 برای استفاده از خدمات، می‌توانید یکی از سرویس‌های اصلی را خریداری کنید.",
   trialDisabled:
-    "<b>🧪 تست رایگان</b>\n\nدر حال حاضر سرویس آزمایشی رایگان فعال نیست.\n\n🛒 برای استفاده از خدمات ApexNet، از بخش «خرید سرویس» پلن موردنظر خود را انتخاب کنید.\n\n<i>💙 ممنون از همراهی شما با ApexNet</i>",
+    "<b>🧪 تست رایگان</b>\n\n❌ سرویس آزمایشی در حال حاضر غیرفعال است.\n\n🛒 برای استفاده از خدمات، می‌توانید یکی از سرویس‌های اصلی را خریداری کنید.",
   trialServerUnavailable:
     "⚠️ <b>تست رایگان در دسترس نیست</b>\n\nدر حال حاضر امکان دریافت تست رایگان وجود ندارد.\n\n💡 می‌توانید مستقیم سرویس بخرید یا از پشتیبانی بپرسید.",
   trialCreateFailed:
@@ -486,23 +483,20 @@ const en = {
   menuSupport: "💬 Support",
   menuSettings: "⚙️ Settings",
   menuTrial: "🆓 Free trial",
-  trialIntro: (volume: string, duration: string, location: string) =>
-    `🆓 ApexNet free trial\n\nTry our service for free before you buy.\n\n📦 Trial volume : ${escapeHtml(volume)}\n📅 Valid for : ${escapeHtml(duration)}\n🌍 Server location : ${escapeHtml(location)}\n\n💡 This trial can only be used once per user.`,
+  trialIntro: (volume: string, duration: string) =>
+    `🧪 <b>ApexNet free trial</b>\n\n⚡ Before buying, test the speed and quality of our services with peace of mind!\n\n📦 Gift volume: ${escapeHtml(volume)}\n⏳ Valid for: ${escapeHtml(duration)}\n\n👇 To continue and create your trial service, tap confirm:`,
+  trialConfirm: "✅ Confirm and claim",
+  trialCancel: "❌ Cancel",
+  trialNamePrompt:
+    "✏️ <b>Trial service name</b>\n\nPlease type a name for your service, or pick one of the suggestions on the keyboard below:",
+  trialNameBack: "🔙 Back",
   trialProvisioning: "⏳ Preparing...\n\nYour free trial service is being created.",
-  nextStepAfterTrial:
-    "🎁 Next step\n\nWe hope you enjoyed your ApexNet free trial ❤️\n\n⚡ If the speed and connection quality worked for you, get a full service now and enjoy a more stable connection with more features.\n\n💬 If you have any questions before buying, we're here to help 🤝",
-  trialSucceeded: (
-    code: string,
-    volume: string,
-    duration: string,
-    location: string,
-    link: string,
-  ) =>
-    `🎉 Your free trial is active\n\nYou can experience ApexNet's speed and quality right now.\n\n📦 Service code : <code>${escapeHtml(code || "—")}</code>\n📦 Volume : ${escapeHtml(volume)}\n📅 Duration : ${escapeHtml(duration)}\n🌍 Server location : ${escapeHtml(location)}\n\n🔗 <b>Subscription link</b>\n<code>${escapeHtml(link || "—")}</code>\n\n💡 If you like it, get a full plan from «🛍️ Buy service».`,
+  trialSucceeded: (name: string, volume: string, duration: string, server: string) =>
+    `🎉 <b>Your ApexNet free trial is active!</b>\n\n🏷 Service name: ${escapeHtml(name || "—")}\n📦 Volume: ${escapeHtml(volume)}\n⏳ Valid for: ${escapeHtml(duration)}\n🌐 Server: ${escapeHtml(server)}\n\n📱 To get your config, open «My services».\n\n💙 If you are happy with the speed and quality, you can buy a full subscription from the buy section.`,
   trialAlreadyUsed:
-    "⚠️ You have already used the free trial\n\nEach user can claim the free trial only once.\n\n💡 To continue, use «🛍️ Buy service».",
+    "⚠️ You have already used the free trial.\n\n🛒 To use our services, you can buy one of the main plans.",
   trialDisabled:
-    "⚠️ The free trial is currently disabled\n\n💡 Please buy a service directly or check back later.",
+    "<b>🧪 Free trial</b>\n\n❌ The trial service is currently disabled.\n\n🛒 To use our services, you can buy one of the main plans.",
   trialServerUnavailable:
     "⚠️ The trial server is unavailable\n\n💡 Please try again shortly or contact support.",
   trialCreateFailed:

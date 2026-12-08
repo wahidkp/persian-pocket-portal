@@ -304,43 +304,43 @@ export function discountPromptKeyboard(language: Language, prefix: "buy" | "rene
 const trialHome = (fa: boolean) => (fa ? "🏠 منوی اصلی" : "🏠 Main menu");
 const trialBack = (fa: boolean) => (fa ? "↩️ بازگشت" : "↩️ Back");
 
+/** Step 1 of the free test: confirm or cancel, side by side. */
 export function trialIntroKeyboard(language: Language) {
-  const fa = language === "fa";
+  const t = messages[language];
   return new InlineKeyboard()
-    .text(fa ? "✅ دریافت تست رایگان" : "✅ Claim free trial", "trial:claim")
+    .text(t.trialConfirm, "trial:confirm")
+    .text(t.trialCancel, "trial:cancel");
+}
+
+/** Step 2 of the free test: suggested names on the bottom keyboard. */
+export function trialNameKeyboard(language: Language, firstName: string) {
+  const name = firstName.trim().slice(0, 32) || "ApexNet";
+  return new Keyboard()
+    .text(`👤 ${name}`)
+    .text("⚡ ApexNet Test")
     .row()
-    .text(trialBack(fa), "menu:home")
-    .text(trialHome(fa), "menu:home");
+    .text(messages[language].trialNameBack)
+    .resized();
 }
 
 export function trialSuccessKeyboard(language: Language) {
   const fa = language === "fa";
   return new InlineKeyboard()
-    .text(messages[language].menuGuide, "menu:guide")
-    .text(fa ? "📦 سرویس‌های من" : "📦 My services", "menu:services")
+    .text(KEEP_ROW + (fa ? "📦 سرویس‌های من" : "📦 My services"), "menu:services")
     .row()
-    .text(messages[language].menuBuy, "menu:buy")
-    .row()
-    .text(trialHome(fa), "menu:home");
+    .text(KEEP_ROW + (fa ? "🛒 خرید سرویس" : "🛒 Buy service"), "menu:buy")
+    .text(messages[language].menuGuide, "menu:guide");
 }
 
-export function trialAlreadyUsedKeyboard(language: Language) {
-  const fa = language === "fa";
-  return new InlineKeyboard()
-    .text(messages[language].menuBuy, "menu:buy")
-    .text(fa ? "📦 سرویس‌های من" : "📦 My services", "menu:services")
-    .row()
-    .text(trialHome(fa), "menu:home");
-}
-
+/** Free test disabled or already used: buy | support. */
 export function trialUnavailableKeyboard(language: Language) {
   const fa = language === "fa";
   return new InlineKeyboard()
-    .text(messages[language].menuBuy, "menu:buy")
-    .text(messages[language].menuSupport, "menu:support")
-    .row()
-    .text(trialHome(fa), "menu:home");
+    .text(KEEP_ROW + (fa ? "🛒 خرید سرویس" : "🛒 Buy service"), "menu:buy")
+    .text(messages[language].menuSupport, "menu:support");
 }
+
+export const trialAlreadyUsedKeyboard = trialUnavailableKeyboard;
 
 /** Trial may already be consumed on failure, so no retry button. */
 export function trialFailedKeyboard(language: Language) {

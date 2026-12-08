@@ -1,0 +1,1 @@
+ALTER TABLE public.apexnet_services ADD COLUMN IF NOT EXISTS display_name text;

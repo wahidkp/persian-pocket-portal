@@ -661,6 +661,7 @@ export type Database = {
           client_uuid: string
           config_link: string | null
           created_at: string
+          display_name: string | null
           duration_days: number
           expires_at: string
           fail_count: number
@@ -698,6 +699,7 @@ export type Database = {
           client_uuid: string
           config_link?: string | null
           created_at?: string
+          display_name?: string | null
           duration_days?: number
           expires_at?: string
           fail_count?: number
@@ -734,6 +736,7 @@ export type Database = {
           client_uuid?: string
           config_link?: string | null
           created_at?: string
+          display_name?: string | null
           duration_days?: number
           expires_at?: string
           fail_count?: number
