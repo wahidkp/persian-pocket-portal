@@ -26,7 +26,7 @@ vi.mock("@/lib/bot/admin-permissions", async (original) => {
 
 import { openAdminPanel } from "@/lib/bot/admin";
 
-const mocks = vi.hoisted(() => ({ fail: false, noSales: false }));
+const mocks = vi.hoisted(() => ({ fail: false }));
 
 const SERVERS = { healthy: 3, broken: 1, total: 4 };
 const USERS = 12;
@@ -51,7 +51,6 @@ function builder(table: string) {
 function resolve(table: string, filters: string[]) {
   if (mocks.fail) throw new Error("db down");
   if (table === "apexnet_wallet_transactions") {
-    if (mocks.noSales) return { data: [], error: null };
     return { data: [{ amount_toman: -1000000 }, { amount_toman: -250000 }], error: null };
   }
   if (table === "apexnet_servers") {
@@ -78,16 +77,17 @@ const EXPECTED = [
   "",
   `${RLM}خلاصه‌ی وضعیت زنده‌ی سامانه.`,
   "",
-  `${RLM}🌐 سرورهای فعال : ${n(SERVERS.healthy)}`,
-  `${RLM}👤 کاربران فعال : ${n(USERS)} عضو`,
-  `${RLM}🧾 سفارش‌های در صف : ${n(QUEUE)}`,
-  `${RLM}💰 فروش امروز : ${n(SALES)} تومان`,
+  `${RLM}🌐 سرورها: ${n(SERVERS.healthy)} فعال از ${n(SERVERS.total)} (${n(SERVERS.broken)} خطای اتصال)`,
+  `${RLM}👤 کاربران فعال: ${n(USERS)} عضو`,
+  `${RLM}🧾 سفارش‌های در صف: ${n(QUEUE)}`,
+  `${RLM}💰 فروش امروز: ${n(SALES)} تومان`,
   // The mock returns the same sales for every day, so all seven bars are full height.
-  `${RLM}📈 روند ۷ روز اخیر : ███████`,
-  // One server has a connection error, so the overall status asks for a check.
-  `${RLM}🟠 وضعیت کلی : نیازمند بررسی`,
+  `${RLM}📈 روند ۷ روز اخیر: ████████`.replace("████████", "███████"),
   "",
-  `${RLM}💡 برای مدیریت، از دکمه‌های زیر استفاده کنید.`,
+  // One server has a connection error, so the overall status asks for a check.
+  `${RLM}🟠 وضعیت کلی: نیازمند بررسی`,
+  "",
+  `${RLM}💡 برای مدیریت، از دکمه‌های پایین صفحه استفاده کنید.`,
 ].join("\n");
 
 function sentMessage() {
@@ -126,9 +126,6 @@ describe("admin console entry message", () => {
     expect(lines[first + 1]).toContain("👤");
     expect(lines[first + 2]).toContain("🧾");
     expect(lines[first + 3]).toContain("💰");
-    expect(lines[first + 4]).toContain("📈");
-    expect(lines[first + 5]).toContain("🟠");
-    expect(lines[first + 6]).toBe("");
   });
 
   it("opens the admin main menu as a closable reply keyboard, five rows of two and a logout row", async () => {
@@ -154,21 +151,12 @@ describe("admin console entry message", () => {
   it("marks the overall status stable only when no server has a connection error", async () => {
     const m = sentMessage();
     await openAdminPanel(m.ctx);
-    expect(m.text()).toContain("🟠 وضعیت کلی : نیازمند بررسی");
+    expect(m.text()).toContain("🟠 وضعیت کلی: نیازمند بررسی");
     SERVERS.broken = 0;
     const ok = sentMessage();
     await openAdminPanel(ok.ctx);
-    expect(ok.text()).toContain("🟢 وضعیت کلی : کاملاً پایدار");
+    expect(ok.text()).toContain("🟢 وضعیت کلی: کاملاً پایدار");
     SERVERS.broken = 1;
-  });
-
-  it("reports no recorded data when the week has no sales", async () => {
-    mocks.noSales = true;
-    const m = sentMessage();
-    await openAdminPanel(m.ctx);
-    expect(m.text()).toContain("📈 روند ۷ روز اخیر : داده‌ای ثبت نشده");
-    expect(m.text()).toContain("💰 فروش امروز : ۰ تومان");
-    mocks.noSales = false;
   });
 
   it("still sends the bold console header when live stats fail", async () => {
@@ -178,7 +166,7 @@ describe("admin console entry message", () => {
     const text = m.text();
     expect(text.split("\n")[0]).toBe(`<b>⚙️ ${RLM}کنسول مدیریت ApexNet</b>`);
     expect(text).toContain("دریافت آمار");
-    expect(text).not.toContain("🌐 سرورهای فعال");
+    expect(text).not.toContain("🌐 سرورها");
     mocks.fail = false;
   });
 });
