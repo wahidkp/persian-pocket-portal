@@ -673,7 +673,7 @@ async function consoleText(ctx: Context, actor: AdminRecord): Promise<string> {
     return adminPage(t.entryTitle, t.entryTip);
   }
   const today = tehranMidnight();
-  let s: [number, number, number, number, number, number] | null = null;
+  let s: [number, number, number, number, number] | null = null;
   let weekTrend = "";
   try {
     s = (await Promise.all([
@@ -682,8 +682,7 @@ async function consoleText(ctx: Context, actor: AdminRecord): Promise<string> {
       count("apexnet_users", (q) => q.eq("status", "active")),
       count("apexnet_services", (q) => q.in("status", ["pending", "provisioning"])),
       sumTx(["service_purchase", "service_renewal"], today).then(Math.abs),
-      count("apexnet_servers"),
-    ])) as [number, number, number, number, number, number];
+    ])) as [number, number, number, number, number];
     // Weekly trend sparkline (design doc 1.10): daily revenue, oldest → newest.
     const days = await Promise.all(
       [6, 5, 4, 3, 2, 1, 0].map((n) =>
@@ -694,28 +693,32 @@ async function consoleText(ctx: Context, actor: AdminRecord): Promise<string> {
         ).then(Math.abs),
       ),
     );
-    weekTrend = sparkline(days);
+    weekTrend = days.some((d) => d > 0) ? sparkline(days) : "داده‌ای ثبت نشده";
   } catch (error) {
     logger.warn({ err: error, operation: "admin_home" }, "Admin console stats failed");
   }
-  const welcomeMsg = s
-    ? [
-        `<b>⚙️ ${RLM}کنسول مدیریت ApexNet</b>`,
-        "",
-        `${RLM}خلاصه‌ی وضعیت زنده‌ی سامانه.`,
-        "",
-        `${RLM}🌐 سرورها: ${fa(s[0])} فعال از ${fa(s[5])} (${fa(s[1])} خطای اتصال)`,
-        `${RLM}👤 کاربران فعال: ${fa(s[2])} عضو`,
-        `${RLM}🧾 سفارش‌های در صف: ${fa(s[3])}`,
-        `${RLM}💰 فروش امروز: ${fa(s[4])} تومان`,
-        `${RLM}📈 روند ۷ روز اخیر: ${weekTrend}`,
-        "",
-        `${RLM}${s[1] === 0 ? "🟢 وضعیت کلی: کاملاً پایدار" : "🟠 وضعیت کلی: نیازمند بررسی"}`,
-        "",
-        `${RLM}💡 برای مدیریت، از دکمه‌های پایین صفحه استفاده کنید.`,
-      ].join("\n")
-    : `<b>⚙️ ${RLM}کنسول مدیریت ApexNet</b>\n\n${RLM}خلاصه‌ی وضعیت زنده‌ی سامانه.\n\n${RLM}📊 دریافت آمار زنده سامانه با خطا مواجه شد. چند لحظه بعد دوباره تلاش کنید.`;
-  return welcomeMsg;
+  return s
+    ? M(
+        "⚙️ کنسول مدیریت ApexNet",
+        "خلاصه‌ی وضعیت زنده‌ی سامانه.",
+        [
+          [
+            `🌐 سرورهای فعال : ${fa(s[0])}`,
+            `👤 کاربران فعال : ${fa(s[2])} عضو`,
+            `🧾 سفارش‌های در صف : ${fa(s[3])}`,
+            `💰 فروش امروز : ${fa(s[4])} تومان`,
+            `📈 روند ۷ روز اخیر : ${weekTrend}`,
+            s[1] === 0 ? "🟢 وضعیت کلی : کاملاً پایدار" : "🟠 وضعیت کلی : نیازمند بررسی",
+          ],
+        ],
+        "💡 برای مدیریت، از دکمه‌های زیر استفاده کنید.",
+      )
+    : M(
+        "⚙️ کنسول مدیریت ApexNet",
+        "خلاصه‌ی وضعیت زنده‌ی سامانه.",
+        [],
+        "📊 دریافت آمار زنده سامانه با خطا مواجه شد. چند لحظه بعد دوباره تلاش کنید.",
+      );
 }
 
 /** /admin entry: sends the console message and plants the admin reply keyboard
