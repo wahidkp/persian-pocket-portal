@@ -93,10 +93,10 @@ export function guideKeyboard(language: Language) {
 
 /** Client apps per operating system, opened from the connection guide. */
 export const CLIENT_APPS = [
-  { label: "🤖 Android — v2rayNG", url: "https://github.com/2dust/v2rayNG/releases/latest" },
-  { label: "🍎 iOS — Streisand", url: "https://apps.apple.com/app/streisand/id6450534064" },
-  { label: "🪟 Windows — v2rayN", url: "https://github.com/2dust/v2rayN/releases/latest" },
-  { label: "💻 macOS — V2Box", url: "https://apps.apple.com/app/v2box-v2ray-client/id6446814690" },
+  { label: "🤖 Android", url: "https://github.com/2dust/v2rayNG/releases/latest" },
+  { label: "🍎 iOS", url: "https://apps.apple.com/app/streisand/id6450534064" },
+  { label: "🪟 Windows", url: "https://github.com/2dust/v2rayN/releases/latest" },
+  { label: "💻 macOS", url: "https://apps.apple.com/app/v2box-v2ray-client/id6446814690" },
 ] as const;
 
 export function appsKeyboard(language: Language) {
@@ -105,7 +105,7 @@ export function appsKeyboard(language: Language) {
     keyboard.url((i % 2 === 0 ? KEEP_ROW : "") + app.label, app.url);
     if (i % 2 === 1) keyboard.row();
   });
-  return keyboard.text(messages[language].back, "menu:guide");
+  return keyboard.text(language === "fa" ? "🔙 بازگشت" : messages[language].back, "menu:guide");
 }
 
 export function serverKeyboard(servers: Server[], language: Language) {

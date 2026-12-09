@@ -9,7 +9,7 @@ import {
   supportSettingsKeyboard,
   supportUnavailableKeyboard,
 } from "@/lib/bot/support-contact";
-import { buyUnavailableKeyboard, guideKeyboard } from "@/lib/bot/keyboards";
+import { appsKeyboard, buyUnavailableKeyboard, guideKeyboard } from "@/lib/bot/keyboards";
 
 const labels = (rows: InlineKeyboardButton[][]) =>
   layoutInlineKeyboard(rows).map((r) => r.map((b) => b.text));
@@ -54,6 +54,15 @@ describe("support screens", () => {
       ["📦 سرویس‌های من", "📥 دانلود برنامه‌ها"],
       ["💬 پشتیبانی"],
     ]);
+  });
+  it("download apps shows short platform labels with their links, then back", () => {
+    const rows = layoutInlineKeyboard(appsKeyboard("fa").inline_keyboard);
+    expect(rows.map((r) => r.map((b) => b.text))).toEqual([
+      ["🤖 Android", "🍎 iOS"],
+      ["🪟 Windows", "💻 macOS"],
+      ["🔙 بازگشت"],
+    ]);
+    expect(rows.slice(0, 2).every((r) => r.every((b) => "url" in b))).toBe(true);
   });
   it("direct contact is used only when switched on and a username is set", () => {
     expect(directSupportActive({ username: "apexnet_admin", enabled: true })).toBe(true);

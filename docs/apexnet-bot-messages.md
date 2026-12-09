@@ -66,7 +66,7 @@ Main Menu (کیبورد اصلی — mainKeyboard)
 │  │  │  │  │  ├─ 🎁 دعوت دوستان / 🎁 Invite friends (menu:referrals) — handled in handlers.ts:1775
 │  │  │  │  │  ├─ {KEEP_ROW}🔙 منوی اصلی (menu:home) — handled in handlers.ts:1738
 │  │  │  │  │  ├─ {fa ? «📥 دانلود برنامه‌ها» : «📥 Download apps»} (menu:apps) — handled in handlers.ts:1796
-│  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (menu:guide) — handled in handlers.ts:1793
+│  │  │  │  │  ├─ {language === "fa" ? «🔙 بازگشت» : «↩️ بازگشت / ↩️ Back»} (menu:guide) — handled in handlers.ts:1793
 │  │  │  │  │  ├─ {fa ? «🔌 مشکل اتصال» : «🔌 Connection»} (support:subject:connection) — handled in handlers.ts:2452 ↺
 │  │  │  │  │  ├─ {fa ? «📦 مشکل سرویس» : «📦 Service»} (support:subject:service) — handled in handlers.ts:2452 ↺
 │  │  │  │  │  ├─ {fa ? «💳 مشکل پرداخت» : «💳 Payment»} (support:subject:payment) — handled in handlers.ts:2452 ↺
@@ -113,7 +113,7 @@ Main Menu (کیبورد اصلی — mainKeyboard)
 │  │  │  │  │  ├─ 🎁 دعوت دوستان / 🎁 Invite friends (menu:referrals) — handled in handlers.ts:1775
 │  │  │  │  │  ├─ {KEEP_ROW}🔙 منوی اصلی (menu:home) — handled in handlers.ts:1738
 │  │  │  │  │  ├─ {fa ? «📥 دانلود برنامه‌ها» : «📥 Download apps»} (menu:apps) — handled in handlers.ts:1796
-│  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (menu:guide) — handled in handlers.ts:1793
+│  │  │  │  │  ├─ {language === "fa" ? «🔙 بازگشت» : «↩️ بازگشت / ↩️ Back»} (menu:guide) — handled in handlers.ts:1793
 │  │  │  │  │  ├─ {fa ? «🔌 مشکل اتصال» : «🔌 Connection»} (support:subject:connection) — handled in handlers.ts:2452 ↺
 │  │  │  │  │  ├─ {fa ? «📦 مشکل سرویس» : «📦 Service»} (support:subject:service) — handled in handlers.ts:2452 ↺
 │  │  │  │  │  ├─ {fa ? «💳 مشکل پرداخت» : «💳 Payment»} (support:subject:payment) — handled in handlers.ts:2452 ↺
@@ -326,7 +326,7 @@ Main Menu (کیبورد اصلی — mainKeyboard)
 │  │  ├─ 📱 راهنمای اتصال / 📲 Connection guide (menu:guide) — handled in handlers.ts:1793
 │  │  │  ├─ {KEEP_ROW}📦 سرویس‌های من / 📦 My services (menu:services) — handled in handlers.ts:1744 ↺
 │  │  │  ├─ {fa ? «📥 دانلود برنامه‌ها» : «📥 Download apps»} (menu:apps) — handled in handlers.ts:1796
-│  │  │  │  └─ ↩️ بازگشت / ↩️ Back (menu:guide) — handled in handlers.ts:1793 ↺
+│  │  │  │  └─ {language === "fa" ? «🔙 بازگشت» : «↩️ بازگشت / ↩️ Back»} (menu:guide) — handled in handlers.ts:1793 ↺
 │  │  │  └─ {KEEP_ROW}💬 پشتیبانی / 💬 Support (menu:support) — handled in handlers.ts:1799 ↺
 │  │  ├─ {KEEP_ROW}{(language === "fa" ? "🔙 منوی اصلی" : "🔙 Main menu")} (menu:home) — handled in handlers.ts:1738
 │  │  ├─ 🛒 خرید سرویس / 🛍️ Buy service (menu:buy) — handled in handlers.ts:1741 ↺
@@ -367,7 +367,7 @@ Main Menu (کیبورد اصلی — mainKeyboard)
 │  ├─ 🎁 دعوت دوستان / 🎁 Invite friends (menu:referrals) — handled in handlers.ts:1775 ↺
 │  ├─ {KEEP_ROW}🔙 منوی اصلی (menu:home) — handled in handlers.ts:1738
 │  ├─ {fa ? «📥 دانلود برنامه‌ها» : «📥 Download apps»} (menu:apps) — handled in handlers.ts:1796 ↺
-│  ├─ ↩️ بازگشت / ↩️ Back (menu:guide) — handled in handlers.ts:1793 ↺
+│  ├─ {language === "fa" ? «🔙 بازگشت» : «↩️ بازگشت / ↩️ Back»} (menu:guide) — handled in handlers.ts:1793 ↺
 │  ├─ {fa ? «🔌 مشکل اتصال» : «🔌 Connection»} (support:subject:connection) — handled in handlers.ts:2452 ↺
 │  ├─ {fa ? «📦 مشکل سرویس» : «📦 Service»} (support:subject:service) — handled in handlers.ts:2452 ↺
 │  ├─ {fa ? «💳 مشکل پرداخت» : «💳 Payment»} (support:subject:payment) — handled in handlers.ts:2452 ↺
@@ -1439,7 +1439,7 @@ renewals
 
 ⚠️ در حال حاضر سرویس فعالی برای فروش موجود نیست.
 
-💬 لطفاً دقایقی دیگر مجدداً تلاش کنید
+⏳ لطفاً دقایقی دیگر مجدداً تلاش کنید
 
 یا برای راهنمایی و رزرو اشتراک با پشتیبانی در ارتباط باشید.
 ```
@@ -7626,10 +7626,23 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/keyboards.ts`
 
 ```
-[L96] 🤖 Android — v2rayNG
-[L97] 🍎 iOS — Streisand
-[L98] 🪟 Windows — v2rayN
-[L99] 💻 macOS — V2Box
+[L96] 🤖 Android
+[L97] 🍎 iOS
+[L98] 🪟 Windows
+[L99] 💻 macOS
+```
+
+#### appsKeyboard()
+**File:** `src/lib/bot/keyboards.ts`
+
+```
+[L108] 🔙 بازگشت
+```
+
+**Buttons:**
+```
+[ {(i % 2 === 0 ? KEEP_ROW : "")}{app.label} ] → URL: {app.url}
+[ {language === "fa" ? «🔙 بازگشت» : «↩️ بازگشت / ↩️ Back»} ] → menu:guide
 ```
 
 #### serverKeyboard()
@@ -12083,7 +12096,7 @@ Our team is available around the clock and will reply soon.
 | keyboards.ts:87 | guideKeyboard | {fa ? «📥 دانلود برنامه‌ها» : «📥 Download apps»} | `menu:apps` | handlers.ts:1796 |
 | keyboards.ts:87 | guideKeyboard | {KEEP_ROW}📦 سرویس‌های من / 📦 My services | `menu:services` | handlers.ts:1744 |
 | keyboards.ts:105 | appsKeyboard | {(i % 2 === 0 ? KEEP_ROW : "")}{app.label} | `URL: {app.url}` | — |
-| keyboards.ts:108 | appsKeyboard | ↩️ بازگشت / ↩️ Back | `menu:guide` | handlers.ts:1793 |
+| keyboards.ts:108 | appsKeyboard | {language === "fa" ? «🔙 بازگشت» : «↩️ بازگشت / ↩️ Back»} | `menu:guide` | handlers.ts:1793 |
 | keyboards.ts:115 | serverKeyboard | {servers[i]!.flag} {servers[i]!.name} | `buy:server:{servers[i]!.id}` | handlers.ts:1145 |
 | keyboards.ts:117 | serverKeyboard | {second.flag} {second.name} | `buy:server:{second.id}` | handlers.ts:1145 |
 | keyboards.ts:120 | serverKeyboard | ❌ لغو / ❌ Cancel | `buy:cancel` | handlers.ts:1052 |
@@ -13155,7 +13168,7 @@ Please try again. Contact support if the issue continues.
 ```
 🔙 بازگشت
 ```
-**Used in:** `src/lib/bot/admin.ts → renewalNoticeKb()`, `src/lib/bot/keyboards.ts → reviewKeyboard()`
+**Used in:** `src/lib/bot/admin.ts → renewalNoticeKb()`, `src/lib/bot/keyboards.ts → appsKeyboard()`, `src/lib/bot/keyboards.ts → reviewKeyboard()`
 
 ```
 تأییدشده
@@ -14076,7 +14089,7 @@ Chat states (text input steps) recognised in `bot.on("message:text")` and `handl
 
 ## 8. Coverage Check
 
-Second pass: 512 message-sending calls (`ctx.reply`, `editMessageText`, `sendMessage`, `sendPhoto`, `show`, `edit`, `answerCallbackQuery`, …) were found. Every literal they send is either a messages.ts key (Section 3) or a literal inside the enclosing function (Section 4). messages.ts keys: 104. Buttons: 683. Functions with inline text: 540.
+Second pass: 512 message-sending calls (`ctx.reply`, `editMessageText`, `sendMessage`, `sendPhoto`, `show`, `edit`, `answerCallbackQuery`, …) were found. Every literal they send is either a messages.ts key (Section 3) or a literal inside the enclosing function (Section 4). messages.ts keys: 104. Buttons: 683. Functions with inline text: 541.
 
 <details><summary>All message-sending call sites</summary>
 
