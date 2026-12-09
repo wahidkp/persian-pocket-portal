@@ -26,12 +26,15 @@ export function mainKeyboard(language: Language) {
     .resized();
 }
 
-/** Account screen: settings entry + back. */
+/** Profile screen: add funds | buy service, then my services | invite friends. */
 export function accountKeyboard(language: Language) {
+  const fa = language === "fa";
   return new InlineKeyboard()
-    .text(messages[language].menuSettings, "menu:settings")
+    .text(KEEP_ROW + (fa ? "💳 افزایش موجودی" : "💳 Add funds"), "wallet:add")
+    .text(messages[language].menuBuy, "menu:buy")
     .row()
-    .text(messages[language].back, "menu:home");
+    .text(KEEP_ROW + messages[language].menuServices, "menu:services")
+    .text(messages[language].menuReferrals, "menu:referrals");
 }
 
 /** Maps a bottom-menu label (any language) to its existing menu action. */
@@ -219,6 +222,13 @@ export function servicesKeyboard(
     }
     keyboard.row();
   }
+  if (rows.length === 0) {
+    return keyboard
+      .text(KEEP_ROW + messages[language].menuBuy, "menu:buy")
+      .text(messages[language].menuGuide, "menu:guide")
+      .row()
+      .text(KEEP_ROW + (language === "fa" ? "🔙 منوی اصلی" : "🔙 Main menu"), "menu:home");
+  }
   return keyboard
     .text(messages[language].menuBuy, "menu:buy")
     .row()
@@ -276,10 +286,11 @@ export function purchaseSuccessKeyboard(language: Language, serviceId: string) {
 export function walletKeyboard(language: Language) {
   const fa = language === "fa";
   return new InlineKeyboard()
-    .text(fa ? "➕ شارژ کیف پول" : "➕ Add funds", "wallet:add")
-    .text(fa ? "📜 تراکنش‌ها" : "📜 Transactions", "wallet:transactions")
+    .text(KEEP_ROW + (fa ? "➕ افزایش موجودی" : "➕ Add funds"), "wallet:add")
+    .text(fa ? "📜 تاریخچه تراکنش‌ها" : "📜 Transaction history", "wallet:transactions")
     .row()
-    .text(messages[language].back, "menu:home");
+    .text(KEEP_ROW + messages[language].menuBuy, "menu:buy")
+    .text(fa ? "🔙 منوی اصلی" : "🔙 Main menu", "menu:home");
 }
 
 export function supportKeyboard(language: Language, activeTickets = 0) {

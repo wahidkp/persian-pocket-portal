@@ -470,13 +470,13 @@ async function renderWallet(ctx: Context, userId: number, language: Language) {
   const user = await getUserById(userId);
   if (!user) return;
   const summary = await getWalletSummary(userId);
-  await show(
+  await showHtml(
     ctx,
-    `${messages[language].walletTitle}\n\n${messages[language].walletBody(
+    `<b>${messages[language].walletTitle}</b>\n\n${messages[language].walletBody(
       formatToman(user.balanceToman, language),
-      formatToman(summary.deposits, language),
-      formatToman(summary.purchases, language),
+      formatToman(summary.referralRewards, language),
       summary.transactionCount,
+      summary.purchaseCount,
     )}`,
     walletKeyboard(language),
   );

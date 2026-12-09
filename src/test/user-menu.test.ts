@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { accountKeyboard, mainKeyboard, menuActionFromLabel } from "@/lib/bot/keyboards";
+import type { InlineKeyboard } from "grammy";
+import {
+  accountKeyboard,
+  mainKeyboard,
+  menuActionFromLabel,
+  servicesKeyboard,
+  walletKeyboard,
+} from "@/lib/bot/keyboards";
+import { layoutInlineKeyboard } from "@/lib/bot/keyboard-layout";
+import { messages } from "@/lib/bot/messages";
 
 describe("user reply menu", () => {
   const rows = [
@@ -34,10 +43,29 @@ describe("user reply menu", () => {
   ])("routes current and previous label %s", (label, action) => {
     expect(menuActionFromLabel(label)).toBe(action);
   });
-  it("keeps settings inside the account screen", () => {
-    expect(accountKeyboard("fa").inline_keyboard[0]?.[0]).toMatchObject({
-      callback_data: "menu:settings",
-    });
-    expect(rows.flat()).not.toContain("⚙️ تنظیمات");
+  it("shows the profile, wallet and empty-services button rows from the owner's spec", () => {
+    const labels = (kb: InlineKeyboard) =>
+      layoutInlineKeyboard(kb.inline_keyboard).map((row) => row.map((b) => b.text));
+    expect(labels(accountKeyboard("fa"))).toEqual([
+      ["💳 افزایش موجودی", "🛒 خرید سرویس"],
+      ["📦 سرویس‌های من", "🎁 دعوت دوستان"],
+    ]);
+    expect(labels(walletKeyboard("fa"))).toEqual([
+      ["➕ افزایش موجودی", "📜 تاریخچه تراکنش‌ها"],
+      ["🛒 خرید سرویس", "🔙 منوی اصلی"],
+    ]);
+    expect(labels(servicesKeyboard([], "fa"))).toEqual([
+      ["🛒 خرید سرویس", "📱 راهنمای اتصال"],
+      ["🔙 منوی اصلی"],
+    ]);
+  });
+  it("writes profile and wallet rows with Persian digits and a spaced colon", () => {
+    const profile = messages.fa.accountBody("123", "۱ دی", 2, "۱۲٬۰۰۰ تومان", 1500, "فعال");
+    expect(profile).toContain("🪪 شناسه کاربری : <code>123</code>");
+    expect(profile).toContain("📦 سرویس‌های فعال : ۲ عدد");
+    expect(profile).toContain("👥 دعوت‌شده‌ها : ۱٬۵۰۰ نفر");
+    const wallet = messages.fa.walletBody("۵۰٬۰۰۰ تومان", "۳٬۰۰۰ تومان", 1200, 4);
+    expect(wallet).toContain("🧾 تراکنش‌ها : ۱٬۲۰۰ عدد");
+    expect(wallet).toContain("🛒 خرید سرویس : ۴ عدد");
   });
 });

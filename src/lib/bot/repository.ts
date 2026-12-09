@@ -273,13 +273,23 @@ export async function getWalletSummary(userId: number) {
   );
   let deposits = 0;
   let purchases = 0;
+  let referralRewards = 0;
+  let purchaseCount = 0;
   for (const row of rows ?? []) {
     const amount = Number((row as any).amount_toman);
     const type = (row as any).type;
     if (type === "deposit") deposits += amount;
     if (type === "service_purchase" || type === "service_renewal") purchases += -amount;
+    if (type === "referral_reward") referralRewards += amount;
+    if (type === "service_purchase") purchaseCount += 1;
   }
-  return { deposits, purchases, transactionCount: (rows ?? []).length };
+  return {
+    deposits,
+    purchases,
+    referralRewards,
+    purchaseCount,
+    transactionCount: (rows ?? []).length,
+  };
 }
 
 const OPEN_TICKET_STATUSES = ["open", "in_progress", "waiting_user"];

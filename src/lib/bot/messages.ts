@@ -168,7 +168,7 @@ const fa = {
   back: "↩️ بازگشت",
   cancel: "❌ لغو",
   confirm: "✅ تأیید",
-  accountTitle: "👤 <b>پروفایل کاربری شما</b>",
+  accountTitle: "👤 <b>پروفایل کاربری</b>",
   accountBody: (
     id: string,
     joined: string,
@@ -177,11 +177,11 @@ const fa = {
     referrals: number,
     status: string,
   ) =>
-    `🪪 شناسه کاربری: ${escapeHtml(id)}\n🗓 تاریخ عضویت: ${escapeHtml(joined)}\n📦 سرویس‌های فعال: ${formatCount(activeServices, "fa")} عدد\n💳 موجودی حساب: ${escapeHtml(balance)}\n👥 دعوت‌شده‌ها: ${formatCount(referrals, "fa")} کاربر\n🟢 وضعیت اکانت: ${escapeHtml(status)}\n\n💡 برای خرید اشتراک یا افزایش اعتبار، از کلیدهای زیر استفاده نمایید.`,
+    `🪪 شناسه کاربری : <code>${escapeHtml(id)}</code>\n🗓 تاریخ عضویت : ${escapeHtml(joined)}\n🟢 وضعیت حساب : ${escapeHtml(status)}\n💳 موجودی حساب : ${escapeHtml(balance)}\n📦 سرویس‌های فعال : ${formatCount(activeServices, "fa")} عدد\n👥 دعوت‌شده‌ها : ${formatCount(referrals, "fa")} نفر\n\n💡 برای افزایش موجودی یا تهیه اشتراک، از دکمه‌های زیر استفاده کنید:`,
   servicesTitle: "<b>📦 سرویس‌های من</b>",
   servicesBody: () => `برای مشاهده جزئیات روی یکی از سرویس‌ها کلیک کنید:`,
   noServices:
-    "هنوز سرویسی برای حساب شما ثبت نشده است.\n\n💡 برای شروع می‌توانید اولین سرویس خود را خریداری کنید.",
+    "⚠️ در حال حاضر هیچ سرویس فعالی در حساب شما ثبت نشده است.\n\n💡 برای شروع، می‌توانید اولین اشتراک خود را خریداری کرده و بلافاصله متصل شوید.",
   noServers:
     "در حال حاضر سرور قابل‌فروشی پیکربندی نشده است.\n\n⚠️ خرید تا زمان فعال‌شدن سرور و تعیین قیمت امکان‌پذیر نیست.",
   chooseServer:
@@ -280,8 +280,8 @@ const fa = {
   ) =>
     `✅ تمدید سرویس انجام شد\n\n🌍 سرور : ${location}\n📅 مدت افزوده‌شده : ${days}\n📅 اعتبار جدید تا : ${expires}\n\n💰 مبلغ اولیه : ${baseAmount}\n🏷️ کد تخفیف : ${discountCode}\n✅ مبلغ پرداختی : ${finalAmount}\n\n🟢 وضعیت : فعال`,
   walletTitle: "💳 کیف پول",
-  walletBody: (balance: string, deposits: string, purchases: string, transactions: number) =>
-    `موجودی و تراکنش‌های حساب شما.\n\n💰 موجودی فعلی : ${balance}\n📥 مجموع واریزها : ${deposits}\n📤 مجموع پرداخت سرویس‌ها : ${purchases}\n🧾 تعداد تراکنش‌ها : ${transactions}\n\n💡 برای افزایش موجودی، ابتدا باید درگاه پرداخت فعال شود.`,
+  walletBody: (balance: string, referralRewards: string, transactions: number, purchases: number) =>
+    `مدیریت موجودی و تراکنش‌های حساب شما :\n\n💰 موجودی فعلی : ${balance}\n🎁 پاداش دعوت‌ها : ${referralRewards}\n🧾 تراکنش‌ها : ${formatCount(transactions, "fa")} عدد\n🛒 خرید سرویس : ${formatCount(purchases, "fa")} عدد\n\n💡 از موجودی کیف پول می‌توانید برای تمدید و خرید فوری اشتراک استفاده کنید.`,
   transactionsTitle: "📜 تراکنش‌های کیف پول",
   transactionLine: (type: string, amount: string, date: string) =>
     `💳 ${type} : ${amount}\n📅 تاریخ : ${date}`,
@@ -620,8 +620,8 @@ const en = {
   ) =>
     `✅ Service renewed\n\n🌍 Server: ${location}\n📅 Added duration: ${days}\n📅 New expiry: ${expires}\n\n💰 Base amount: ${baseAmount}\n🏷️ Discount code: ${discountCode}\n✅ Paid: ${finalAmount}\n\n🟢 Status: Active`,
   walletTitle: "💳 Wallet",
-  walletBody: (balance: string, deposits: string, purchases: string, transactions: number) =>
-    `Manage your balance and transaction history.\n\n💰 Current balance: ${balance}\n📥 Total deposits: ${deposits}\n📤 Total service payments: ${purchases}\n🧾 Transactions: ${transactions}`,
+  walletBody: (balance: string, referralRewards: string, transactions: number, purchases: number) =>
+    `Manage your balance and transaction history:\n\n💰 Current balance: ${balance}\n🎁 Referral rewards: ${referralRewards}\n🧾 Transactions: ${formatCount(transactions, "en")}\n🛒 Services bought: ${formatCount(purchases, "en")}\n\n💡 Use your wallet balance to renew or buy a subscription instantly.`,
   transactionsTitle: "📜 Wallet transactions",
   transactionLine: (type: string, amount: string, date: string) =>
     `💳 ${type}: ${amount}\n📅 Date: ${date}`,

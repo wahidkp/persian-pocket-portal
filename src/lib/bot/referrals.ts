@@ -4,6 +4,7 @@ import { logger } from "./logger";
 import { claimReferralReward, getUserById } from "./repository";
 import { messages, formatToman } from "./messages";
 import { backKeyboard } from "./keyboards";
+import { KEEP_ROW } from "./keyboard-layout";
 import { HTML, L, T, cpEsc, cpFa, cpMoney } from "./card-payments";
 
 /* Referral reward program: settings, stats, user screens and the one-time payout. */
@@ -72,28 +73,17 @@ export async function referralStats(referrerId?: number): Promise<ReferralStats>
   };
 }
 
-const navRow = (k: InlineKeyboard) =>
-  k.text("↩️ بازگشت", "menu:home").text("🏠 منوی اصلی", "menu:home");
-
 export async function referralScreen(user: User, link: string): Promise<[string, InlineKeyboard]> {
-  const [settings, stats] = await Promise.all([getReferralSettings(), referralStats(user.id)]);
-  const on = settings.enabled && settings.rewardToman > 0;
-  const lines = [
-    on ? `🎁 پاداش هر دعوت: ${cpMoney(settings.rewardToman)}` : null,
-    `👤 دعوت‌شده‌ها: ${n(stats.total)}`,
-    `✅ پاداش دریافت‌شده: ${cpMoney(stats.sum)}`,
-  ]
-    .filter(Boolean)
-    .join("\n");
-  const tip = on
-    ? `💡 پس از عضویت دوست شما، ${cpMoney(settings.rewardToman)} بلافاصله به کیف پولتان اضافه می‌شود.`
-    : "💡 لینک شما فعال است و دعوت‌ها شمارش می‌شوند.";
-  const text = `👥 <b>دعوت دوستان</b>\n\nدوستانتان را دعوت کنید و پاداش بگیرید.\n\n${lines}\n\n🔗 لینک دعوت:\n${cpEsc(link)}\n\n${tip}`;
+  const stats = await referralStats(user.id);
+  const text = `🎁 <b>دعوت دوستان</b>\n\nبا دعوت دوستان خود به ربات، به ازای هر عضو جدید پاداش بگیرید!\n\n👥 دعوت‌شده‌ها : ${n(stats.total)} نفر\n💰 پاداش دریافت‌شده : ${cpMoney(stats.sum)}\n\n🔗 لینک دعوت اختصاصی شما :\n<code>${cpEsc(link)}</code>\n\n💡 با ورود هر دوست از طریق لینک شما، پاداش به‌صورت خودکار ثبت می‌شود.`;
   const k = new InlineKeyboard()
-    .url("📤 اشتراک‌گذاری لینک", `https://t.me/share/url?url=${encodeURIComponent(link)}`)
-    .text("📋 دعوت‌های من", "ref:list:0")
-    .row();
-  return [text, navRow(k)];
+    .url(
+      `${KEEP_ROW}📤 ارسال لینک برای دوستان`,
+      `https://t.me/share/url?url=${encodeURIComponent(link)}`,
+    )
+    .row()
+    .text(`${KEEP_ROW}🔙 منوی اصلی`, "menu:home");
+  return [text, k];
 }
 
 async function referralList(user: User, page: number): Promise<[string, InlineKeyboard]> {
