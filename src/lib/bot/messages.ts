@@ -298,9 +298,13 @@ const fa = {
   referralTitle: "🎁 دعوت دوستان",
   referralBody: (count: number, link: string, enabled = false) =>
     `دوستان خود را به ApexNet دعوت کنید.\n\n🔗 لینک دعوت شما :\n${link}\n👥 تعداد دعوت‌شده‌ها : ${count}\n\n💡 ${enabled ? "پس از عضویت دوستتان، پاداش بلافاصله به کیف پولتان اضافه می‌شود." : "لینک شما فعال است و دعوت‌ها شمارش می‌شوند؛ برنامهٔ پاداش غیرفعال است."}`,
-  guideTitle: "🌐 <b>راهنمای اتصال به سرویس</b>",
+  guideTitle: "📱 <b>راهنمای اتصال</b>",
   guideBody:
-    "برای راه‌اندازی و اتصال، ۳ گام زیر را دنبال کنید:\n\n📲 ۱. نرم‌افزار سازگار با کانفیگ خود را نصب کنید.\n🔑 ۲. لینک کانفیگ یا بارکد اختصاصی را وارد برنامه نمایید.\n⚡️ ۳. دکمه اتصال را روشن کرده و متصل شوید.\n\n💡 نکته: کانفیگ بلافاصله پس از فعال‌سازی نهایی در دسترس خواهد بود.",
+    "برای اتصال سریع و آسان، ۳ مرحله زیر را انجام دهید:\n\n📲 ۱. برنامه موردنظر خود را متناسب با سیستم‌عامل نصب کنید.\n\n🔑 ۲. لینک یا بارکد اختصاصی را از بخش «سرویس‌های من» کپی و در برنامه وارد کنید.\n\n⚡ ۳. دکمه اتصال را بزنید و از اینترنت آزاد لذت ببرید.\n\n💡 نکته: در صورت بروز مشکل در اتصال، با پشتیبانی در ارتباط باشید.",
+  appsText:
+    "📥 <b>دانلود برنامه‌ها</b>\n\nبرنامه مناسب سیستم‌عامل خود را از دکمه‌های زیر دریافت و نصب کنید.\n\n💡 پس از نصب، لینک یا بارکد سرویس را از بخش «سرویس‌های من» در برنامه وارد کنید.",
+  buyUnavailable:
+    "🛒 <b>خرید سرویس</b>\n\n⚠️ در حال حاضر سرویس فعالی برای فروش موجود نیست.\n\n💬 لطفاً دقایقی دیگر مجدداً تلاش کنید\n\nیا برای راهنمایی و رزرو اشتراک با پشتیبانی در ارتباط باشید.",
   supportTitle: "🎫 <b>مرکز پشتیبانی</b>",
   supportBody: (openTickets: number) =>
     `در فرآیند خرید، فعال‌سازی یا اتصال سؤالی دارید؟ در کنارتان هستیم.\n\n📨 درخواست‌های فعال : ${formatCount(openTickets, "fa")}\n🟢 وضعیت پاسخگویی : آنلاین\n\n💡 نوع مشکل را از گزینه‌های زیر انتخاب کنید و شرح آن را بنویسید.`,
@@ -634,9 +638,13 @@ const en = {
   referralTitle: "🎁 Invite friends",
   referralBody: (count: number, link: string, enabled = false) =>
     `Invite friends to ApexNet.\n\n🔗 Your invite link:\n${link}\n👥 Referred users: ${count}\n\n💡 ${enabled ? "Your reward is added to your wallet as soon as your friend joins." : "Invites are tracked; the reward program is currently disabled."}`,
-  guideTitle: "📚 Connection guide",
+  guideTitle: "📱 <b>Connection guide</b>",
   guideBody:
-    "To connect:\n\n📱 Install a client compatible with your configuration.\n🔐 Import the configuration or QR code issued by ApexNet.\n🟢 Enable the connection in the client.\n\n💡 A configuration is available only after a service has actually been provisioned.",
+    "To connect quickly and easily, follow these 3 steps:\n\n📲 1. Install the app that matches your operating system.\n\n🔑 2. Copy your personal link or QR code from “My services” and add it to the app.\n\n⚡ 3. Tap connect and enjoy open internet.\n\n💡 Tip: if you have trouble connecting, contact support.",
+  appsText:
+    "📥 <b>Download apps</b>\n\nGet the app for your operating system from the buttons below.\n\n💡 After installing, add your service link or QR code from “My services” to the app.",
+  buyUnavailable:
+    "🛒 <b>Buy service</b>\n\n⚠️ No service is available for sale at the moment.\n\n💬 Please try again in a few minutes\n\nor contact support for guidance and to reserve a subscription.",
   supportTitle: "💬 Support",
   supportBody: (openTickets: number) =>
     `If you have trouble buying, connecting, or using a service, submit a request.\n\n🎫 Open requests: ${openTickets}\n🟢 Status: request submission is available\n\n💡 Describe the issue clearly for faster review.`,

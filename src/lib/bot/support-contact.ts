@@ -70,26 +70,53 @@ export function supportContactText(language: Language): string {
     `💬 <b>${L(language, "پشتیبانی", "Support")}</b>`,
     L(
       language,
-      "در فرآیند خرید، فعال‌سازی یا اتصال هر سؤالی داشتید، تیم پشتیبانی به‌صورت ۲۴ ساعته پاسخگوی شماست 🌹",
-      "If you have any question about purchasing, activation or connecting, our support team is available 24/7 🌹",
+      "👨‍💻 تیم پشتیبانی به‌صورت ۲۴ ساعته در خدمت شماست!",
+      "👨‍💻 Our support team is at your service 24/7!",
     ),
-    L(language, "🕒 ساعات پاسخگویی: شبانه‌روزی", "🕒 Availability: around the clock"),
     L(
       language,
-      "👇 برای ارتباط با پشتیبانی، دکمه‌ی زیر را بزنید تا به پیام خصوصی ادمین منتقل شوید.",
-      "👇 Tap the button below to open a private chat with our support admin.",
+      "در صورت نیاز به راهنمایی، پیگیری سفارش یا بروز هرگونه مشکل در اتصال، با ما در ارتباط باشید.",
+      "If you need guidance, want to follow up an order or have any connection problem, get in touch with us.",
+    ),
+    L(
+      language,
+      "⚡ برای دریافت پاسخ سریع‌تر، لطفاً مشکل خود را به‌صورت کامل و در یک پیام ارسال کنید.",
+      "⚡ For a faster reply, please describe your problem fully in a single message.",
     ),
   ].join("\n\n");
 }
-export function supportContactKeyboard(language: Language, username: string): InlineKeyboard {
-  return new InlineKeyboard()
-    .url(
-      KEEP_ROW + L(language, "💬 ارتباط با پشتیبانی", "💬 Contact support"),
-      supportUrl(username),
-    )
-    .row()
-    .text(KEEP_ROW + L(language, "🏠 منوی اصلی", "🏠 Main menu"), "menu:home")
-    .text(L(language, "🔙 بازگشت", "🔙 Back"), "menu:home");
+/** Row 1 opens the support chat; row 2 opens the announcement channel when one is known. */
+export function supportContactKeyboard(
+  language: Language,
+  username: string,
+  channelUrl: string | null = null,
+): InlineKeyboard {
+  const keyboard = new InlineKeyboard().url(
+    KEEP_ROW + L(language, "👨‍💻 ارتباط با پشتیبانی", "👨‍💻 Contact support"),
+    supportUrl(username),
+  );
+  if (channelUrl !== null) {
+    keyboard
+      .row()
+      .url(KEEP_ROW + L(language, "📢 کانال اطلاع‌رسانی", "📢 Announcement channel"), channelUrl);
+  }
+  return keyboard;
+}
+
+/** Announcement channel link: the first switched-on channel registered in the bot that has a link. */
+export async function getAnnouncementChannelUrl(): Promise<string | null> {
+  const rows = (unwrap(
+    await (adminDb() as any)
+      .from("apexnet_forced_channels")
+      .select("username, invite_link, enabled")
+      .eq("enabled", true)
+      .order("created_at"),
+  ) ?? []) as any[];
+  for (const r of rows) {
+    if (r.username) return supportUrl(String(r.username).replace(/^@/, ""));
+    if (r.invite_link) return String(r.invite_link);
+  }
+  return null;
 }
 
 export function supportUnavailableText(language: Language): string {

@@ -9,6 +9,7 @@ import {
   supportSettingsKeyboard,
   supportUnavailableKeyboard,
 } from "@/lib/bot/support-contact";
+import { buyUnavailableKeyboard, guideKeyboard } from "@/lib/bot/keyboards";
 
 const labels = (rows: InlineKeyboardButton[][]) =>
   layoutInlineKeyboard(rows).map((r) => r.map((b) => b.text));
@@ -29,12 +30,29 @@ describe("support username", () => {
 });
 
 describe("support screens", () => {
-  it("customer gets a direct link to the admin's private chat, then home | back", () => {
-    const k = supportContactKeyboard("fa", "apexnet_admin");
+  it("customer gets the support chat link, then the channel link", () => {
+    const k = supportContactKeyboard("fa", "apexnet_admin", "https://t.me/apexnet_news");
     expect(k.inline_keyboard[0]?.[0]).toMatchObject({ url: "https://t.me/apexnet_admin" });
+    expect(k.inline_keyboard[1]?.[0]).toMatchObject({ url: "https://t.me/apexnet_news" });
     expect(labels(k.inline_keyboard)).toEqual([
-      ["💬 ارتباط با پشتیبانی"],
-      ["🏠 منوی اصلی", "🔙 بازگشت"],
+      ["👨‍💻 ارتباط با پشتیبانی"],
+      ["📢 کانال اطلاع‌رسانی"],
+    ]);
+  });
+  it("channel row is left out when no channel is known", () => {
+    expect(labels(supportContactKeyboard("fa", "apexnet_admin").inline_keyboard)).toEqual([
+      ["👨‍💻 ارتباط با پشتیبانی"],
+    ]);
+  });
+  it("buy with nothing for sale offers support | main menu", () => {
+    expect(labels(buyUnavailableKeyboard("fa").inline_keyboard)).toEqual([
+      ["💬 پشتیبانی", "🔙 منوی اصلی"],
+    ]);
+  });
+  it("connection guide offers my services | download apps, then support", () => {
+    expect(labels(guideKeyboard("fa").inline_keyboard)).toEqual([
+      ["📦 سرویس‌های من", "📥 دانلود برنامه‌ها"],
+      ["💬 پشتیبانی"],
     ]);
   });
   it("direct contact is used only when switched on and a username is set", () => {

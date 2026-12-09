@@ -38,6 +38,9 @@ import {
   volumeKeyboard,
   customVolumeKeyboard,
   walletKeyboard,
+  appsKeyboard,
+  buyUnavailableKeyboard,
+  guideKeyboard,
 } from "./keyboards";
 import {
   countReferrals,
@@ -116,6 +119,7 @@ import {
 } from "./referrals";
 import {
   directSupportActive,
+  getAnnouncementChannelUrl,
   getSupportContact,
   supportContactKeyboard,
   supportContactText,
@@ -809,7 +813,7 @@ async function startPurchase(ctx: Context, userId: number, language: Language): 
   const servers = await listSellableServers();
   if (servers.length === 0) {
     await deletePurchaseDraft(userId);
-    await show(ctx, messages[language].noServers, backKeyboard(language));
+    await showHtml(ctx, messages[language].buyUnavailable, buyUnavailableKeyboard(language));
     return;
   }
   await setPurchaseDraft(userId, {
@@ -1088,8 +1092,8 @@ async function handlePurchaseCallback(
       const servers = await listSellableServers();
       await showHtml(
         ctx,
-        servers.length ? messages[language].chooseServer : messages[language].noServers,
-        servers.length ? serverKeyboard(servers, language) : backKeyboard(language),
+        servers.length ? messages[language].chooseServer : messages[language].buyUnavailable,
+        servers.length ? serverKeyboard(servers, language) : buyUnavailableKeyboard(language),
       );
     } else {
       await showHtml(ctx, messages[language].chooseServer, backKeyboard(language));
@@ -1787,7 +1791,10 @@ async function handleMenu(
       return true;
     }
     case "guide":
-      await showHtml(ctx, `${t.guideTitle}\n\n${t.guideBody}`, backKeyboard(language));
+      await showHtml(ctx, `${t.guideTitle}\n\n${t.guideBody}`, guideKeyboard(language));
+      return true;
+    case "apps":
+      await showHtml(ctx, t.appsText, appsKeyboard(language));
       return true;
     case "support": {
       const contact = await getSupportContact().catch(() => null);
@@ -1795,7 +1802,11 @@ async function handleMenu(
         await showHtml(
           ctx,
           supportContactText(language),
-          supportContactKeyboard(language, contact.username),
+          supportContactKeyboard(
+            language,
+            contact.username,
+            await getAnnouncementChannelUrl().catch(() => null),
+          ),
         );
         return true;
       }

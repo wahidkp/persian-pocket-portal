@@ -70,6 +70,41 @@ export function backKeyboard(language: Language, callback = "menu:home") {
   return new InlineKeyboard().text(messages[language].back, callback);
 }
 
+/** Buy service with nothing for sale: support | main menu. */
+export function buyUnavailableKeyboard(language: Language) {
+  const fa = language === "fa";
+  return new InlineKeyboard()
+    .text(KEEP_ROW + messages[language].menuSupport, "menu:support")
+    .text(fa ? "🔙 منوی اصلی" : "🔙 Main menu", "menu:home");
+}
+
+/** Connection guide: my services | download apps, then support. */
+export function guideKeyboard(language: Language) {
+  const fa = language === "fa";
+  return new InlineKeyboard()
+    .text(KEEP_ROW + messages[language].menuServices, "menu:services")
+    .text(fa ? "📥 دانلود برنامه‌ها" : "📥 Download apps", "menu:apps")
+    .row()
+    .text(KEEP_ROW + messages[language].menuSupport, "menu:support");
+}
+
+/** Client apps per operating system, opened from the connection guide. */
+export const CLIENT_APPS = [
+  { label: "🤖 Android — v2rayNG", url: "https://github.com/2dust/v2rayNG/releases/latest" },
+  { label: "🍎 iOS — Streisand", url: "https://apps.apple.com/app/streisand/id6450534064" },
+  { label: "🪟 Windows — v2rayN", url: "https://github.com/2dust/v2rayN/releases/latest" },
+  { label: "💻 macOS — V2Box", url: "https://apps.apple.com/app/v2box-v2ray-client/id6446814690" },
+] as const;
+
+export function appsKeyboard(language: Language) {
+  const keyboard = new InlineKeyboard();
+  CLIENT_APPS.forEach((app, i) => {
+    keyboard.url((i % 2 === 0 ? KEEP_ROW : "") + app.label, app.url);
+    if (i % 2 === 1) keyboard.row();
+  });
+  return keyboard.text(messages[language].back, "menu:guide");
+}
+
 export function serverKeyboard(servers: Server[], language: Language) {
   const t = messages[language];
   const keyboard = new InlineKeyboard();
