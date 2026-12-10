@@ -2,17 +2,32 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Context } from "grammy";
 import type { User } from "@/lib/bot/db.server";
 import {
+  ERR_RECEIPT_ONLY_PHOTO,
+  amountError,
+  cardKeyboard,
+  cardText,
   cpWhen,
+  expiredView,
   handleCardPayCallback,
+  methodKeyboard,
+  methodText,
+  minutesLeft,
+  parseAmount,
+  receiptText,
+  receivedKeyboard,
+  receivedText,
   userApprovedText,
   userApprovedKb,
+  type Card,
   type CardPayment,
 } from "@/lib/bot/card-payments";
+import { layoutInlineKeyboard } from "@/lib/bot/keyboard-layout";
+import { setChatState } from "@/lib/bot/repository";
 
 const settings = vi.hoisted(() => ({
   card_enabled: true,
   min_amount_toman: 50000,
-  max_amount_toman: 2000000,
+  max_amount_toman: 10000000,
   pay_window_minutes: 30,
 }));
 vi.mock("@/lib/bot/db.server", () => ({
@@ -40,7 +55,7 @@ const payment = {
 
 async function amountView(balance: number | null = 75000) {
   const reply = vi.fn<(text: string, options: any) => Promise<void>>(async () => {});
-  await handleCardPayCallback({ reply } as unknown as Context, "cpay:card", {
+  await handleCardPayCallback({ reply } as unknown as Context, "wallet:add", {
     balanceToman: balance,
   } as User);
   const call = reply.mock.calls[0];
@@ -51,25 +66,36 @@ async function amountView(balance: number | null = 75000) {
 describe("requested card-payment messages", () => {
   beforeEach(() => {
     settings.min_amount_toman = 50000;
-    settings.max_amount_toman = 2000000;
+    settings.max_amount_toman = 10000000;
   });
 
-  it("renders the amount screen with real values and exact two-column callbacks", async () => {
+  const R = "\u200F";
+  const rows = (k: { inline_keyboard: any[][] }) =>
+    layoutInlineKeyboard(k.inline_keyboard).map((row) =>
+      row.map((b) => [b.text, b.callback_data ?? b.copy_text?.text]),
+    );
+  const pay = {
+    id: "11111111-1111-4111-8111-111111111111",
+    amount: 200000,
+    publicId: "AX-123456",
+  } as CardPayment;
+  const card = {
+    bank: "ملی",
+    ownerName: "احمدی",
+    cardNumber: "6037991234567890",
+  } as Card;
+
+  it("step 1 shows balance, limits and the four preset amounts", async () => {
     const [text, options] = await amountView();
     expect(text).toBe(
       [
-        "💰 <b>مبلغ شارژ کیف پول</b>",
-        "مبلغ موردنظر را از دکمه‌های زیر انتخاب کنید\nیا عدد دلخواه خود را بفرستید.",
-        "📉 حداقل مبلغ : ۵۰٬۰۰۰ تومان\n📈 حداکثر مبلغ : ۲٬۰۰۰٬۰۰۰ تومان\n👛 موجودی فعلی : ۷۵٬۰۰۰ تومان",
-        "💡 مبلغ را به تومان و با اعداد فارسی یا انگلیسی بنویسید.",
+        `<b>💰 ${R}شارژ کیف پول</b>`,
+        `${R}مبلغ موردنظر را انتخاب کنید\n${R}یا عدد دلخواه را بفرستید ✍️`,
+        `${R}👛 موجودی فعلی : ۷۵٬۰۰۰ تومان\n${R}📉 حداقل مبلغ : ۵۰٬۰۰۰ تومان\n${R}📈 حداکثر مبلغ : ۱۰٬۰۰۰٬۰۰۰ تومان`,
+        `${R}💡 به تومان و با اعداد فارسی یا انگلیسی بنویسید.`,
       ].join("\n\n"),
     );
-    expect(options.parse_mode).toBe("HTML");
-    expect(
-      options.reply_markup.inline_keyboard.map((row: any[]) =>
-        row.map((b) => [b.text, b.callback_data]),
-      ),
-    ).toEqual([
+    expect(rows(options.reply_markup)).toEqual([
       [
         ["۵۰٬۰۰۰", "cpay:amt:50000"],
         ["۱۰۰٬۰۰۰", "cpay:amt:100000"],
@@ -78,40 +104,111 @@ describe("requested card-payment messages", () => {
         ["۲۰۰٬۰۰۰", "cpay:amt:200000"],
         ["۵۰۰٬۰۰۰", "cpay:amt:500000"],
       ],
-      [["✏️ مبلغ دلخواه", "cpay:custom"]],
+      [["🔙 بازگشت", "cpay:back"]],
+    ]);
+  });
+
+  it("step 1 waits for a typed amount and back leaves to the wallet", async () => {
+    await amountView();
+    expect(setChatState).toHaveBeenLastCalledWith(undefined, "cpay:amount");
+    const reply = vi.fn();
+    const result = await handleCardPayCallback({ reply } as unknown as Context, "cpay:back", {
+      chatState: "cpay:amount",
+    } as User);
+    expect(result).toBe("wallet");
+    expect(setChatState).toHaveBeenLastCalledWith(undefined, null);
+    expect(reply).not.toHaveBeenCalled();
+  });
+
+  it("reads Persian, Arabic and separated amounts", () => {
+    expect(parseAmount("۲۰۰٬۰۰۰")).toBe(200000);
+    expect(parseAmount("٢٠٠,٠٠٠")).toBe(200000);
+    expect(parseAmount(" 200 000 ")).toBe(200000);
+    expect(parseAmount("دویست")).toBeNull();
+  });
+
+  it("rejects amounts that are not numbers, below 50,000 or above 10,000,000", () => {
+    const limits = { minAmount: 50000, maxAmount: 10000000 };
+    expect(amountError(null, limits)).toBe(`${R}❌ مبلغ نامعتبر است. فقط عدد ارسال کنید.`);
+    expect(amountError(49999, limits)).toBe(`${R}❌ حداقل شارژ ۵۰٬۰۰۰ تومان است.`);
+    expect(amountError(10000001, limits)).toBe(`${R}❌ حداکثر شارژ ۱۰٬۰۰۰٬۰۰۰ تومان است.`);
+    expect(amountError(50000, limits)).toBeNull();
+    expect(amountError(10000000, limits)).toBeNull();
+  });
+
+  it("step 2 adds the amount to the current balance", () => {
+    expect(methodText(200000, 75000)).toBe(
       [
-        ["↩️ بازگشت", "wallet:add"],
-        ["🏠 منوی اصلی", "menu:home"],
+        `<b>💳 ${R}روش پرداخت</b>`,
+        `${R}روش پرداخت موردنظر را انتخاب کنید 👇`,
+        `${R}💵 مبلغ شارژ : ۲۰۰٬۰۰۰ تومان\n${R}👛 موجودی فعلی : ۷۵٬۰۰۰ تومان\n${R}💰 موجودی پس از شارژ : ۲۷۵٬۰۰۰ تومان`,
+        `${R}💡 پس از پرداخت، رسید را برای تأیید ارسال کنید.`,
+      ].join("\n\n"),
+    );
+    expect(rows(methodKeyboard(200000))).toEqual([
+      [["💳 کارت به کارت", "cpay:card:200000"]],
+      [
+        ["✏️ تغییر مبلغ", "cpay:edit"],
+        ["❌ انصراف", "cpay:cancel"],
       ],
     ]);
   });
 
-  it("uses a changed configured minimum without duplicates or out-of-range presets", async () => {
-    settings.min_amount_toman = 200000;
-    settings.max_amount_toman = 500000;
-    const [, options] = await amountView();
-    const rows = options.reply_markup.inline_keyboard;
-    expect(rows[0].map((b: any) => b.callback_data)).toEqual([
-      "cpay:amt:200000",
-      "cpay:amt:500000",
+  it("step 3 shows the card with a copy button for the raw digits", () => {
+    expect(cardText(pay, card, 30)).toBe(
+      [
+        `<b>💳 ${R}کارت به کارت</b>`,
+        `${R}مبلغ را به کارت زیر واریز کنید 👇`,
+        `${R}💵 مبلغ : ۲۰۰٬۰۰۰ تومان\n${R}🏦 بانک : ملی\n${R}👤 به نام : احمدی\n${R}💳 شماره کارت : <code>6037991234567890</code>\n${R}🧾 کد پیگیری : <code>AX-123456</code>`,
+        `${R}⏳ مهلت پرداخت : ۳۰ دقیقه`,
+        `${R}💡 پس از واریز، روی «ارسال رسید» بزنید.`,
+      ].join("\n\n"),
+    );
+    expect(rows(cardKeyboard(pay, card))).toEqual([
+      [["📋 کپی شماره کارت", "6037991234567890"]],
+      [
+        ["📤 ارسال رسید", `cpay:rcpt:${pay.id}`],
+        ["❌ انصراف", `cpay:x:${pay.id}`],
+      ],
     ]);
-    expect(rows.every((row: any[]) => row.length <= 2)).toBe(true);
-    expect(rows[1].map((b: any) => b.callback_data)).toEqual(["cpay:custom"]);
   });
 
-  it("keeps the custom-amount button on its own full-width row after an odd preset count", async () => {
-    settings.min_amount_toman = 100000;
-    settings.max_amount_toman = 500000;
-    const [, options] = await amountView();
-    expect(
-      options.reply_markup.inline_keyboard.map((row: any[]) =>
-        row.map((b: any) => b.callback_data),
-      ),
-    ).toEqual([
-      ["cpay:amt:100000", "cpay:amt:200000"],
-      ["cpay:amt:500000"],
-      ["cpay:custom"],
-      ["wallet:add", "menu:home"],
+  it("step 4 asks for the receipt photo and counts the time left", () => {
+    expect(receiptText(pay, 30)).toBe(
+      [
+        `<b>📤 ${R}ارسال رسید</b>`,
+        `${R}عکس رسید پرداخت را ارسال کنید 👇`,
+        `${R}🧾 کد پیگیری : <code>AX-123456</code>\n${R}💵 مبلغ : ۲۰۰٬۰۰۰ تومان\n${R}⏳ مهلت ارسال : ۳۰ دقیقه`,
+        `${R}💡 رسید باید مبلغ و زمان واریز را نشان دهد.`,
+      ].join("\n\n"),
+    );
+    const now = Date.UTC(2026, 11, 10, 12, 0, 0);
+    expect(minutesLeft(new Date(now + 30 * 60e3), 30, now)).toBe(30);
+    expect(minutesLeft(new Date(now + 90e3), 30, now)).toBe(2);
+    expect(minutesLeft(new Date(now + 1000), 30, now)).toBe(1);
+  });
+
+  it("rejects anything that is not a photo and offers a restart after the deadline", () => {
+    expect(ERR_RECEIPT_ONLY_PHOTO).toBe(`${R}❌ فقط عکس رسید قابل قبول است.`);
+    const [text, keyboard] = expiredView();
+    expect(text).toBe(`${R}⏰ مهلت پرداخت تمام شد.`);
+    expect(rows(keyboard)).toEqual([[["🔁 شروع دوباره", "wallet:add"]]]);
+  });
+
+  it("step 5 confirms the receipt as waiting for approval", () => {
+    expect(receivedText(pay)).toBe(
+      [
+        `<b>✅ ${R}رسید دریافت شد</b>`,
+        `${R}پس از بررسی، نتیجه همین‌جا اطلاع داده می‌شود.`,
+        `${R}🧾 کد پیگیری : <code>AX-123456</code>\n${R}💵 مبلغ : ۲۰۰٬۰۰۰ تومان\n${R}📌 وضعیت : در انتظار تأیید`,
+        `${R}💡 بررسی رسید معمولاً چند دقیقه طول می‌کشد.`,
+      ].join("\n\n"),
+    );
+    expect(rows(receivedKeyboard())).toEqual([
+      [
+        ["👛 کیف پول", "menu:wallet"],
+        ["🏠 منوی اصلی", "menu:home"],
+      ],
     ]);
   });
 

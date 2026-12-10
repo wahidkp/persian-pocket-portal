@@ -2,6 +2,7 @@ import { InlineKeyboard, type Context } from "grammy";
 import { adminDb, unwrap, type User } from "./db.server";
 import { setChatState } from "./repository";
 import { logger } from "./logger";
+import { KEEP_ROW } from "./keyboard-layout";
 
 /* Card-to-card wallet top-up: shared data access, templates and the user flow. */
 
@@ -297,7 +298,123 @@ export const userRejectedKb = (_p: CardPayment) =>
 
 /* ============ user flow ============ */
 
-const HOME_ROW = (k: InlineKeyboard) => k.text("🏠 منوی اصلی", "menu:home");
+type Limits = Pick<PaySettings, "minAmount" | "maxAmount">;
+const TOPUP_PRESETS = [50000, 100000, 200000, 500000];
+
+export const ERR_AMOUNT_INVALID = markLine("❌ مبلغ نامعتبر است. فقط عدد ارسال کنید.");
+export const ERR_RECEIPT_ONLY_PHOTO = markLine("❌ فقط عکس رسید قابل قبول است.");
+/** The rejection shown for a typed amount, or null when the amount is acceptable. */
+export function amountError(amount: number | null, limits: Limits): string | null {
+  if (amount === null) return ERR_AMOUNT_INVALID;
+  if (amount < limits.minAmount) return markLine(`❌ حداقل شارژ ${cpMoney(limits.minAmount)} است.`);
+  if (amount > limits.maxAmount)
+    return markLine(`❌ حداکثر شارژ ${cpMoney(limits.maxAmount)} است.`);
+  return null;
+}
+
+/* Step 1: amount */
+export const amountText = (balance: number | null | undefined, limits: Limits) =>
+  T(
+    "💰 شارژ کیف پول",
+    "مبلغ موردنظر را انتخاب کنید\nیا عدد دلخواه را بفرستید ✍️",
+    [
+      L("👛", "موجودی فعلی", cpMoney(balance)),
+      L("📉", "حداقل مبلغ", cpMoney(limits.minAmount)),
+      L("📈", "حداکثر مبلغ", cpMoney(limits.maxAmount)),
+    ],
+    "💡 به تومان و با اعداد فارسی یا انگلیسی بنویسید.",
+  );
+export function amountKeyboard(limits: Limits): InlineKeyboard {
+  const k = new InlineKeyboard();
+  const presets = TOPUP_PRESETS.filter((v) => v >= limits.minAmount && v <= limits.maxAmount);
+  presets.forEach((v, i) => {
+    k.text(cpFa(v), `cpay:amt:${v}`);
+    if (i % 2 === 1) k.row();
+  });
+  if (presets.length % 2 === 1) k.row();
+  return k.text(KEEP_ROW + "🔙 بازگشت", "cpay:back");
+}
+
+/* Step 2: payment method */
+export const methodText = (amount: number, balance: number | null | undefined) =>
+  T(
+    "💳 روش پرداخت",
+    "روش پرداخت موردنظر را انتخاب کنید 👇",
+    [
+      L("💵", "مبلغ شارژ", cpMoney(amount)),
+      L("👛", "موجودی فعلی", cpMoney(balance)),
+      L("💰", "موجودی پس از شارژ", cpMoney(Number(balance ?? 0) + amount)),
+    ],
+    "💡 پس از پرداخت، رسید را برای تأیید ارسال کنید.",
+  );
+export const methodKeyboard = (amount: number) =>
+  new InlineKeyboard()
+    .text(KEEP_ROW + "💳 کارت به کارت", `cpay:card:${amount}`)
+    .row()
+    .text(KEEP_ROW + "✏️ تغییر مبلغ", "cpay:edit")
+    .text("❌ انصراف", "cpay:cancel");
+
+/* Step 3: card details */
+export const cardText = (p: CardPayment, card: Card | null, minutes: number) =>
+  T(
+    "💳 کارت به کارت",
+    "مبلغ را به کارت زیر واریز کنید 👇",
+    [
+      L("💵", "مبلغ", cpMoney(p.amount)),
+      L("🏦", "بانک", cpEsc(card?.bank) || "—"),
+      L("👤", "به نام", cpEsc(card?.ownerName) || "—"),
+      L("💳", "شماره کارت", cpCode(card?.cardNumber)),
+      L("🧾", "کد پیگیری", cpCode(p.publicId)),
+    ],
+    L("⏳", "مهلت پرداخت", `${cpFa(minutes)} دقیقه`),
+    "💡 پس از واریز، روی «ارسال رسید» بزنید.",
+  );
+export function cardKeyboard(p: CardPayment, card: Card | null): InlineKeyboard {
+  const k = new InlineKeyboard();
+  const digits = toLatinDigits(card?.cardNumber ?? "").replace(/\D/g, "");
+  if (digits) k.copyText(KEEP_ROW + "📋 کپی شماره کارت", digits).row();
+  return k.text(KEEP_ROW + "📤 ارسال رسید", `cpay:rcpt:${p.id}`).text("❌ انصراف", `cpay:x:${p.id}`);
+}
+
+/* Step 4: receipt upload */
+export const receiptText = (p: CardPayment, minutes: number) =>
+  T(
+    "📤 ارسال رسید",
+    "عکس رسید پرداخت را ارسال کنید 👇",
+    [
+      L("🧾", "کد پیگیری", cpCode(p.publicId)),
+      L("💵", "مبلغ", cpMoney(p.amount)),
+      L("⏳", "مهلت ارسال", `${cpFa(minutes)} دقیقه`),
+    ],
+    "💡 رسید باید مبلغ و زمان واریز را نشان دهد.",
+  );
+/** Whole minutes left before the payment window closes (never below one). */
+export function minutesLeft(expiresAt: Date | null, fallback: number, now = Date.now()): number {
+  if (!expiresAt) return fallback;
+  return Math.max(1, Math.ceil((expiresAt.getTime() - now) / 60e3));
+}
+
+/* Step 5: receipt received */
+export const receivedText = (p: CardPayment) =>
+  T(
+    "✅ رسید دریافت شد",
+    "پس از بررسی، نتیجه همین‌جا اطلاع داده می‌شود.",
+    [
+      L("🧾", "کد پیگیری", cpCode(p.publicId)),
+      L("💵", "مبلغ", cpMoney(p.amount)),
+      L("📌", "وضعیت", "در انتظار تأیید"),
+    ],
+    "💡 بررسی رسید معمولاً چند دقیقه طول می‌کشد.",
+  );
+export const receivedKeyboard = () =>
+  new InlineKeyboard().text("👛 کیف پول", "menu:wallet").text("🏠 منوی اصلی", "menu:home");
+
+/** Shown whenever the payment window has passed; the button restarts at the amount step. */
+export const expiredView = () =>
+  [
+    markLine("⏰ مهلت پرداخت تمام شد."),
+    new InlineKeyboard().text("🔁 شروع دوباره", "wallet:add"),
+  ] as const;
 
 async function view(ctx: Context, text: string, keyboard?: InlineKeyboard) {
   const m = ctx.callbackQuery?.message;
@@ -313,34 +430,19 @@ async function view(ctx: Context, text: string, keyboard?: InlineKeyboard) {
   await ctx.reply(text, opts);
 }
 
+const restartKeyboard = () => new InlineKeyboard().text("🔙 بازگشت", "wallet:add");
+
 const unavailable = () =>
   [
     T(
       "⚠️ این روش پرداخت فعلاً در دسترس نیست",
       "لطفاً بعداً دوباره تلاش کنید یا با پشتیبانی در تماس باشید.",
     ),
-    HOME_ROW(
-      new InlineKeyboard().text("💬 پشتیبانی", "menu:support").text("↩️ بازگشت", "menu:wallet"),
-    ),
+    new InlineKeyboard()
+      .text("💬 پشتیبانی", "menu:support")
+      .text("↩️ بازگشت", "menu:wallet")
+      .text("🏠 منوی اصلی", "menu:home"),
   ] as const;
-
-async function methodPicker(ctx: Context, user: User) {
-  await view(
-    ctx,
-    T(
-      "💳 شارژ کیف پول",
-      "روش پرداخت موردنظر را انتخاب کنید.",
-      L("💰", "موجودی فعلی", cpMoney(user.balanceToman)),
-      "💡 مبلغ پس از تأیید، به کیف پول شما اضافه می‌شود.",
-    ),
-    HOME_ROW(
-      new InlineKeyboard()
-        .text("💳 کارت به کارت", "cpay:card")
-        .row()
-        .text("↩️ بازگشت", "menu:wallet"),
-    ),
-  );
-}
 
 async function cardAvailable(): Promise<PaySettings | null> {
   const s = await getPaySettings();
@@ -352,6 +454,22 @@ async function cardAvailable(): Promise<PaySettings | null> {
   return (n.count ?? 0) > 0 ? s : null;
 }
 
+/** Card settings when the amount is acceptable; otherwise shows why and returns null. */
+async function checkedSettings(ctx: Context, amount: number): Promise<PaySettings | null> {
+  const s = await cardAvailable();
+  if (!s) {
+    const [t, k] = unavailable();
+    await view(ctx, t, k);
+    return null;
+  }
+  const error = amountError(amount, s);
+  if (error !== null) {
+    await view(ctx, error, restartKeyboard());
+    return null;
+  }
+  return s;
+}
+
 async function amountScreen(ctx: Context, user: User) {
   const s = await cardAvailable();
   if (!s) {
@@ -359,52 +477,18 @@ async function amountScreen(ctx: Context, user: User) {
     await view(ctx, t, k);
     return;
   }
-  const k = new InlineKeyboard();
-  const presets = [...new Set([s.minAmount, 100000, 200000, 500000])].filter(
-    (v) => v >= s.minAmount && v <= s.maxAmount,
-  );
-  presets.forEach((v, i) => {
-    k.text(cpFa(v), `cpay:amt:${v}`);
-    if (i % 2 === 1) k.row();
-  });
-  if (presets.length % 2 === 1) k.row();
-  k.text("✏️ مبلغ دلخواه", "cpay:custom").row().text("↩️ بازگشت", "wallet:add");
-  HOME_ROW(k);
-  await view(
-    ctx,
-    T(
-      "💰 <b>مبلغ شارژ کیف پول</b>",
-      "مبلغ موردنظر را از دکمه‌های زیر انتخاب کنید\nیا عدد دلخواه خود را بفرستید.",
-      [
-        L("📉", "حداقل مبلغ", cpMoney(s.minAmount)),
-        L("📈", "حداکثر مبلغ", cpMoney(s.maxAmount)),
-        L("👛", "موجودی فعلی", cpMoney(user.balanceToman)),
-      ],
-      "💡 مبلغ را به تومان و با اعداد فارسی یا انگلیسی بنویسید.",
-    ),
-    k,
-  );
+  await setChatState(user.id, "cpay:amount");
+  await view(ctx, amountText(user.balanceToman, s), amountKeyboard(s));
+}
+
+async function methodScreen(ctx: Context, user: User, amount: number) {
+  if (!(await checkedSettings(ctx, amount))) return;
+  await view(ctx, methodText(amount, user.balanceToman), methodKeyboard(amount));
 }
 
 async function createPayment(ctx: Context, user: User, amount: number) {
-  const s = await cardAvailable();
-  if (!s) {
-    const [t, k] = unavailable();
-    await view(ctx, t, k);
-    return;
-  }
-  if (amount < s.minAmount || amount > s.maxAmount) {
-    await view(
-      ctx,
-      T(
-        "⚠️ مبلغ نامعتبر",
-        `مبلغ باید بین ${cpMoney(s.minAmount)} تا ${cpMoney(s.maxAmount)} باشد.`,
-        "💡 فقط عدد بفرستید.",
-      ),
-      HOME_ROW(new InlineKeyboard().text("↩️ بازگشت", "cpay:card")),
-    );
-    return;
-  }
+  const s = await checkedSettings(ctx, amount);
+  if (!s) return;
   const { data, error } = await adminDb().rpc("apexnet_create_card_payment" as any, {
     p_user_id: user.id,
     p_amount: amount,
@@ -419,7 +503,7 @@ async function createPayment(ctx: Context, user: User, amount: number) {
         "شما ۳ درخواست شارژ باز دارید.",
         "💡 ابتدا رسید درخواست‌های قبلی را ارسال کنید یا منتظر بررسی بمانید.",
       ),
-      HOME_ROW(new InlineKeyboard().text("💬 پشتیبانی", "menu:support")),
+      new InlineKeyboard().text("💬 پشتیبانی", "menu:support").text("🏠 منوی اصلی", "menu:home"),
     );
     return;
   }
@@ -429,44 +513,10 @@ async function createPayment(ctx: Context, user: User, amount: number) {
     return;
   }
   const p = await getCardPayment(r.id);
-  if (p) await cardInfo(ctx, p, s.windowMinutes);
-}
-
-async function cardInfo(ctx: Context, p: CardPayment, minutes: number) {
+  if (!p) return;
   const card = p.cardId ? await getCard(p.cardId) : null;
-  await view(
-    ctx,
-    T(
-      "💳 پرداخت کارت به کارت",
-      "مبلغ زیر را دقیقاً به کارت زیر واریز کنید.",
-      [
-        L("💰", "مبلغ", cpMoney(p.amount)),
-        L("💳", "شماره کارت", cpCode(card?.cardNumber)),
-        L("👤", "به نام", cpEsc(card?.ownerName) || "—"),
-        L("🏦", "بانک", cpEsc(card?.bank) || "—"),
-        L("🧾", "کد پیگیری", cpCode(p.publicId)),
-        L("⏳", "مهلت پرداخت", `${cpFa(minutes)} دقیقه`),
-      ],
-      "💡 پس از واریز، روی «ارسال رسید» بزنید و تصویر رسید را بفرستید.",
-    ),
-    new InlineKeyboard()
-      .text("📤 ارسال رسید", `cpay:rcpt:${p.id}`)
-      .row()
-      .text("↩️ تغییر مبلغ", `cpay:chg:${p.id}`)
-      .text("❌ انصراف", `cpay:x:${p.id}`),
-  );
+  await view(ctx, cardText(p, card, s.windowMinutes), cardKeyboard(p, card));
 }
-
-export const expiredView = (p: CardPayment) =>
-  [
-    T(
-      "⌛ مهلت پرداخت تمام شد",
-      "این درخواست منقضی شده است.",
-      L("🧾", "کد پیگیری", cpCode(p.publicId)),
-      "💡 اگر هنوز واریز نکرده‌اید، یک درخواست جدید بسازید.",
-    ),
-    HOME_ROW(new InlineKeyboard().text("➕ شارژ جدید", "cpay:card")),
-  ] as const;
 
 async function ownedOpen(user: User, id: string | undefined): Promise<CardPayment | null> {
   if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return null;
@@ -477,13 +527,14 @@ async function ownedOpen(user: User, id: string | undefined): Promise<CardPaymen
 
 async function askReceipt(ctx: Context, user: User, p: CardPayment) {
   if (p.status === "expired") {
-    const [t, k] = expiredView(p);
+    const [t, k] = expiredView();
     await view(ctx, t, k);
     return;
   }
+  const s = await getPaySettings();
   if (p.status === "rejected") {
     // A rejected receipt can be replaced: reopen the same payment for a new receipt.
-    const s = await getPaySettings();
+    const expiresAt = new Date(Date.now() + s.windowMinutes * 60e3);
     unwrap(
       await adminDb()
         .from("apexnet_payments")
@@ -493,14 +544,14 @@ async function askReceipt(ctx: Context, user: User, p: CardPayment) {
           reviewed_by: null,
           reviewed_at: null,
           admin_alerts: [],
-          expires_at: new Date(Date.now() + s.windowMinutes * 60e3).toISOString(),
+          expires_at: expiresAt.toISOString(),
           updated_at: new Date().toISOString(),
         } as any)
         .eq("id", p.id)
         .eq("status", "rejected" as any)
         .select("id"),
     );
-    p = { ...p, status: "pending_receipt" };
+    p = { ...p, status: "pending_receipt", expiresAt };
   }
   if (p.status !== "pending_receipt") {
     await view(
@@ -510,19 +561,14 @@ async function askReceipt(ctx: Context, user: User, p: CardPayment) {
         "این پرداخت در حال بررسی یا رسیدگی‌شده است.",
         L("🧾", "کد پیگیری", cpCode(p.publicId)),
       ),
-      HOME_ROW(new InlineKeyboard().text("👛 کیف پول", "menu:wallet")),
+      receivedKeyboard(),
     );
     return;
   }
   await setChatState(user.id, `cpay:receipt:${p.id}`);
   await view(
     ctx,
-    T(
-      "📤 ارسال رسید",
-      "تصویر رسید پرداخت را بفرستید.",
-      [L("🧾", "کد پیگیری", cpCode(p.publicId)), L("💰", "مبلغ", cpMoney(p.amount))],
-      "💡 رسید باید شماره پیگیری و مبلغ را نشان دهد.",
-    ),
+    receiptText(p, minutesLeft(p.expiresAt, s.windowMinutes)),
     new InlineKeyboard().text("❌ انصراف", `cpay:x:${p.id}`),
   );
 }
@@ -543,48 +589,42 @@ async function cancelPayment(p: CardPayment) {
   );
 }
 
-/** Handles cpay:* callbacks and wallet:add. Returns true when handled. */
+/**
+ * Handles cpay:* callbacks and wallet:add. Returns true when handled, and "wallet" when the
+ * flow was left (back / cancel) and the caller should show the wallet screen.
+ */
 export async function handleCardPayCallback(
   ctx: Context,
   data: string,
   user: User,
-): Promise<boolean> {
+): Promise<boolean | "wallet"> {
   if (data !== "wallet:add" && !data.startsWith("cpay:")) return false;
   if (user.chatState?.startsWith("cpay:")) await setChatState(user.id, null);
   if (data === "wallet:add") {
-    await methodPicker(ctx, user);
+    await amountScreen(ctx, user);
     return true;
   }
   const [, a, b] = data.split(":");
   switch (a) {
-    case "card":
+    case "card": {
+      // "cpay:card" without an amount comes from buttons on older messages.
+      const n = Number(b);
+      if (b !== undefined && Number.isSafeInteger(n)) await createPayment(ctx, user, n);
+      else await amountScreen(ctx, user);
+      return true;
+    }
+    case "custom":
+    case "edit":
       await amountScreen(ctx, user);
       return true;
     case "amt": {
       const n = Number(b);
-      if (Number.isSafeInteger(n)) await createPayment(ctx, user, n);
+      if (Number.isSafeInteger(n)) await methodScreen(ctx, user, n);
       return true;
     }
-    case "custom": {
-      const s = await cardAvailable();
-      if (!s) {
-        const [t, k] = unavailable();
-        await view(ctx, t, k);
-        return true;
-      }
-      await setChatState(user.id, "cpay:amount");
-      await view(
-        ctx,
-        T(
-          "✏️ مبلغ دلخواه",
-          "مبلغ موردنظر را به تومان بفرستید.",
-          [L("📉", "حداقل", cpMoney(s.minAmount)), L("📈", "حداکثر", cpMoney(s.maxAmount))],
-          "💡 فقط عدد بفرستید.",
-        ),
-        new InlineKeyboard().text("↩️ بازگشت", "cpay:card").text("❌ انصراف", "menu:wallet"),
-      );
-      return true;
-    }
+    case "back":
+    case "cancel":
+      return "wallet";
     case "rcpt": {
       const p = await ownedOpen(user, b);
       if (p) await askReceipt(ctx, user, p);
@@ -599,79 +639,53 @@ export async function handleCardPayCallback(
     case "x": {
       const p = await ownedOpen(user, b);
       if (p) await cancelPayment(p);
-      await view(
-        ctx,
-        T("❌ درخواست لغو شد", "درخواست شارژ لغو شد و هیچ مبلغی ثبت نشد."),
-        HOME_ROW(new InlineKeyboard().text("👛 کیف پول", "menu:wallet")),
-      );
-      return true;
+      return "wallet";
     }
   }
   return false;
 }
 
-/** Text while in a cpay:* chat state. Returns true when handled. */
+/** Text (or any non-photo message) while in a cpay:* chat state. Returns true when handled. */
 export async function handleCardPayText(ctx: Context, user: User, text: string): Promise<boolean> {
   const state = user.chatState;
   if (!state?.startsWith("cpay:")) return false;
-  if (!user.chatStateExpiresAt || user.chatStateExpiresAt.getTime() <= Date.now()) {
-    await setChatState(user.id, null);
-    await ctx.reply(
-      T(
-        "⌛ زمان عملیات تمام شد",
-        "مهلت ورود اطلاعات به پایان رسید.",
-        "💡 دوباره از کیف پول شروع کنید.",
-      ),
-      { ...HTML, reply_markup: HOME_ROW(new InlineKeyboard().text("👛 کیف پول", "menu:wallet")) },
-    );
-    return true;
-  }
   if (state === "cpay:amount") {
-    const s = await getPaySettings();
+    if (!user.chatStateExpiresAt || user.chatStateExpiresAt.getTime() <= Date.now()) {
+      await setChatState(user.id, null);
+      return false;
+    }
     const n = parseAmount(text);
-    if (n == null || n < s.minAmount || n > s.maxAmount) {
-      await ctx.reply(
-        T(
-          "⚠️ مبلغ نامعتبر",
-          `مبلغ باید بین ${cpMoney(s.minAmount)} تا ${cpMoney(s.maxAmount)} باشد.`,
-          "💡 فقط عدد بفرستید.",
-        ),
-        {
-          ...HTML,
-          reply_markup: new InlineKeyboard()
-            .text("↩️ بازگشت", "cpay:card")
-            .text("❌ انصراف", "menu:wallet"),
-        },
-      );
+    const error = amountError(n, await getPaySettings());
+    if (n === null || error !== null) {
+      await ctx.reply(error ?? ERR_AMOUNT_INVALID, HTML);
       return true;
     }
     await setChatState(user.id, null);
-    await createPayment(ctx, user, n);
+    await methodScreen(ctx, user, n);
     return true;
   }
   if (state.startsWith("cpay:receipt:")) {
+    // The payment's own window decides the timeout, not the chat-state timer.
     const p = await ownedOpen(user, state.split(":")[2]);
-    if (p && p.status === "expired") {
+    if (!p || p.status !== "pending_receipt") {
       await setChatState(user.id, null);
-      const [t, k] = expiredView(p);
+      const [t, k] = expiredView();
       await ctx.reply(t, { ...HTML, reply_markup: k });
       return true;
     }
-    await ctx.reply(T("⚠️ رسید نامعتبر", "لطفاً تصویر رسید را به‌صورت عکس بفرستید."), {
-      ...HTML,
-      reply_markup: new InlineKeyboard().text("❌ انصراف", `cpay:x:${p?.id ?? ""}`),
-    });
+    await ctx.reply(ERR_RECEIPT_ONLY_PHOTO, HTML);
     return true;
   }
   return false;
 }
 
-/** Photo while waiting for a receipt. Returns true when handled. */
+/** Receipt image (photo, or an image sent as a file) while waiting for one. Returns true when handled. */
 export async function handleCardPayPhoto(
   ctx: Context,
   user: User,
   fileId: string,
   adminIds: Iterable<string>,
+  asDocument = false,
 ): Promise<boolean> {
   const state = user.chatState;
   if (!state?.startsWith("cpay:receipt:")) return false;
@@ -679,7 +693,7 @@ export async function handleCardPayPhoto(
   await setChatState(user.id, null);
   if (!p) return true;
   if (p.status === "expired") {
-    const [t, k] = expiredView(p);
+    const [t, k] = expiredView();
     await ctx.reply(t, { ...HTML, reply_markup: k });
     return true;
   }
@@ -697,30 +711,20 @@ export async function handleCardPayPhoto(
   if (r.error) throw new Error(r.error.message);
   if (!r.data) return true;
   const updated = mapPayment(r.data);
-  await ctx.reply(
-    T(
-      "✅ رسید دریافت شد",
-      "پرداخت شما در حال بررسی است.",
-      [
-        L("🧾", "کد پیگیری", cpCode(updated.publicId)),
-        L("💰", "مبلغ", cpMoney(updated.amount)),
-        L("⏳", "وضعیت", "در انتظار تأیید"),
-      ],
-      "💡 معمولاً بررسی کمتر از چند دقیقه طول می‌کشد. نتیجه همین‌جا اطلاع داده می‌شود.",
-    ),
-    { ...HTML, reply_markup: HOME_ROW(new InlineKeyboard().text("👛 کیف پول", "menu:wallet")) },
-  );
+  await ctx.reply(receivedText(updated), { ...HTML, reply_markup: receivedKeyboard() });
 
   const card = updated.cardId ? await getCard(updated.cardId) : null;
-  const caption = adminAlertCaption(updated, user, card);
+  const options = {
+    caption: adminAlertCaption(updated, user, card),
+    parse_mode: "HTML" as const,
+    reply_markup: adminAlertKeyboard(updated),
+  };
   const alerts: { chat_id: string; message_id: number }[] = [];
   for (const id of adminIds) {
     try {
-      const m = await ctx.api.sendPhoto(id, fileId, {
-        caption,
-        parse_mode: "HTML",
-        reply_markup: adminAlertKeyboard(updated),
-      });
+      const m = asDocument
+        ? await ctx.api.sendDocument(id, fileId, options)
+        : await ctx.api.sendPhoto(id, fileId, options);
       alerts.push({ chat_id: id, message_id: m.message_id });
     } catch (error) {
       logger.warn({ err: error, operation: "card_alert" }, "Admin receipt alert failed");

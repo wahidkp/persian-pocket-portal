@@ -2206,6 +2206,12 @@ export function registerBotHandlers(bot: Bot): void {
       }
       if (!user?.chatState?.startsWith("cpay:receipt:")) return;
       try {
+        // An image sent as a file counts as a receipt; everything else is rejected.
+        const file = ctx.message.animation ? undefined : ctx.message.document;
+        if (file?.mime_type?.startsWith("image/")) {
+          await handleCardPayPhoto(ctx, user, file.file_id, await activeAdminIds("finance"), true);
+          return;
+        }
         await handleCardPayText(ctx, user, "");
       } catch (error) {
         logger.error({ err: error, operation: "card_receipt_other" }, "Card receipt input failed");
@@ -2479,7 +2485,12 @@ export function registerBotHandlers(bot: Bot): void {
         }
       }
       if (await handleReferralCallback(ctx, callbackData, user)) return;
-      if (await handleCardPayCallback(ctx, callbackData, user)) return;
+      const cardPay = await handleCardPayCallback(ctx, callbackData, user);
+      if (cardPay === "wallet") {
+        await handleMenu(ctx, "wallet", user.id, telegramId, language);
+        return;
+      }
+      if (cardPay) return;
       if (callbackData === "wallet:transactions") {
         const transactions = await getUserTransactions(user.id);
         const body = transactions.length

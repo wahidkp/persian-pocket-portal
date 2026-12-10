@@ -3410,14 +3410,19 @@ async function cardRoute(
     case "payimg": {
       if (!isUuid(b)) return false;
       const p = await getCardPayment(b!);
-      if (p?.receiptFileId)
-        await ctx.replyWithPhoto(p.receiptFileId, {
+      if (p?.receiptFileId) {
+        const options = {
           caption: M("🖼️ رسید پرداخت", undefined, [
             [R("🆔", "پرداخت", cpCode(p.publicId)), R("💰", "مبلغ", money(p.amount))],
           ]),
-          parse_mode: "HTML",
+          parse_mode: "HTML" as const,
           reply_markup: kb([back(`admin:pay:${p.id}`)]),
-        });
+        };
+        // A receipt sent as an image file cannot be shown as a photo; send it as a file instead.
+        await ctx
+          .replyWithPhoto(p.receiptFileId, options)
+          .catch(() => ctx.replyWithDocument(p.receiptFileId!, options));
+      }
       return true;
     }
     case "payok":

@@ -1,6 +1,6 @@
 # ApexNet Bot — Complete Message & Menu Reference
 
-Generated from source code on 2026-12-09 by `scripts/generate-bot-messages-doc.ts`, which parses every file under `src/lib/bot/` (`admin-management.ts`, `admin-permissions.ts`, `admin-ui.ts`, `admin.ts`, `bot-deadline.ts`, `callback-ack.ts`, `card-payments.ts`, `commands.ts`, `crypto.ts`, `dashboard.ts`, `db.server.ts`, `forced.ts`, `handlers.ts`, `index.ts`, `item-grid.ts`, `keyboard-layout.ts`, `keyboards.ts`, `logger.ts`, `messages.ts`, `public-id.ts`, `purchase.ts`, `referrals.ts`, `repository.ts`, `sched-admin.ts`, `sched-config.ts`, `sched-engine.ts`, `sched-flags.ts`, `sched-pure.ts`, `server-config.ts`, `server-settings.ts`, `subscription.ts`, `support-contact.ts`, `support.ts`, `thank-you.ts`, `three-x-ui.ts`, `usage.ts`) with the TypeScript compiler. All text is copied verbatim from source. Template placeholders are shown as `{expression}` exactly as written in the code; conditional text is shown as `{condition ? «A» : «B»}` so every variant is visible.
+Generated from source code on 2026-12-10 by `scripts/generate-bot-messages-doc.ts`, which parses every file under `src/lib/bot/` (`admin-management.ts`, `admin-permissions.ts`, `admin-ui.ts`, `admin.ts`, `bot-deadline.ts`, `callback-ack.ts`, `card-payments.ts`, `commands.ts`, `crypto.ts`, `dashboard.ts`, `db.server.ts`, `forced.ts`, `handlers.ts`, `index.ts`, `item-grid.ts`, `keyboard-layout.ts`, `keyboards.ts`, `logger.ts`, `messages.ts`, `public-id.ts`, `purchase.ts`, `referrals.ts`, `repository.ts`, `sched-admin.ts`, `sched-config.ts`, `sched-engine.ts`, `sched-flags.ts`, `sched-pure.ts`, `server-config.ts`, `server-settings.ts`, `subscription.ts`, `support-contact.ts`, `support.ts`, `thank-you.ts`, `three-x-ui.ts`, `usage.ts`) with the TypeScript compiler. All text is copied verbatim from source. Template placeholders are shown as `{expression}` exactly as written in the code; conditional text is shown as `{condition ? «A» : «B»}` so every variant is visible.
 
 ## Table of Contents
 - [1. Navigation Tree — User Side](#1-navigation-tree--user-side)
@@ -21,28 +21,25 @@ Entry: `/start` → language picker (`language:fa` / `language:en`) for new user
 ```
 Main Menu (کیبورد اصلی — mainKeyboard)
 ├─ 👤 حساب کاربری / 👤 Account (menu:account) — handled in handlers.ts:1753
-│  ├─ {KEEP_ROW}{(fa ? "💳 افزایش موجودی" : "💳 Add funds")} (wallet:add) — handled in card-payments.ts:554
-│  │  ├─ 💳 کارت به کارت (cpay:card)
-│  │  └─ ↩️ بازگشت (menu:wallet) — handled in handlers.ts:1750
-│  ├─ 🛒 خرید سرویس / 🛍️ Buy service (menu:buy) — handled in handlers.ts:1741
-│  │  ├─ {KEEP_ROW}💬 پشتیبانی / 💬 Support (menu:support) — handled in handlers.ts:1799
-│  │  │  ├─ {fa ? «🔌 مشکل اتصال» : «🔌 Connection»} (support:subject:connection) — handled in handlers.ts:2452
-│  │  │  ├─ {fa ? «📦 مشکل سرویس» : «📦 Service»} (support:subject:service) — handled in handlers.ts:2452
-│  │  │  ├─ {fa ? «💳 مشکل پرداخت» : «💳 Payment»} (support:subject:payment) — handled in handlers.ts:2452
-│  │  │  ├─ {fa ? «🛒 مشکل خرید» : «🛒 Purchase»} (support:subject:purchase) — handled in handlers.ts:2452
-│  │  │  ├─ {fa ? «❓ سایر موارد» : «❓ Other»} (support:subject:other) — handled in handlers.ts:2452
+│  ├─ {KEEP_ROW}{(fa ? "💳 افزایش موجودی" : "💳 Add funds")} (wallet:add) — handled in card-payments.ts:603
+│  │  ├─ 💬 پشتیبانی (menu:support) — handled in handlers.ts:1799
+│  │  │  ├─ {fa ? «🔌 مشکل اتصال» : «🔌 Connection»} (support:subject:connection) — handled in handlers.ts:2458
+│  │  │  ├─ {fa ? «📦 مشکل سرویس» : «📦 Service»} (support:subject:service) — handled in handlers.ts:2458
+│  │  │  ├─ {fa ? «💳 مشکل پرداخت» : «💳 Payment»} (support:subject:payment) — handled in handlers.ts:2458
+│  │  │  ├─ {fa ? «🛒 مشکل خرید» : «🛒 Purchase»} (support:subject:purchase) — handled in handlers.ts:2458
+│  │  │  ├─ {fa ? «❓ سایر موارد» : «❓ Other»} (support:subject:other) — handled in handlers.ts:2458
 │  │  │  ├─ {(fa ? "📋 درخواست‌های من" : "📋 My requests")}{(activeTickets > 0 ? ` (${new Intl.NumberFormat(fa ? "fa-IR" : "en-US").format(activeTickets)})` : "")} (menu:tickets) — handled in handlers.ts:1824
-│  │  │  │  ├─ {supportStatus(ticket.status, language)[0]} {supportType(ticket.subject, language).slice(0, 40)} · {relativeTime(ticket.createdAt, language)} (ticket:view:<id>) — handled in handlers.ts:2457
+│  │  │  │  ├─ {supportStatus(ticket.status, language)[0]} {supportType(ticket.subject, language).slice(0, 40)} · {relativeTime(ticket.createdAt, language)} (ticket:view:<id>) — handled in handlers.ts:2463
 │  │  │  │  │  ├─ {L(language, "💬 ثبت درخواست", "💬 Submit a request")} (menu:support) — handled in handlers.ts:1799 ↺
-│  │  │  │  │  ├─ {L(language, "◀️ قبلی", "◀️ Previous")} (ticket:list:<1>) — handled in handlers.ts:2457
-│  │  │  │  │  ├─ {L(language, "بعدی ▶️", "Next ▶️")} (ticket:list:<1>) — handled in handlers.ts:2457
+│  │  │  │  │  ├─ {L(language, "◀️ قبلی", "◀️ Previous")} (ticket:list:<1>) — handled in handlers.ts:2463
+│  │  │  │  │  ├─ {L(language, "بعدی ▶️", "Next ▶️")} (ticket:list:<1>) — handled in handlers.ts:2463
 │  │  │  │  │  ├─ {L(language, "🏠 منوی اصلی", "🏠 Main menu")} (menu:home) — handled in handlers.ts:1738
 │  │  │  │  │  ├─ 🏠 منوی اصلی (menu:home) — handled in handlers.ts:1738
-│  │  │  │  │  ├─ {L(language, "✉️ ارسال پیام", "✉️ Send message")} (ticket:followup:<id>) — handled in handlers.ts:2457
-│  │  │  │  │  ├─ {L(language, "✅ مشکل حل شد", "✅ Problem solved")} (ticket:resolve:<id>) — handled in handlers.ts:2457
+│  │  │  │  │  ├─ {L(language, "✉️ ارسال پیام", "✉️ Send message")} (ticket:followup:<id>) — handled in handlers.ts:2463
+│  │  │  │  │  ├─ {L(language, "✅ مشکل حل شد", "✅ Problem solved")} (ticket:resolve:<id>) — handled in handlers.ts:2463
 │  │  │  │  │  ├─ {L(language, "📋 درخواست‌های من", "📋 My requests")} (menu:tickets) — handled in handlers.ts:1824 ↺
-│  │  │  │  │  ├─ 🇮🇷 فارسی (language:fa) — handled in handlers.ts:2392
-│  │  │  │  │  ├─ 🇬🇧 English (language:en) — handled in handlers.ts:2393
+│  │  │  │  │  ├─ 🇮🇷 فارسی (language:fa) — handled in handlers.ts:2398
+│  │  │  │  │  ├─ 🇬🇧 English (language:en) — handled in handlers.ts:2399
 │  │  │  │  │  ├─ ✅ قوانین را می‌پذیرم (terms:accept)
 │  │  │  │  │  ├─ {KEEP_ROW}💬 پشتیبانی / 💬 Support (menu:support) — handled in handlers.ts:1799 ↺
 │  │  │  │  │  ├─ {fa ? «🔙 منوی اصلی» : «🔙 Main menu»} (menu:home) — handled in handlers.ts:1738
@@ -50,46 +47,46 @@ Main Menu (کیبورد اصلی — mainKeyboard)
 │  │  │  │  │  ├─ {second.flag} {second.name} (buy:server:<id>) — handled in handlers.ts:1145
 │  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (menu:home) — handled in handlers.ts:1738
 │  │  │  │  │  ├─ ❌ لغو / ❌ Cancel (buy:cancel) — handled in handlers.ts:1052
-│  │  │  │  │  ├─ {first.status === "active" ? "🟢" : "🔴"} {first.isTrial ? "🆓 " : ""}{first.code} {first.flag} (service:view:<id>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {second.status === "active" ? "🟢" : "🔴"} {second.isTrial ? "🆓 " : ""}{second.code} {second.flag} (service:view:<id>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {KEEP_ROW}🛒 خرید سرویس / 🛍️ Buy service (menu:buy) — handled in handlers.ts:1741 ↺
+│  │  │  │  │  ├─ {first.status === "active" ? "🟢" : "🔴"} {first.isTrial ? "🆓 " : ""}{first.code} {first.flag} (service:view:<id>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {second.status === "active" ? "🟢" : "🔴"} {second.isTrial ? "🆓 " : ""}{second.code} {second.flag} (service:view:<id>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {KEEP_ROW}🛒 خرید سرویس / 🛍️ Buy service (menu:buy) — handled in handlers.ts:1741
 │  │  │  │  │  ├─ 📱 راهنمای اتصال / 📲 Connection guide (menu:guide) — handled in handlers.ts:1793
 │  │  │  │  │  ├─ {KEEP_ROW}{(language === "fa" ? "🔙 منوی اصلی" : "🔙 Main menu")} (menu:home) — handled in handlers.ts:1738
-│  │  │  │  │  ├─ 🛒 خرید سرویس / 🛍️ Buy service (menu:buy) — handled in handlers.ts:1741 ↺
+│  │  │  │  │  ├─ 🛒 خرید سرویس / 🛍️ Buy service (menu:buy) — handled in handlers.ts:1741
 │  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (menu:home) — handled in handlers.ts:1738
 │  │  │  │  │  ├─ ✅ تایید و دریافت / ✅ Confirm and claim (trial:confirm)
-│  │  │  │  │  ├─ ❌ انصراف / ❌ Cancel (trial:cancel) — handled in admin.ts:6359
-│  │  │  │  │  ├─ {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} (wallet:add) — handled in card-payments.ts:554 ↺
-│  │  │  │  │  ├─ {fa ? «📜 تاریخچه تراکنش‌ها» : «📜 Transaction history»} (wallet:transactions) — handled in handlers.ts:2483
-│  │  │  │  │  ├─ {KEEP_ROW}{(fa ? "💳 افزایش موجودی" : "💳 Add funds")} (wallet:add) — handled in card-payments.ts:554 ↺
+│  │  │  │  │  ├─ ❌ انصراف / ❌ Cancel (trial:cancel) — handled in admin.ts:6364
+│  │  │  │  │  ├─ {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} (wallet:add) — handled in card-payments.ts:603 ↺
+│  │  │  │  │  ├─ {fa ? «📜 تاریخچه تراکنش‌ها» : «📜 Transaction history»} (wallet:transactions) — handled in handlers.ts:2494
+│  │  │  │  │  ├─ {KEEP_ROW}{(fa ? "💳 افزایش موجودی" : "💳 Add funds")} (wallet:add) — handled in card-payments.ts:603 ↺
 │  │  │  │  │  ├─ {KEEP_ROW}📦 سرویس‌های من / 📦 My services (menu:services) — handled in handlers.ts:1744
 │  │  │  │  │  ├─ 🎁 دعوت دوستان / 🎁 Invite friends (menu:referrals) — handled in handlers.ts:1775
 │  │  │  │  │  ├─ {KEEP_ROW}🔙 منوی اصلی (menu:home) — handled in handlers.ts:1738
 │  │  │  │  │  ├─ {fa ? «📥 دانلود برنامه‌ها» : «📥 Download apps»} (menu:apps) — handled in handlers.ts:1796
 │  │  │  │  │  ├─ {language === "fa" ? «🔙 بازگشت» : «↩️ بازگشت / ↩️ Back»} (menu:guide) — handled in handlers.ts:1793
-│  │  │  │  │  ├─ {fa ? «🔌 مشکل اتصال» : «🔌 Connection»} (support:subject:connection) — handled in handlers.ts:2452 ↺
-│  │  │  │  │  ├─ {fa ? «📦 مشکل سرویس» : «📦 Service»} (support:subject:service) — handled in handlers.ts:2452 ↺
-│  │  │  │  │  ├─ {fa ? «💳 مشکل پرداخت» : «💳 Payment»} (support:subject:payment) — handled in handlers.ts:2452 ↺
-│  │  │  │  │  ├─ {fa ? «🛒 مشکل خرید» : «🛒 Purchase»} (support:subject:purchase) — handled in handlers.ts:2452 ↺
-│  │  │  │  │  ├─ {fa ? «❓ سایر موارد» : «❓ Other»} (support:subject:other) — handled in handlers.ts:2452 ↺
+│  │  │  │  │  ├─ {fa ? «🔌 مشکل اتصال» : «🔌 Connection»} (support:subject:connection) — handled in handlers.ts:2458 ↺
+│  │  │  │  │  ├─ {fa ? «📦 مشکل سرویس» : «📦 Service»} (support:subject:service) — handled in handlers.ts:2458 ↺
+│  │  │  │  │  ├─ {fa ? «💳 مشکل پرداخت» : «💳 Payment»} (support:subject:payment) — handled in handlers.ts:2458 ↺
+│  │  │  │  │  ├─ {fa ? «🛒 مشکل خرید» : «🛒 Purchase»} (support:subject:purchase) — handled in handlers.ts:2458 ↺
+│  │  │  │  │  ├─ {fa ? «❓ سایر موارد» : «❓ Other»} (support:subject:other) — handled in handlers.ts:2458 ↺
 │  │  │  │  │  ├─ {(fa ? "📋 درخواست‌های من" : "📋 My requests")}{(activeTickets > 0 ? ` (${new Intl.NumberFormat(fa ? "fa-IR" : "en-US").format(activeTickets)})` : "")} (menu:tickets) — handled in handlers.ts:1824 ↺
 │  │  │  │  │  ├─ {fa ? «↩️ بازگشت» : «↩️ Back»} (menu:home) — handled in handlers.ts:1738
 │  │  │  │  │  ├─ {fa ? «🏠 منوی اصلی» : «🏠 Main menu»} (menu:home) — handled in handlers.ts:1738
-│  │  │  │  │  ├─ {fa ? «🌐 تغییر زبان» : «🌐 Change language»} (settings:language) — handled in handlers.ts:2516
-│  │  │  │  │  ├─ {fa ? «🔔 اعلان سرویس» : «🔔 Service alerts»} (settings:toggle:service) — handled in handlers.ts:2521
-│  │  │  │  │  ├─ {fa ? «💳 اعلان پرداخت» : «💳 Payment alerts»} (settings:toggle:payment) — handled in handlers.ts:2521
-│  │  │  │  │  └─ {fa ? «📅 اعلان انقضا» : «📅 Expiry alerts»} (settings:toggle:expiry) — handled in handlers.ts:2521
+│  │  │  │  │  ├─ {fa ? «🌐 تغییر زبان» : «🌐 Change language»} (settings:language) — handled in handlers.ts:2527
+│  │  │  │  │  ├─ {fa ? «🔔 اعلان سرویس» : «🔔 Service alerts»} (settings:toggle:service) — handled in handlers.ts:2532
+│  │  │  │  │  ├─ {fa ? «💳 اعلان پرداخت» : «💳 Payment alerts»} (settings:toggle:payment) — handled in handlers.ts:2532
+│  │  │  │  │  └─ {fa ? «📅 اعلان انقضا» : «📅 Expiry alerts»} (settings:toggle:expiry) — handled in handlers.ts:2532
 │  │  │  │  ├─ {L(language, "💬 ثبت درخواست", "💬 Submit a request")} (menu:support) — handled in handlers.ts:1799 ↺
-│  │  │  │  ├─ {L(language, "◀️ قبلی", "◀️ Previous")} (ticket:list:<1>) — handled in handlers.ts:2457
-│  │  │  │  │  ├─ {supportStatus(ticket.status, language)[0]} {supportType(ticket.subject, language).slice(0, 40)} · {relativeTime(ticket.createdAt, language)} (ticket:view:<id>) — handled in handlers.ts:2457 ↺
+│  │  │  │  ├─ {L(language, "◀️ قبلی", "◀️ Previous")} (ticket:list:<1>) — handled in handlers.ts:2463
+│  │  │  │  │  ├─ {supportStatus(ticket.status, language)[0]} {supportType(ticket.subject, language).slice(0, 40)} · {relativeTime(ticket.createdAt, language)} (ticket:view:<id>) — handled in handlers.ts:2463 ↺
 │  │  │  │  │  ├─ {L(language, "💬 ثبت درخواست", "💬 Submit a request")} (menu:support) — handled in handlers.ts:1799 ↺
 │  │  │  │  │  ├─ {L(language, "🏠 منوی اصلی", "🏠 Main menu")} (menu:home) — handled in handlers.ts:1738
 │  │  │  │  │  ├─ 🏠 منوی اصلی (menu:home) — handled in handlers.ts:1738
-│  │  │  │  │  ├─ {L(language, "✉️ ارسال پیام", "✉️ Send message")} (ticket:followup:<id>) — handled in handlers.ts:2457
-│  │  │  │  │  ├─ {L(language, "✅ مشکل حل شد", "✅ Problem solved")} (ticket:resolve:<id>) — handled in handlers.ts:2457
+│  │  │  │  │  ├─ {L(language, "✉️ ارسال پیام", "✉️ Send message")} (ticket:followup:<id>) — handled in handlers.ts:2463
+│  │  │  │  │  ├─ {L(language, "✅ مشکل حل شد", "✅ Problem solved")} (ticket:resolve:<id>) — handled in handlers.ts:2463
 │  │  │  │  │  ├─ {L(language, "📋 درخواست‌های من", "📋 My requests")} (menu:tickets) — handled in handlers.ts:1824 ↺
-│  │  │  │  │  ├─ 🇮🇷 فارسی (language:fa) — handled in handlers.ts:2392
-│  │  │  │  │  ├─ 🇬🇧 English (language:en) — handled in handlers.ts:2393
+│  │  │  │  │  ├─ 🇮🇷 فارسی (language:fa) — handled in handlers.ts:2398
+│  │  │  │  │  ├─ 🇬🇧 English (language:en) — handled in handlers.ts:2399
 │  │  │  │  │  ├─ ✅ قوانین را می‌پذیرم (terms:accept)
 │  │  │  │  │  ├─ {KEEP_ROW}💬 پشتیبانی / 💬 Support (menu:support) — handled in handlers.ts:1799 ↺
 │  │  │  │  │  ├─ {fa ? «🔙 منوی اصلی» : «🔙 Main menu»} (menu:home) — handled in handlers.ts:1738
@@ -97,43 +94,49 @@ Main Menu (کیبورد اصلی — mainKeyboard)
 │  │  │  │  │  ├─ {second.flag} {second.name} (buy:server:<id>) — handled in handlers.ts:1145
 │  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (menu:home) — handled in handlers.ts:1738
 │  │  │  │  │  ├─ ❌ لغو / ❌ Cancel (buy:cancel) — handled in handlers.ts:1052
-│  │  │  │  │  ├─ {first.status === "active" ? "🟢" : "🔴"} {first.isTrial ? "🆓 " : ""}{first.code} {first.flag} (service:view:<id>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {second.status === "active" ? "🟢" : "🔴"} {second.isTrial ? "🆓 " : ""}{second.code} {second.flag} (service:view:<id>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {KEEP_ROW}🛒 خرید سرویس / 🛍️ Buy service (menu:buy) — handled in handlers.ts:1741 ↺
+│  │  │  │  │  ├─ {first.status === "active" ? "🟢" : "🔴"} {first.isTrial ? "🆓 " : ""}{first.code} {first.flag} (service:view:<id>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {second.status === "active" ? "🟢" : "🔴"} {second.isTrial ? "🆓 " : ""}{second.code} {second.flag} (service:view:<id>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {KEEP_ROW}🛒 خرید سرویس / 🛍️ Buy service (menu:buy) — handled in handlers.ts:1741
 │  │  │  │  │  ├─ 📱 راهنمای اتصال / 📲 Connection guide (menu:guide) — handled in handlers.ts:1793
 │  │  │  │  │  ├─ {KEEP_ROW}{(language === "fa" ? "🔙 منوی اصلی" : "🔙 Main menu")} (menu:home) — handled in handlers.ts:1738
-│  │  │  │  │  ├─ 🛒 خرید سرویس / 🛍️ Buy service (menu:buy) — handled in handlers.ts:1741 ↺
+│  │  │  │  │  ├─ 🛒 خرید سرویس / 🛍️ Buy service (menu:buy) — handled in handlers.ts:1741
 │  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (menu:home) — handled in handlers.ts:1738
 │  │  │  │  │  ├─ ✅ تایید و دریافت / ✅ Confirm and claim (trial:confirm)
-│  │  │  │  │  ├─ ❌ انصراف / ❌ Cancel (trial:cancel) — handled in admin.ts:6359
-│  │  │  │  │  ├─ {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} (wallet:add) — handled in card-payments.ts:554 ↺
-│  │  │  │  │  ├─ {fa ? «📜 تاریخچه تراکنش‌ها» : «📜 Transaction history»} (wallet:transactions) — handled in handlers.ts:2483
-│  │  │  │  │  ├─ {KEEP_ROW}{(fa ? "💳 افزایش موجودی" : "💳 Add funds")} (wallet:add) — handled in card-payments.ts:554 ↺
+│  │  │  │  │  ├─ ❌ انصراف / ❌ Cancel (trial:cancel) — handled in admin.ts:6364
+│  │  │  │  │  ├─ {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} (wallet:add) — handled in card-payments.ts:603 ↺
+│  │  │  │  │  ├─ {fa ? «📜 تاریخچه تراکنش‌ها» : «📜 Transaction history»} (wallet:transactions) — handled in handlers.ts:2494
+│  │  │  │  │  ├─ {KEEP_ROW}{(fa ? "💳 افزایش موجودی" : "💳 Add funds")} (wallet:add) — handled in card-payments.ts:603 ↺
 │  │  │  │  │  ├─ {KEEP_ROW}📦 سرویس‌های من / 📦 My services (menu:services) — handled in handlers.ts:1744
 │  │  │  │  │  ├─ 🎁 دعوت دوستان / 🎁 Invite friends (menu:referrals) — handled in handlers.ts:1775
 │  │  │  │  │  ├─ {KEEP_ROW}🔙 منوی اصلی (menu:home) — handled in handlers.ts:1738
 │  │  │  │  │  ├─ {fa ? «📥 دانلود برنامه‌ها» : «📥 Download apps»} (menu:apps) — handled in handlers.ts:1796
 │  │  │  │  │  ├─ {language === "fa" ? «🔙 بازگشت» : «↩️ بازگشت / ↩️ Back»} (menu:guide) — handled in handlers.ts:1793
-│  │  │  │  │  ├─ {fa ? «🔌 مشکل اتصال» : «🔌 Connection»} (support:subject:connection) — handled in handlers.ts:2452 ↺
-│  │  │  │  │  ├─ {fa ? «📦 مشکل سرویس» : «📦 Service»} (support:subject:service) — handled in handlers.ts:2452 ↺
-│  │  │  │  │  ├─ {fa ? «💳 مشکل پرداخت» : «💳 Payment»} (support:subject:payment) — handled in handlers.ts:2452 ↺
-│  │  │  │  │  ├─ {fa ? «🛒 مشکل خرید» : «🛒 Purchase»} (support:subject:purchase) — handled in handlers.ts:2452 ↺
-│  │  │  │  │  ├─ {fa ? «❓ سایر موارد» : «❓ Other»} (support:subject:other) — handled in handlers.ts:2452 ↺
+│  │  │  │  │  ├─ {fa ? «🔌 مشکل اتصال» : «🔌 Connection»} (support:subject:connection) — handled in handlers.ts:2458 ↺
+│  │  │  │  │  ├─ {fa ? «📦 مشکل سرویس» : «📦 Service»} (support:subject:service) — handled in handlers.ts:2458 ↺
+│  │  │  │  │  ├─ {fa ? «💳 مشکل پرداخت» : «💳 Payment»} (support:subject:payment) — handled in handlers.ts:2458 ↺
+│  │  │  │  │  ├─ {fa ? «🛒 مشکل خرید» : «🛒 Purchase»} (support:subject:purchase) — handled in handlers.ts:2458 ↺
+│  │  │  │  │  ├─ {fa ? «❓ سایر موارد» : «❓ Other»} (support:subject:other) — handled in handlers.ts:2458 ↺
 │  │  │  │  │  ├─ {(fa ? "📋 درخواست‌های من" : "📋 My requests")}{(activeTickets > 0 ? ` (${new Intl.NumberFormat(fa ? "fa-IR" : "en-US").format(activeTickets)})` : "")} (menu:tickets) — handled in handlers.ts:1824 ↺
 │  │  │  │  │  ├─ {fa ? «↩️ بازگشت» : «↩️ Back»} (menu:home) — handled in handlers.ts:1738
 │  │  │  │  │  ├─ {fa ? «🏠 منوی اصلی» : «🏠 Main menu»} (menu:home) — handled in handlers.ts:1738
-│  │  │  │  │  ├─ {fa ? «🌐 تغییر زبان» : «🌐 Change language»} (settings:language) — handled in handlers.ts:2516
-│  │  │  │  │  ├─ {fa ? «🔔 اعلان سرویس» : «🔔 Service alerts»} (settings:toggle:service) — handled in handlers.ts:2521
-│  │  │  │  │  ├─ {fa ? «💳 اعلان پرداخت» : «💳 Payment alerts»} (settings:toggle:payment) — handled in handlers.ts:2521
-│  │  │  │  │  └─ {fa ? «📅 اعلان انقضا» : «📅 Expiry alerts»} (settings:toggle:expiry) — handled in handlers.ts:2521
-│  │  │  │  ├─ {L(language, "بعدی ▶️", "Next ▶️")} (ticket:list:<1>) — handled in handlers.ts:2457 ↺
+│  │  │  │  │  ├─ {fa ? «🌐 تغییر زبان» : «🌐 Change language»} (settings:language) — handled in handlers.ts:2527
+│  │  │  │  │  ├─ {fa ? «🔔 اعلان سرویس» : «🔔 Service alerts»} (settings:toggle:service) — handled in handlers.ts:2532
+│  │  │  │  │  ├─ {fa ? «💳 اعلان پرداخت» : «💳 Payment alerts»} (settings:toggle:payment) — handled in handlers.ts:2532
+│  │  │  │  │  └─ {fa ? «📅 اعلان انقضا» : «📅 Expiry alerts»} (settings:toggle:expiry) — handled in handlers.ts:2532
+│  │  │  │  ├─ {L(language, "بعدی ▶️", "Next ▶️")} (ticket:list:<1>) — handled in handlers.ts:2463 ↺
 │  │  │  │  └─ {L(language, "🏠 منوی اصلی", "🏠 Main menu")} (menu:home) — handled in handlers.ts:1738
 │  │  │  ├─ {fa ? «↩️ بازگشت» : «↩️ Back»} (menu:home) — handled in handlers.ts:1738
 │  │  │  └─ {fa ? «🏠 منوی اصلی» : «🏠 Main menu»} (menu:home) — handled in handlers.ts:1738
+│  │  ├─ ↩️ بازگشت (menu:wallet) — handled in handlers.ts:1750
+│  │  ├─ 🏠 منوی اصلی (menu:home) — handled in handlers.ts:1738
+│  │  ├─ {cpFa(v)} (cpay:amt:<v>)
+│  │  └─ {KEEP_ROW}🔙 بازگشت (cpay:back)
+│  ├─ 🛒 خرید سرویس / 🛍️ Buy service (menu:buy) — handled in handlers.ts:1741
+│  │  ├─ {KEEP_ROW}💬 پشتیبانی / 💬 Support (menu:support) — handled in handlers.ts:1799 ↺
 │  │  ├─ {fa ? «🔙 منوی اصلی» : «🔙 Main menu»} (menu:home) — handled in handlers.ts:1738
 │  │  ├─ {servers[i]!.flag} {servers[i]!.name} (buy:server:<id>) — handled in handlers.ts:1145
 │  │  │  ├─ {new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(volume)} {language === "fa" ? "گیگابایت" : "GB"} (buy:volume:<volume>) — handled in handlers.ts:1193
-│  │  │  │  ├─ {new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(days)} {language === "fa" ? "روز" : "days"} (buy:days:<days>) — handled in handlers.ts:2471
+│  │  │  │  ├─ {new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(days)} {language === "fa" ? "روز" : "days"} (buy:days:<days>) — handled in handlers.ts:2477
 │  │  │  │  │  ├─ ❌ لغو / ❌ Cancel (<prefix>:discount:cancel)
 │  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (buy:back) — handled in handlers.ts:1063
 │  │  │  │  │  ├─ ❌ لغو / ❌ Cancel (buy:cancel) — handled in handlers.ts:1052
@@ -146,12 +149,12 @@ Main Menu (کیبورد اصلی — mainKeyboard)
 │  │  │  │  │  ├─ {KEEP_ROW}💬 پشتیبانی / 💬 Support (menu:support) — handled in handlers.ts:1799 ↺
 │  │  │  │  │  ├─ {fa ? «🔙 منوی اصلی» : «🔙 Main menu»} (menu:home) — handled in handlers.ts:1738
 │  │  │  │  │  ├─ ❌ لغو / ❌ Cancel (buy:volume:cancel) — handled in handlers.ts:1170
-│  │  │  │  │  ├─ 🇮🇷 فارسی (language:fa) — handled in handlers.ts:2392
-│  │  │  │  │  ├─ 🇬🇧 English (language:en) — handled in handlers.ts:2393
+│  │  │  │  │  ├─ 🇮🇷 فارسی (language:fa) — handled in handlers.ts:2398
+│  │  │  │  │  ├─ 🇬🇧 English (language:en) — handled in handlers.ts:2399
 │  │  │  │  │  ├─ ✅ قوانین را می‌پذیرم (terms:accept)
-│  │  │  │  │  ├─ {language === "fa" ? «➕ افزایش موجودی» : «➕ Add funds»} (wallet:add) — handled in card-payments.ts:554 ↺
-│  │  │  │  │  ├─ {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} (service:config:<serviceId>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {fa ? «📱 QR کد» : «📱 QR code»} (service:qr:<serviceId>) — handled in handlers.ts:2586
+│  │  │  │  │  ├─ {language === "fa" ? «➕ افزایش موجودی» : «➕ Add funds»} (wallet:add) — handled in card-payments.ts:603 ↺
+│  │  │  │  │  ├─ {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} (service:config:<serviceId>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {fa ? «📱 QR کد» : «📱 QR code»} (service:qr:<serviceId>) — handled in handlers.ts:2597
 │  │  │  │  │  ├─ {fa ? «📦 سرویس‌های من» : «📦 My services»} (menu:services) — handled in handlers.ts:1744
 │  │  │  │  │  └─ {fa ? «🏠 منوی اصلی» : «🏠 Main menu»} (menu:home) — handled in handlers.ts:1738
 │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (buy:back) — handled in handlers.ts:1063
@@ -167,161 +170,161 @@ Main Menu (کیبورد اصلی — mainKeyboard)
 │  │  ├─ ↩️ بازگشت / ↩️ Back (menu:home) — handled in handlers.ts:1738
 │  │  └─ ❌ لغو / ❌ Cancel (buy:cancel) — handled in handlers.ts:1052
 │  ├─ {KEEP_ROW}📦 سرویس‌های من / 📦 My services (menu:services) — handled in handlers.ts:1744
-│  │  ├─ {first.status === "active" ? "🟢" : "🔴"} {first.isTrial ? "🆓 " : ""}{first.code} {first.flag} (service:view:<id>) — handled in handlers.ts:2586
-│  │  │  ├─ {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} (service:config:<serviceId>) — handled in handlers.ts:2586
-│  │  │  │  ├─ {fa ? «📱 QR کد» : «📱 QR code»} (service:qr:<serviceId>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} (service:config:<serviceId>) — handled in handlers.ts:2586 ↺
-│  │  │  │  │  ├─ {fa ? «📊 مصرف سرویس» : «📊 Service usage»} (service:usage:<serviceId>) — handled in handlers.ts:2586
+│  │  ├─ {first.status === "active" ? "🟢" : "🔴"} {first.isTrial ? "🆓 " : ""}{first.code} {first.flag} (service:view:<id>) — handled in handlers.ts:2597
+│  │  │  ├─ {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} (service:config:<serviceId>) — handled in handlers.ts:2597
+│  │  │  │  ├─ {fa ? «📱 QR کد» : «📱 QR code»} (service:qr:<serviceId>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} (service:config:<serviceId>) — handled in handlers.ts:2597 ↺
+│  │  │  │  │  ├─ {fa ? «📊 مصرف سرویس» : «📊 Service usage»} (service:usage:<serviceId>) — handled in handlers.ts:2597
 │  │  │  │  │  ├─ {canRenew ? «{(fa ? "🔄 تمدید سرویس" : "🔄 Renew service")}» : «{fa ? «↩️ بازگشت» : «↩️ Back»}»} (<servicerenewserviceId>» : «menu:services»})
 │  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (menu:services) — handled in handlers.ts:1744 ↺
 │  │  │  │  │  ├─ {new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(duration)} {language === "fa" ? "روز" : "days"} (renew:days:<duration>) — handled in handlers.ts:1485
 │  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (renew:back) — handled in handlers.ts:1499
 │  │  │  │  │  ├─ ❌ لغو / ❌ Cancel (renew:cancel) — handled in handlers.ts:1489
-│  │  │  │  │  ├─ {t.bRenew} (service:renew:<id>) — handled in handlers.ts:2586
+│  │  │  │  │  ├─ {t.bRenew} (service:renew:<id>) — handled in handlers.ts:2597
 │  │  │  │  │  ├─ {t.bBuy} (menu:buy) — handled in handlers.ts:1741 ↺
-│  │  │  │  │  ├─ {t.bBack} (service:view:<id>) — handled in handlers.ts:2586 ↺
+│  │  │  │  │  ├─ {t.bBack} (service:view:<id>) — handled in handlers.ts:2597 ↺
 │  │  │  │  │  ├─ {t.bHome} (menu:home) — handled in handlers.ts:1738
-│  │  │  │  │  ├─ {t.bConfig} (service:config:<id>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {t.bRefresh} (service:refresh:<id>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {t.bQr} (service:qr:<id>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {t.bRetry} (service:refresh:<serviceId>) — handled in handlers.ts:2586
+│  │  │  │  │  ├─ {t.bConfig} (service:config:<id>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {t.bRefresh} (service:refresh:<id>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {t.bQr} (service:qr:<id>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {t.bRetry} (service:refresh:<serviceId>) — handled in handlers.ts:2597
 │  │  │  │  │  ├─ {t.bSupport} (menu:support) — handled in handlers.ts:1799 ↺
-│  │  │  │  │  └─ {t.bBack} (service:view:<serviceId>) — handled in handlers.ts:2586
-│  │  │  │  ├─ {fa ? «📊 مصرف سرویس» : «📊 Service usage»} (service:usage:<serviceId>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} (service:config:<serviceId>) — handled in handlers.ts:2586 ↺
-│  │  │  │  │  ├─ {fa ? «📱 QR کد» : «📱 QR code»} (service:qr:<serviceId>) — handled in handlers.ts:2586 ↺
+│  │  │  │  │  └─ {t.bBack} (service:view:<serviceId>) — handled in handlers.ts:2597
+│  │  │  │  ├─ {fa ? «📊 مصرف سرویس» : «📊 Service usage»} (service:usage:<serviceId>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} (service:config:<serviceId>) — handled in handlers.ts:2597 ↺
+│  │  │  │  │  ├─ {fa ? «📱 QR کد» : «📱 QR code»} (service:qr:<serviceId>) — handled in handlers.ts:2597 ↺
 │  │  │  │  │  ├─ {canRenew ? «{(fa ? "🔄 تمدید سرویس" : "🔄 Renew service")}» : «{fa ? «↩️ بازگشت» : «↩️ Back»}»} (<servicerenewserviceId>» : «menu:services»})
 │  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (menu:services) — handled in handlers.ts:1744 ↺
 │  │  │  │  │  ├─ {new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(duration)} {language === "fa" ? "روز" : "days"} (renew:days:<duration>) — handled in handlers.ts:1485
 │  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (renew:back) — handled in handlers.ts:1499
 │  │  │  │  │  ├─ ❌ لغو / ❌ Cancel (renew:cancel) — handled in handlers.ts:1489
-│  │  │  │  │  ├─ {t.bRenew} (service:renew:<id>) — handled in handlers.ts:2586
+│  │  │  │  │  ├─ {t.bRenew} (service:renew:<id>) — handled in handlers.ts:2597
 │  │  │  │  │  ├─ {t.bBuy} (menu:buy) — handled in handlers.ts:1741 ↺
-│  │  │  │  │  ├─ {t.bBack} (service:view:<id>) — handled in handlers.ts:2586 ↺
+│  │  │  │  │  ├─ {t.bBack} (service:view:<id>) — handled in handlers.ts:2597 ↺
 │  │  │  │  │  ├─ {t.bHome} (menu:home) — handled in handlers.ts:1738
-│  │  │  │  │  ├─ {t.bConfig} (service:config:<id>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {t.bRefresh} (service:refresh:<id>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {t.bQr} (service:qr:<id>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {t.bRetry} (service:refresh:<serviceId>) — handled in handlers.ts:2586
+│  │  │  │  │  ├─ {t.bConfig} (service:config:<id>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {t.bRefresh} (service:refresh:<id>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {t.bQr} (service:qr:<id>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {t.bRetry} (service:refresh:<serviceId>) — handled in handlers.ts:2597
 │  │  │  │  │  ├─ {t.bSupport} (menu:support) — handled in handlers.ts:1799 ↺
-│  │  │  │  │  └─ {t.bBack} (service:view:<serviceId>) — handled in handlers.ts:2586
+│  │  │  │  │  └─ {t.bBack} (service:view:<serviceId>) — handled in handlers.ts:2597
 │  │  │  │  ├─ {canRenew ? «{(fa ? "🔄 تمدید سرویس" : "🔄 Renew service")}» : «{fa ? «↩️ بازگشت» : «↩️ Back»}»} (<servicerenewserviceId>» : «menu:services»})
 │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (menu:services) — handled in handlers.ts:1744 ↺
 │  │  │  │  ├─ {new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(duration)} {language === "fa" ? "روز" : "days"} (renew:days:<duration>) — handled in handlers.ts:1485
 │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (renew:back) — handled in handlers.ts:1499
 │  │  │  │  ├─ ❌ لغو / ❌ Cancel (renew:cancel) — handled in handlers.ts:1489
-│  │  │  │  ├─ {t.bRenew} (service:renew:<id>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} (service:config:<serviceId>) — handled in handlers.ts:2586 ↺
-│  │  │  │  │  ├─ {fa ? «📱 QR کد» : «📱 QR code»} (service:qr:<serviceId>) — handled in handlers.ts:2586 ↺
-│  │  │  │  │  ├─ {fa ? «📊 مصرف سرویس» : «📊 Service usage»} (service:usage:<serviceId>) — handled in handlers.ts:2586 ↺
+│  │  │  │  ├─ {t.bRenew} (service:renew:<id>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} (service:config:<serviceId>) — handled in handlers.ts:2597 ↺
+│  │  │  │  │  ├─ {fa ? «📱 QR کد» : «📱 QR code»} (service:qr:<serviceId>) — handled in handlers.ts:2597 ↺
+│  │  │  │  │  ├─ {fa ? «📊 مصرف سرویس» : «📊 Service usage»} (service:usage:<serviceId>) — handled in handlers.ts:2597 ↺
 │  │  │  │  │  ├─ {canRenew ? «{(fa ? "🔄 تمدید سرویس" : "🔄 Renew service")}» : «{fa ? «↩️ بازگشت» : «↩️ Back»}»} (<servicerenewserviceId>» : «menu:services»})
 │  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (menu:services) — handled in handlers.ts:1744 ↺
 │  │  │  │  │  ├─ {new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(duration)} {language === "fa" ? "روز" : "days"} (renew:days:<duration>) — handled in handlers.ts:1485 ↺
 │  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (renew:back) — handled in handlers.ts:1499
 │  │  │  │  │  ├─ ❌ لغو / ❌ Cancel (renew:cancel) — handled in handlers.ts:1489
 │  │  │  │  │  ├─ {t.bBuy} (menu:buy) — handled in handlers.ts:1741 ↺
-│  │  │  │  │  ├─ {t.bBack} (service:view:<id>) — handled in handlers.ts:2586 ↺
+│  │  │  │  │  ├─ {t.bBack} (service:view:<id>) — handled in handlers.ts:2597 ↺
 │  │  │  │  │  ├─ {t.bHome} (menu:home) — handled in handlers.ts:1738
-│  │  │  │  │  ├─ {t.bConfig} (service:config:<id>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {t.bRefresh} (service:refresh:<id>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {t.bQr} (service:qr:<id>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {t.bRetry} (service:refresh:<serviceId>) — handled in handlers.ts:2586
+│  │  │  │  │  ├─ {t.bConfig} (service:config:<id>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {t.bRefresh} (service:refresh:<id>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {t.bQr} (service:qr:<id>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {t.bRetry} (service:refresh:<serviceId>) — handled in handlers.ts:2597
 │  │  │  │  │  ├─ {t.bSupport} (menu:support) — handled in handlers.ts:1799 ↺
-│  │  │  │  │  └─ {t.bBack} (service:view:<serviceId>) — handled in handlers.ts:2586
+│  │  │  │  │  └─ {t.bBack} (service:view:<serviceId>) — handled in handlers.ts:2597
 │  │  │  │  ├─ {t.bBuy} (menu:buy) — handled in handlers.ts:1741 ↺
-│  │  │  │  ├─ {t.bBack} (service:view:<id>) — handled in handlers.ts:2586 ↺
+│  │  │  │  ├─ {t.bBack} (service:view:<id>) — handled in handlers.ts:2597 ↺
 │  │  │  │  ├─ {t.bHome} (menu:home) — handled in handlers.ts:1738
-│  │  │  │  ├─ {t.bConfig} (service:config:<id>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} (service:config:<serviceId>) — handled in handlers.ts:2586 ↺
-│  │  │  │  │  ├─ {fa ? «📱 QR کد» : «📱 QR code»} (service:qr:<serviceId>) — handled in handlers.ts:2586 ↺
-│  │  │  │  │  ├─ {fa ? «📊 مصرف سرویس» : «📊 Service usage»} (service:usage:<serviceId>) — handled in handlers.ts:2586 ↺
+│  │  │  │  ├─ {t.bConfig} (service:config:<id>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} (service:config:<serviceId>) — handled in handlers.ts:2597 ↺
+│  │  │  │  │  ├─ {fa ? «📱 QR کد» : «📱 QR code»} (service:qr:<serviceId>) — handled in handlers.ts:2597 ↺
+│  │  │  │  │  ├─ {fa ? «📊 مصرف سرویس» : «📊 Service usage»} (service:usage:<serviceId>) — handled in handlers.ts:2597 ↺
 │  │  │  │  │  ├─ {canRenew ? «{(fa ? "🔄 تمدید سرویس" : "🔄 Renew service")}» : «{fa ? «↩️ بازگشت» : «↩️ Back»}»} (<servicerenewserviceId>» : «menu:services»})
 │  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (menu:services) — handled in handlers.ts:1744 ↺
 │  │  │  │  │  ├─ {new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(duration)} {language === "fa" ? "روز" : "days"} (renew:days:<duration>) — handled in handlers.ts:1485 ↺
 │  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (renew:back) — handled in handlers.ts:1499
 │  │  │  │  │  ├─ ❌ لغو / ❌ Cancel (renew:cancel) — handled in handlers.ts:1489
-│  │  │  │  │  ├─ {t.bRenew} (service:renew:<id>) — handled in handlers.ts:2586 ↺
+│  │  │  │  │  ├─ {t.bRenew} (service:renew:<id>) — handled in handlers.ts:2597 ↺
 │  │  │  │  │  ├─ {t.bBuy} (menu:buy) — handled in handlers.ts:1741 ↺
-│  │  │  │  │  ├─ {t.bBack} (service:view:<id>) — handled in handlers.ts:2586 ↺
+│  │  │  │  │  ├─ {t.bBack} (service:view:<id>) — handled in handlers.ts:2597 ↺
 │  │  │  │  │  ├─ {t.bHome} (menu:home) — handled in handlers.ts:1738
-│  │  │  │  │  ├─ {t.bRefresh} (service:refresh:<id>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {t.bQr} (service:qr:<id>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {t.bRetry} (service:refresh:<serviceId>) — handled in handlers.ts:2586
+│  │  │  │  │  ├─ {t.bRefresh} (service:refresh:<id>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {t.bQr} (service:qr:<id>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {t.bRetry} (service:refresh:<serviceId>) — handled in handlers.ts:2597
 │  │  │  │  │  ├─ {t.bSupport} (menu:support) — handled in handlers.ts:1799 ↺
-│  │  │  │  │  └─ {t.bBack} (service:view:<serviceId>) — handled in handlers.ts:2586
-│  │  │  │  ├─ {t.bRefresh} (service:refresh:<id>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} (service:config:<serviceId>) — handled in handlers.ts:2586 ↺
-│  │  │  │  │  ├─ {fa ? «📱 QR کد» : «📱 QR code»} (service:qr:<serviceId>) — handled in handlers.ts:2586 ↺
-│  │  │  │  │  ├─ {fa ? «📊 مصرف سرویس» : «📊 Service usage»} (service:usage:<serviceId>) — handled in handlers.ts:2586 ↺
+│  │  │  │  │  └─ {t.bBack} (service:view:<serviceId>) — handled in handlers.ts:2597
+│  │  │  │  ├─ {t.bRefresh} (service:refresh:<id>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} (service:config:<serviceId>) — handled in handlers.ts:2597 ↺
+│  │  │  │  │  ├─ {fa ? «📱 QR کد» : «📱 QR code»} (service:qr:<serviceId>) — handled in handlers.ts:2597 ↺
+│  │  │  │  │  ├─ {fa ? «📊 مصرف سرویس» : «📊 Service usage»} (service:usage:<serviceId>) — handled in handlers.ts:2597 ↺
 │  │  │  │  │  ├─ {canRenew ? «{(fa ? "🔄 تمدید سرویس" : "🔄 Renew service")}» : «{fa ? «↩️ بازگشت» : «↩️ Back»}»} (<servicerenewserviceId>» : «menu:services»})
 │  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (menu:services) — handled in handlers.ts:1744 ↺
 │  │  │  │  │  ├─ {new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(duration)} {language === "fa" ? "روز" : "days"} (renew:days:<duration>) — handled in handlers.ts:1485 ↺
 │  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (renew:back) — handled in handlers.ts:1499
 │  │  │  │  │  ├─ ❌ لغو / ❌ Cancel (renew:cancel) — handled in handlers.ts:1489
-│  │  │  │  │  ├─ {t.bRenew} (service:renew:<id>) — handled in handlers.ts:2586 ↺
+│  │  │  │  │  ├─ {t.bRenew} (service:renew:<id>) — handled in handlers.ts:2597 ↺
 │  │  │  │  │  ├─ {t.bBuy} (menu:buy) — handled in handlers.ts:1741 ↺
-│  │  │  │  │  ├─ {t.bBack} (service:view:<id>) — handled in handlers.ts:2586 ↺
+│  │  │  │  │  ├─ {t.bBack} (service:view:<id>) — handled in handlers.ts:2597 ↺
 │  │  │  │  │  ├─ {t.bHome} (menu:home) — handled in handlers.ts:1738
-│  │  │  │  │  ├─ {t.bConfig} (service:config:<id>) — handled in handlers.ts:2586 ↺
-│  │  │  │  │  ├─ {t.bQr} (service:qr:<id>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {t.bRetry} (service:refresh:<serviceId>) — handled in handlers.ts:2586
+│  │  │  │  │  ├─ {t.bConfig} (service:config:<id>) — handled in handlers.ts:2597 ↺
+│  │  │  │  │  ├─ {t.bQr} (service:qr:<id>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {t.bRetry} (service:refresh:<serviceId>) — handled in handlers.ts:2597
 │  │  │  │  │  ├─ {t.bSupport} (menu:support) — handled in handlers.ts:1799 ↺
-│  │  │  │  │  └─ {t.bBack} (service:view:<serviceId>) — handled in handlers.ts:2586
-│  │  │  │  ├─ {t.bQr} (service:qr:<id>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} (service:config:<serviceId>) — handled in handlers.ts:2586 ↺
-│  │  │  │  │  ├─ {fa ? «📱 QR کد» : «📱 QR code»} (service:qr:<serviceId>) — handled in handlers.ts:2586 ↺
-│  │  │  │  │  ├─ {fa ? «📊 مصرف سرویس» : «📊 Service usage»} (service:usage:<serviceId>) — handled in handlers.ts:2586 ↺
+│  │  │  │  │  └─ {t.bBack} (service:view:<serviceId>) — handled in handlers.ts:2597
+│  │  │  │  ├─ {t.bQr} (service:qr:<id>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} (service:config:<serviceId>) — handled in handlers.ts:2597 ↺
+│  │  │  │  │  ├─ {fa ? «📱 QR کد» : «📱 QR code»} (service:qr:<serviceId>) — handled in handlers.ts:2597 ↺
+│  │  │  │  │  ├─ {fa ? «📊 مصرف سرویس» : «📊 Service usage»} (service:usage:<serviceId>) — handled in handlers.ts:2597 ↺
 │  │  │  │  │  ├─ {canRenew ? «{(fa ? "🔄 تمدید سرویس" : "🔄 Renew service")}» : «{fa ? «↩️ بازگشت» : «↩️ Back»}»} (<servicerenewserviceId>» : «menu:services»})
 │  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (menu:services) — handled in handlers.ts:1744 ↺
 │  │  │  │  │  ├─ {new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(duration)} {language === "fa" ? "روز" : "days"} (renew:days:<duration>) — handled in handlers.ts:1485 ↺
 │  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (renew:back) — handled in handlers.ts:1499
 │  │  │  │  │  ├─ ❌ لغو / ❌ Cancel (renew:cancel) — handled in handlers.ts:1489
-│  │  │  │  │  ├─ {t.bRenew} (service:renew:<id>) — handled in handlers.ts:2586 ↺
+│  │  │  │  │  ├─ {t.bRenew} (service:renew:<id>) — handled in handlers.ts:2597 ↺
 │  │  │  │  │  ├─ {t.bBuy} (menu:buy) — handled in handlers.ts:1741 ↺
-│  │  │  │  │  ├─ {t.bBack} (service:view:<id>) — handled in handlers.ts:2586 ↺
+│  │  │  │  │  ├─ {t.bBack} (service:view:<id>) — handled in handlers.ts:2597 ↺
 │  │  │  │  │  ├─ {t.bHome} (menu:home) — handled in handlers.ts:1738
-│  │  │  │  │  ├─ {t.bConfig} (service:config:<id>) — handled in handlers.ts:2586 ↺
-│  │  │  │  │  ├─ {t.bRefresh} (service:refresh:<id>) — handled in handlers.ts:2586 ↺
-│  │  │  │  │  ├─ {t.bRetry} (service:refresh:<serviceId>) — handled in handlers.ts:2586
+│  │  │  │  │  ├─ {t.bConfig} (service:config:<id>) — handled in handlers.ts:2597 ↺
+│  │  │  │  │  ├─ {t.bRefresh} (service:refresh:<id>) — handled in handlers.ts:2597 ↺
+│  │  │  │  │  ├─ {t.bRetry} (service:refresh:<serviceId>) — handled in handlers.ts:2597
 │  │  │  │  │  ├─ {t.bSupport} (menu:support) — handled in handlers.ts:1799 ↺
-│  │  │  │  │  └─ {t.bBack} (service:view:<serviceId>) — handled in handlers.ts:2586
-│  │  │  │  ├─ {t.bRetry} (service:refresh:<serviceId>) — handled in handlers.ts:2586
-│  │  │  │  │  ├─ {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} (service:config:<serviceId>) — handled in handlers.ts:2586 ↺
-│  │  │  │  │  ├─ {fa ? «📱 QR کد» : «📱 QR code»} (service:qr:<serviceId>) — handled in handlers.ts:2586 ↺
-│  │  │  │  │  ├─ {fa ? «📊 مصرف سرویس» : «📊 Service usage»} (service:usage:<serviceId>) — handled in handlers.ts:2586 ↺
+│  │  │  │  │  └─ {t.bBack} (service:view:<serviceId>) — handled in handlers.ts:2597
+│  │  │  │  ├─ {t.bRetry} (service:refresh:<serviceId>) — handled in handlers.ts:2597
+│  │  │  │  │  ├─ {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} (service:config:<serviceId>) — handled in handlers.ts:2597 ↺
+│  │  │  │  │  ├─ {fa ? «📱 QR کد» : «📱 QR code»} (service:qr:<serviceId>) — handled in handlers.ts:2597 ↺
+│  │  │  │  │  ├─ {fa ? «📊 مصرف سرویس» : «📊 Service usage»} (service:usage:<serviceId>) — handled in handlers.ts:2597 ↺
 │  │  │  │  │  ├─ {canRenew ? «{(fa ? "🔄 تمدید سرویس" : "🔄 Renew service")}» : «{fa ? «↩️ بازگشت» : «↩️ Back»}»} (<servicerenewserviceId>» : «menu:services»})
 │  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (menu:services) — handled in handlers.ts:1744 ↺
 │  │  │  │  │  ├─ {new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(duration)} {language === "fa" ? "روز" : "days"} (renew:days:<duration>) — handled in handlers.ts:1485 ↺
 │  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (renew:back) — handled in handlers.ts:1499
 │  │  │  │  │  ├─ ❌ لغو / ❌ Cancel (renew:cancel) — handled in handlers.ts:1489
-│  │  │  │  │  ├─ {t.bRenew} (service:renew:<id>) — handled in handlers.ts:2586 ↺
+│  │  │  │  │  ├─ {t.bRenew} (service:renew:<id>) — handled in handlers.ts:2597 ↺
 │  │  │  │  │  ├─ {t.bBuy} (menu:buy) — handled in handlers.ts:1741 ↺
-│  │  │  │  │  ├─ {t.bBack} (service:view:<id>) — handled in handlers.ts:2586 ↺
+│  │  │  │  │  ├─ {t.bBack} (service:view:<id>) — handled in handlers.ts:2597 ↺
 │  │  │  │  │  ├─ {t.bHome} (menu:home) — handled in handlers.ts:1738
-│  │  │  │  │  ├─ {t.bConfig} (service:config:<id>) — handled in handlers.ts:2586 ↺
-│  │  │  │  │  ├─ {t.bRefresh} (service:refresh:<id>) — handled in handlers.ts:2586 ↺
-│  │  │  │  │  ├─ {t.bQr} (service:qr:<id>) — handled in handlers.ts:2586 ↺
+│  │  │  │  │  ├─ {t.bConfig} (service:config:<id>) — handled in handlers.ts:2597 ↺
+│  │  │  │  │  ├─ {t.bRefresh} (service:refresh:<id>) — handled in handlers.ts:2597 ↺
+│  │  │  │  │  ├─ {t.bQr} (service:qr:<id>) — handled in handlers.ts:2597 ↺
 │  │  │  │  │  ├─ {t.bSupport} (menu:support) — handled in handlers.ts:1799 ↺
-│  │  │  │  │  └─ {t.bBack} (service:view:<serviceId>) — handled in handlers.ts:2586
+│  │  │  │  │  └─ {t.bBack} (service:view:<serviceId>) — handled in handlers.ts:2597
 │  │  │  │  ├─ {t.bSupport} (menu:support) — handled in handlers.ts:1799 ↺
-│  │  │  │  └─ {t.bBack} (service:view:<serviceId>) — handled in handlers.ts:2586
-│  │  │  ├─ {fa ? «📱 QR کد» : «📱 QR code»} (service:qr:<serviceId>) — handled in handlers.ts:2586 ↺
-│  │  │  ├─ {fa ? «📊 مصرف سرویس» : «📊 Service usage»} (service:usage:<serviceId>) — handled in handlers.ts:2586 ↺
+│  │  │  │  └─ {t.bBack} (service:view:<serviceId>) — handled in handlers.ts:2597
+│  │  │  ├─ {fa ? «📱 QR کد» : «📱 QR code»} (service:qr:<serviceId>) — handled in handlers.ts:2597 ↺
+│  │  │  ├─ {fa ? «📊 مصرف سرویس» : «📊 Service usage»} (service:usage:<serviceId>) — handled in handlers.ts:2597 ↺
 │  │  │  ├─ {canRenew ? «{(fa ? "🔄 تمدید سرویس" : "🔄 Renew service")}» : «{fa ? «↩️ بازگشت» : «↩️ Back»}»} (<servicerenewserviceId>» : «menu:services»})
 │  │  │  ├─ ↩️ بازگشت / ↩️ Back (menu:services) — handled in handlers.ts:1744 ↺
 │  │  │  ├─ {new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(duration)} {language === "fa" ? "روز" : "days"} (renew:days:<duration>) — handled in handlers.ts:1485 ↺
 │  │  │  ├─ ↩️ بازگشت / ↩️ Back (renew:back) — handled in handlers.ts:1499
 │  │  │  ├─ ❌ لغو / ❌ Cancel (renew:cancel) — handled in handlers.ts:1489
-│  │  │  ├─ {t.bRenew} (service:renew:<id>) — handled in handlers.ts:2586 ↺
+│  │  │  ├─ {t.bRenew} (service:renew:<id>) — handled in handlers.ts:2597 ↺
 │  │  │  ├─ {t.bBuy} (menu:buy) — handled in handlers.ts:1741 ↺
 │  │  │  ├─ {t.bHome} (menu:home) — handled in handlers.ts:1738
-│  │  │  ├─ {t.bConfig} (service:config:<id>) — handled in handlers.ts:2586 ↺
-│  │  │  ├─ {t.bRefresh} (service:refresh:<id>) — handled in handlers.ts:2586 ↺
-│  │  │  ├─ {t.bQr} (service:qr:<id>) — handled in handlers.ts:2586 ↺
-│  │  │  ├─ {t.bRetry} (service:refresh:<serviceId>) — handled in handlers.ts:2586 ↺
+│  │  │  ├─ {t.bConfig} (service:config:<id>) — handled in handlers.ts:2597 ↺
+│  │  │  ├─ {t.bRefresh} (service:refresh:<id>) — handled in handlers.ts:2597 ↺
+│  │  │  ├─ {t.bQr} (service:qr:<id>) — handled in handlers.ts:2597 ↺
+│  │  │  ├─ {t.bRetry} (service:refresh:<serviceId>) — handled in handlers.ts:2597 ↺
 │  │  │  ├─ {t.bSupport} (menu:support) — handled in handlers.ts:1799 ↺
-│  │  │  └─ {t.bBack} (service:view:<serviceId>) — handled in handlers.ts:2586
-│  │  ├─ {second.status === "active" ? "🟢" : "🔴"} {second.isTrial ? "🆓 " : ""}{second.code} {second.flag} (service:view:<id>) — handled in handlers.ts:2586 ↺
+│  │  │  └─ {t.bBack} (service:view:<serviceId>) — handled in handlers.ts:2597
+│  │  ├─ {second.status === "active" ? "🟢" : "🔴"} {second.isTrial ? "🆓 " : ""}{second.code} {second.flag} (service:view:<id>) — handled in handlers.ts:2597 ↺
 │  │  ├─ {KEEP_ROW}🛒 خرید سرویس / 🛍️ Buy service (menu:buy) — handled in handlers.ts:1741 ↺
 │  │  ├─ 📱 راهنمای اتصال / 📲 Connection guide (menu:guide) — handled in handlers.ts:1793
 │  │  │  ├─ {KEEP_ROW}📦 سرویس‌های من / 📦 My services (menu:services) — handled in handlers.ts:1744 ↺
@@ -337,13 +340,13 @@ Main Menu (کیبورد اصلی — mainKeyboard)
 ├─ 🎁 دعوت دوستان / 🎁 Invite friends (menu:referrals) — handled in handlers.ts:1775 ↺
 ├─ 📱 راهنمای اتصال / 📲 Connection guide (menu:guide) — handled in handlers.ts:1793 ↺
 ├─ 💳 کیف پول / 💳 Wallet (menu:wallet) — handled in handlers.ts:1750
-│  ├─ {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} (wallet:add) — handled in card-payments.ts:554 ↺
-│  ├─ {fa ? «📜 تاریخچه تراکنش‌ها» : «📜 Transaction history»} (wallet:transactions) — handled in handlers.ts:2483
+│  ├─ {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} (wallet:add) — handled in card-payments.ts:603 ↺
+│  ├─ {fa ? «📜 تاریخچه تراکنش‌ها» : «📜 Transaction history»} (wallet:transactions) — handled in handlers.ts:2494
 │  ├─ {KEEP_ROW}🛒 خرید سرویس / 🛍️ Buy service (menu:buy) — handled in handlers.ts:1741 ↺
 │  └─ {fa ? «🔙 منوی اصلی» : «🔙 Main menu»} (menu:home) — handled in handlers.ts:1738
-├─ 🧪 تست رایگان / 🆓 Free trial (menu:menuTrial) — handled in handlers.ts:2464
-│  ├─ 🇮🇷 فارسی (language:fa) — handled in handlers.ts:2392
-│  ├─ 🇬🇧 English (language:en) — handled in handlers.ts:2393
+├─ 🧪 تست رایگان / 🆓 Free trial (menu:menuTrial) — handled in handlers.ts:2470
+│  ├─ 🇮🇷 فارسی (language:fa) — handled in handlers.ts:2398
+│  ├─ 🇬🇧 English (language:en) — handled in handlers.ts:2399
 │  ├─ ✅ قوانین را می‌پذیرم (terms:accept)
 │  ├─ {KEEP_ROW}💬 پشتیبانی / 💬 Support (menu:support) — handled in handlers.ts:1799 ↺
 │  ├─ {fa ? «🔙 منوی اصلی» : «🔙 Main menu»} (menu:home) — handled in handlers.ts:1738
@@ -351,55 +354,55 @@ Main Menu (کیبورد اصلی — mainKeyboard)
 │  ├─ {second.flag} {second.name} (buy:server:<id>) — handled in handlers.ts:1145 ↺
 │  ├─ ↩️ بازگشت / ↩️ Back (menu:home) — handled in handlers.ts:1738
 │  ├─ ❌ لغو / ❌ Cancel (buy:cancel) — handled in handlers.ts:1052
-│  ├─ {first.status === "active" ? "🟢" : "🔴"} {first.isTrial ? "🆓 " : ""}{first.code} {first.flag} (service:view:<id>) — handled in handlers.ts:2586 ↺
-│  ├─ {second.status === "active" ? "🟢" : "🔴"} {second.isTrial ? "🆓 " : ""}{second.code} {second.flag} (service:view:<id>) — handled in handlers.ts:2586 ↺
+│  ├─ {first.status === "active" ? "🟢" : "🔴"} {first.isTrial ? "🆓 " : ""}{first.code} {first.flag} (service:view:<id>) — handled in handlers.ts:2597 ↺
+│  ├─ {second.status === "active" ? "🟢" : "🔴"} {second.isTrial ? "🆓 " : ""}{second.code} {second.flag} (service:view:<id>) — handled in handlers.ts:2597 ↺
 │  ├─ {KEEP_ROW}🛒 خرید سرویس / 🛍️ Buy service (menu:buy) — handled in handlers.ts:1741 ↺
 │  ├─ 📱 راهنمای اتصال / 📲 Connection guide (menu:guide) — handled in handlers.ts:1793 ↺
 │  ├─ {KEEP_ROW}{(language === "fa" ? "🔙 منوی اصلی" : "🔙 Main menu")} (menu:home) — handled in handlers.ts:1738
 │  ├─ 🛒 خرید سرویس / 🛍️ Buy service (menu:buy) — handled in handlers.ts:1741 ↺
 │  ├─ ↩️ بازگشت / ↩️ Back (menu:home) — handled in handlers.ts:1738
 │  ├─ ✅ تایید و دریافت / ✅ Confirm and claim (trial:confirm)
-│  ├─ ❌ انصراف / ❌ Cancel (trial:cancel) — handled in admin.ts:6359
-│  ├─ {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} (wallet:add) — handled in card-payments.ts:554 ↺
-│  ├─ {fa ? «📜 تاریخچه تراکنش‌ها» : «📜 Transaction history»} (wallet:transactions) — handled in handlers.ts:2483 ↺
-│  ├─ {KEEP_ROW}{(fa ? "💳 افزایش موجودی" : "💳 Add funds")} (wallet:add) — handled in card-payments.ts:554 ↺
+│  ├─ ❌ انصراف / ❌ Cancel (trial:cancel) — handled in admin.ts:6364
+│  ├─ {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} (wallet:add) — handled in card-payments.ts:603 ↺
+│  ├─ {fa ? «📜 تاریخچه تراکنش‌ها» : «📜 Transaction history»} (wallet:transactions) — handled in handlers.ts:2494 ↺
+│  ├─ {KEEP_ROW}{(fa ? "💳 افزایش موجودی" : "💳 Add funds")} (wallet:add) — handled in card-payments.ts:603 ↺
 │  ├─ {KEEP_ROW}📦 سرویس‌های من / 📦 My services (menu:services) — handled in handlers.ts:1744 ↺
 │  ├─ 🎁 دعوت دوستان / 🎁 Invite friends (menu:referrals) — handled in handlers.ts:1775 ↺
 │  ├─ {KEEP_ROW}🔙 منوی اصلی (menu:home) — handled in handlers.ts:1738
 │  ├─ {fa ? «📥 دانلود برنامه‌ها» : «📥 Download apps»} (menu:apps) — handled in handlers.ts:1796 ↺
 │  ├─ {language === "fa" ? «🔙 بازگشت» : «↩️ بازگشت / ↩️ Back»} (menu:guide) — handled in handlers.ts:1793 ↺
-│  ├─ {fa ? «🔌 مشکل اتصال» : «🔌 Connection»} (support:subject:connection) — handled in handlers.ts:2452 ↺
-│  ├─ {fa ? «📦 مشکل سرویس» : «📦 Service»} (support:subject:service) — handled in handlers.ts:2452 ↺
-│  ├─ {fa ? «💳 مشکل پرداخت» : «💳 Payment»} (support:subject:payment) — handled in handlers.ts:2452 ↺
-│  ├─ {fa ? «🛒 مشکل خرید» : «🛒 Purchase»} (support:subject:purchase) — handled in handlers.ts:2452 ↺
-│  ├─ {fa ? «❓ سایر موارد» : «❓ Other»} (support:subject:other) — handled in handlers.ts:2452 ↺
+│  ├─ {fa ? «🔌 مشکل اتصال» : «🔌 Connection»} (support:subject:connection) — handled in handlers.ts:2458 ↺
+│  ├─ {fa ? «📦 مشکل سرویس» : «📦 Service»} (support:subject:service) — handled in handlers.ts:2458 ↺
+│  ├─ {fa ? «💳 مشکل پرداخت» : «💳 Payment»} (support:subject:payment) — handled in handlers.ts:2458 ↺
+│  ├─ {fa ? «🛒 مشکل خرید» : «🛒 Purchase»} (support:subject:purchase) — handled in handlers.ts:2458 ↺
+│  ├─ {fa ? «❓ سایر موارد» : «❓ Other»} (support:subject:other) — handled in handlers.ts:2458 ↺
 │  ├─ {(fa ? "📋 درخواست‌های من" : "📋 My requests")}{(activeTickets > 0 ? ` (${new Intl.NumberFormat(fa ? "fa-IR" : "en-US").format(activeTickets)})` : "")} (menu:tickets) — handled in handlers.ts:1824 ↺
 │  ├─ {fa ? «↩️ بازگشت» : «↩️ Back»} (menu:home) — handled in handlers.ts:1738
 │  ├─ {fa ? «🏠 منوی اصلی» : «🏠 Main menu»} (menu:home) — handled in handlers.ts:1738
-│  ├─ {supportStatus(ticket.status, language)[0]} {supportType(ticket.subject, language).slice(0, 40)} · {relativeTime(ticket.createdAt, language)} (ticket:view:<id>) — handled in handlers.ts:2457 ↺
+│  ├─ {supportStatus(ticket.status, language)[0]} {supportType(ticket.subject, language).slice(0, 40)} · {relativeTime(ticket.createdAt, language)} (ticket:view:<id>) — handled in handlers.ts:2463 ↺
 │  ├─ {L(language, "💬 ثبت درخواست", "💬 Submit a request")} (menu:support) — handled in handlers.ts:1799 ↺
-│  ├─ {L(language, "◀️ قبلی", "◀️ Previous")} (ticket:list:<1>) — handled in handlers.ts:2457 ↺
-│  ├─ {L(language, "بعدی ▶️", "Next ▶️")} (ticket:list:<1>) — handled in handlers.ts:2457 ↺
+│  ├─ {L(language, "◀️ قبلی", "◀️ Previous")} (ticket:list:<1>) — handled in handlers.ts:2463 ↺
+│  ├─ {L(language, "بعدی ▶️", "Next ▶️")} (ticket:list:<1>) — handled in handlers.ts:2463 ↺
 │  ├─ {L(language, "🏠 منوی اصلی", "🏠 Main menu")} (menu:home) — handled in handlers.ts:1738
-│  ├─ {fa ? «🌐 تغییر زبان» : «🌐 Change language»} (settings:language) — handled in handlers.ts:2516
-│  │  ├─ 🇮🇷 فارسی (language:fa) — handled in handlers.ts:2392 ↺
-│  │  ├─ 🇬🇧 English (language:en) — handled in handlers.ts:2393 ↺
+│  ├─ {fa ? «🌐 تغییر زبان» : «🌐 Change language»} (settings:language) — handled in handlers.ts:2527
+│  │  ├─ 🇮🇷 فارسی (language:fa) — handled in handlers.ts:2398 ↺
+│  │  ├─ 🇬🇧 English (language:en) — handled in handlers.ts:2399 ↺
 │  │  └─ ↩️ بازگشت / ↩️ Back (menu:settings) — handled in handlers.ts:1833
-│  ├─ {fa ? «🔔 اعلان سرویس» : «🔔 Service alerts»} (settings:toggle:service) — handled in handlers.ts:2521
-│  │  ├─ {fa ? «🌐 تغییر زبان» : «🌐 Change language»} (settings:language) — handled in handlers.ts:2516 ↺
-│  │  ├─ {fa ? «💳 اعلان پرداخت» : «💳 Payment alerts»} (settings:toggle:payment) — handled in handlers.ts:2521
-│  │  │  ├─ {fa ? «🌐 تغییر زبان» : «🌐 Change language»} (settings:language) — handled in handlers.ts:2516 ↺
-│  │  │  ├─ {fa ? «🔔 اعلان سرویس» : «🔔 Service alerts»} (settings:toggle:service) — handled in handlers.ts:2521 ↺
-│  │  │  ├─ {fa ? «📅 اعلان انقضا» : «📅 Expiry alerts»} (settings:toggle:expiry) — handled in handlers.ts:2521
-│  │  │  │  ├─ {fa ? «🌐 تغییر زبان» : «🌐 Change language»} (settings:language) — handled in handlers.ts:2516 ↺
-│  │  │  │  ├─ {fa ? «🔔 اعلان سرویس» : «🔔 Service alerts»} (settings:toggle:service) — handled in handlers.ts:2521 ↺
-│  │  │  │  ├─ {fa ? «💳 اعلان پرداخت» : «💳 Payment alerts»} (settings:toggle:payment) — handled in handlers.ts:2521 ↺
+│  ├─ {fa ? «🔔 اعلان سرویس» : «🔔 Service alerts»} (settings:toggle:service) — handled in handlers.ts:2532
+│  │  ├─ {fa ? «🌐 تغییر زبان» : «🌐 Change language»} (settings:language) — handled in handlers.ts:2527 ↺
+│  │  ├─ {fa ? «💳 اعلان پرداخت» : «💳 Payment alerts»} (settings:toggle:payment) — handled in handlers.ts:2532
+│  │  │  ├─ {fa ? «🌐 تغییر زبان» : «🌐 Change language»} (settings:language) — handled in handlers.ts:2527 ↺
+│  │  │  ├─ {fa ? «🔔 اعلان سرویس» : «🔔 Service alerts»} (settings:toggle:service) — handled in handlers.ts:2532 ↺
+│  │  │  ├─ {fa ? «📅 اعلان انقضا» : «📅 Expiry alerts»} (settings:toggle:expiry) — handled in handlers.ts:2532
+│  │  │  │  ├─ {fa ? «🌐 تغییر زبان» : «🌐 Change language»} (settings:language) — handled in handlers.ts:2527 ↺
+│  │  │  │  ├─ {fa ? «🔔 اعلان سرویس» : «🔔 Service alerts»} (settings:toggle:service) — handled in handlers.ts:2532 ↺
+│  │  │  │  ├─ {fa ? «💳 اعلان پرداخت» : «💳 Payment alerts»} (settings:toggle:payment) — handled in handlers.ts:2532 ↺
 │  │  │  │  └─ ↩️ بازگشت / ↩️ Back (menu:home) — handled in handlers.ts:1738
 │  │  │  └─ ↩️ بازگشت / ↩️ Back (menu:home) — handled in handlers.ts:1738
-│  │  ├─ {fa ? «📅 اعلان انقضا» : «📅 Expiry alerts»} (settings:toggle:expiry) — handled in handlers.ts:2521 ↺
+│  │  ├─ {fa ? «📅 اعلان انقضا» : «📅 Expiry alerts»} (settings:toggle:expiry) — handled in handlers.ts:2532 ↺
 │  │  └─ ↩️ بازگشت / ↩️ Back (menu:home) — handled in handlers.ts:1738
-│  ├─ {fa ? «💳 اعلان پرداخت» : «💳 Payment alerts»} (settings:toggle:payment) — handled in handlers.ts:2521 ↺
-│  └─ {fa ? «📅 اعلان انقضا» : «📅 Expiry alerts»} (settings:toggle:expiry) — handled in handlers.ts:2521 ↺
+│  ├─ {fa ? «💳 اعلان پرداخت» : «💳 Payment alerts»} (settings:toggle:payment) — handled in handlers.ts:2532 ↺
+│  └─ {fa ? «📅 اعلان انقضا» : «📅 Expiry alerts»} (settings:toggle:expiry) — handled in handlers.ts:2532 ↺
 ├─ 📦 سرویس‌های من / 📦 My services (menu:services) — handled in handlers.ts:1744 ↺
 └─ 🛒 خرید سرویس / 🛍️ Buy service (menu:buy) — handled in handlers.ts:1741 ↺
 ```
@@ -410,254 +413,254 @@ Admin entry: `/admin` command or the admin button (only for IDs in `adminTelegra
 
 ```
 ⚙️ Admin Panel (adminMenuKeyboard)
-├─ 🔍 جست‌وجو (admin:search) — handled in admin.ts:6344
-│  ├─ 👥 کاربر (admin:usearch) — handled in admin.ts:6386
-│  ├─ 📦 سرویس / سفارش (admin:ssearch) — handled in admin.ts:6647
-│  └─ ↩️ بازگشت (admin:home) — handled in admin.ts:6341
-├─ 👤 کاربران (admin:users) — handled in admin.ts:6383
-│  ├─ 🔎 جستجوی کاربر (admin:usearch) — handled in admin.ts:6386 ↺
-│  ├─ 🟢 کاربران فعال (admin:ul:active:0) — handled in admin.ts:6389
-│  │  ├─ {userItemLabel(`${u.firstName}${u.lastName ? " " + u.lastName : ""}`)} (admin:u:<id>) — handled in admin.ts:6392
-│  │  │  ├─ 📦 سرویس‌ها (admin:us:<id>:0) — handled in admin.ts:6398
-│  │  │  │  ├─ {serviceItemLabel(s.publicId)} (admin:s:<id>) — handled in admin.ts:6654
-│  │  │  │  └─ ↩️ بازگشت (admin:u:<id>) — handled in admin.ts:6392 ↺
-│  │  │  ├─ 👛 کیف پول (admin:uw:<id>) — handled in admin.ts:6401
-│  │  │  │  ├─ ➕ افزایش موجودی (admin:wadd:<id>:+) — handled in admin.ts:6552
-│  │  │  │  ├─ ➖ کاهش موجودی (admin:wadd:<id>:-) — handled in admin.ts:6552
-│  │  │  │  ├─ 🧾 تاریخچه (admin:ut:<id>:0) — handled in admin.ts:6404
-│  │  │  │  └─ ↩️ بازگشت (admin:u:<id>) — handled in admin.ts:6392 ↺
-│  │  │  ├─ 🧾 تراکنش‌ها (admin:ut:<id>:0) — handled in admin.ts:6404
-│  │  │  │  ├─ 👤 پروفایل کاربر (admin:u:<profileOf>) — handled in admin.ts:6392
-│  │  │  │  └─ {txRowLabel(t)} (admin:tx:<id>) — handled in admin.ts:7380
-│  │  │  ├─ 🎁 دعوت‌ها (admin:ur:<id>:0) — handled in admin.ts:6418
-│  │  │  │  ├─ {userItemLabel(nm.get(x.referred_user_id) ?? "#" + x.referred_user_id)} (admin:u:<referred_user_id>) — handled in admin.ts:6392
-│  │  │  │  └─ ↩️ بازگشت (admin:u:<id>) — handled in admin.ts:6392 ↺
-│  │  │  ├─ ⚙️ عملیات کاربر (admin:ua:<id>) — handled in admin.ts:6395
-│  │  │  │  ├─ ✏️ ویرایش زبان (admin:ulang:<id>) — handled in admin.ts:6421
-│  │  │  │  ├─ ✉️ ارسال پیام (admin:um:<id>) — handled in admin.ts:6442
-│  │  │  │  ├─ 🔓 رفع مسدودی (admin:uub:<id>) — handled in admin.ts:6457
-│  │  │  │  ├─ 🚫 مسدود کردن (admin:ub:<id>) — handled in admin.ts:6456
-│  │  │  │  └─ ↩️ بازگشت (admin:u:<id>) — handled in admin.ts:6392 ↺
-│  │  │  └─ ↩️ بازگشت (admin:users) — handled in admin.ts:6383 ↺
-│  │  └─ ↩️ بازگشت (admin:users) — handled in admin.ts:6383 ↺
-│  ├─ ⚪ کاربران مسدود (admin:ul:blocked:0) — handled in admin.ts:6389
-│  │  ├─ {userItemLabel(`${u.firstName}${u.lastName ? " " + u.lastName : ""}`)} (admin:u:<id>) — handled in admin.ts:6392 ↺
-│  │  └─ ↩️ بازگشت (admin:users) — handled in admin.ts:6383 ↺
-│  ├─ 🆕 کاربران جدید (admin:ul:new:0) — handled in admin.ts:6389
-│  │  ├─ {userItemLabel(`${u.firstName}${u.lastName ? " " + u.lastName : ""}`)} (admin:u:<id>) — handled in admin.ts:6392 ↺
-│  │  └─ ↩️ بازگشت (admin:users) — handled in admin.ts:6383 ↺
-│  └─ ↩️ بازگشت (admin:home) — handled in admin.ts:6341
-├─ 📦 سرویس‌ها (admin:svcs) — handled in admin.ts:6644
-│  ├─ 🔎 جستجوی سرویس (admin:ssearch) — handled in admin.ts:6647 ↺
-│  ├─ 🟢 فعال (admin:sl:active:0) — handled in admin.ts:6650
-│  │  └─ {serviceItemLabel(s.publicId)} (admin:s:<id>) — handled in admin.ts:6654
-│  │     ├─ 👤 اطلاعات کاربر (admin:su:<id>) — handled in admin.ts:6657
-│  │     │  ├─ 📦 سرویس‌ها (admin:us:<id>:0) — handled in admin.ts:6398 ↺
-│  │     │  ├─ 👛 کیف پول (admin:uw:<id>) — handled in admin.ts:6401 ↺
-│  │     │  ├─ 🧾 تراکنش‌ها (admin:ut:<id>:0) — handled in admin.ts:6404 ↺
-│  │     │  ├─ 🎁 دعوت‌ها (admin:ur:<id>:0) — handled in admin.ts:6418 ↺
-│  │     │  ├─ ⚙️ عملیات کاربر (admin:ua:<id>) — handled in admin.ts:6395 ↺
-│  │     │  └─ ↩️ بازگشت (admin:users) — handled in admin.ts:6383 ↺
-│  │     ├─ 📶 مصرف (admin:susage:<id>) — handled in admin.ts:6672
-│  │     │  ├─ 🩺 سلامت سرور (admin:xtest:<serverId>) — handled in admin.ts:7087
+├─ 🔍 جست‌وجو (admin:search) — handled in admin.ts:6349
+│  ├─ 👥 کاربر (admin:usearch) — handled in admin.ts:6391
+│  ├─ 📦 سرویس / سفارش (admin:ssearch) — handled in admin.ts:6652
+│  └─ ↩️ بازگشت (admin:home) — handled in admin.ts:6346
+├─ 👤 کاربران (admin:users) — handled in admin.ts:6388
+│  ├─ 🔎 جستجوی کاربر (admin:usearch) — handled in admin.ts:6391 ↺
+│  ├─ 🟢 کاربران فعال (admin:ul:active:0) — handled in admin.ts:6394
+│  │  ├─ {userItemLabel(`${u.firstName}${u.lastName ? " " + u.lastName : ""}`)} (admin:u:<id>) — handled in admin.ts:6397
+│  │  │  ├─ 📦 سرویس‌ها (admin:us:<id>:0) — handled in admin.ts:6403
+│  │  │  │  ├─ {serviceItemLabel(s.publicId)} (admin:s:<id>) — handled in admin.ts:6659
+│  │  │  │  └─ ↩️ بازگشت (admin:u:<id>) — handled in admin.ts:6397 ↺
+│  │  │  ├─ 👛 کیف پول (admin:uw:<id>) — handled in admin.ts:6406
+│  │  │  │  ├─ ➕ افزایش موجودی (admin:wadd:<id>:+) — handled in admin.ts:6557
+│  │  │  │  ├─ ➖ کاهش موجودی (admin:wadd:<id>:-) — handled in admin.ts:6557
+│  │  │  │  ├─ 🧾 تاریخچه (admin:ut:<id>:0) — handled in admin.ts:6409
+│  │  │  │  └─ ↩️ بازگشت (admin:u:<id>) — handled in admin.ts:6397 ↺
+│  │  │  ├─ 🧾 تراکنش‌ها (admin:ut:<id>:0) — handled in admin.ts:6409
+│  │  │  │  ├─ 👤 پروفایل کاربر (admin:u:<profileOf>) — handled in admin.ts:6397
+│  │  │  │  └─ {txRowLabel(t)} (admin:tx:<id>) — handled in admin.ts:7385
+│  │  │  ├─ 🎁 دعوت‌ها (admin:ur:<id>:0) — handled in admin.ts:6423
+│  │  │  │  ├─ {userItemLabel(nm.get(x.referred_user_id) ?? "#" + x.referred_user_id)} (admin:u:<referred_user_id>) — handled in admin.ts:6397
+│  │  │  │  └─ ↩️ بازگشت (admin:u:<id>) — handled in admin.ts:6397 ↺
+│  │  │  ├─ ⚙️ عملیات کاربر (admin:ua:<id>) — handled in admin.ts:6400
+│  │  │  │  ├─ ✏️ ویرایش زبان (admin:ulang:<id>) — handled in admin.ts:6426
+│  │  │  │  ├─ ✉️ ارسال پیام (admin:um:<id>) — handled in admin.ts:6447
+│  │  │  │  ├─ 🔓 رفع مسدودی (admin:uub:<id>) — handled in admin.ts:6462
+│  │  │  │  ├─ 🚫 مسدود کردن (admin:ub:<id>) — handled in admin.ts:6461
+│  │  │  │  └─ ↩️ بازگشت (admin:u:<id>) — handled in admin.ts:6397 ↺
+│  │  │  └─ ↩️ بازگشت (admin:users) — handled in admin.ts:6388 ↺
+│  │  └─ ↩️ بازگشت (admin:users) — handled in admin.ts:6388 ↺
+│  ├─ ⚪ کاربران مسدود (admin:ul:blocked:0) — handled in admin.ts:6394
+│  │  ├─ {userItemLabel(`${u.firstName}${u.lastName ? " " + u.lastName : ""}`)} (admin:u:<id>) — handled in admin.ts:6397 ↺
+│  │  └─ ↩️ بازگشت (admin:users) — handled in admin.ts:6388 ↺
+│  ├─ 🆕 کاربران جدید (admin:ul:new:0) — handled in admin.ts:6394
+│  │  ├─ {userItemLabel(`${u.firstName}${u.lastName ? " " + u.lastName : ""}`)} (admin:u:<id>) — handled in admin.ts:6397 ↺
+│  │  └─ ↩️ بازگشت (admin:users) — handled in admin.ts:6388 ↺
+│  └─ ↩️ بازگشت (admin:home) — handled in admin.ts:6346
+├─ 📦 سرویس‌ها (admin:svcs) — handled in admin.ts:6649
+│  ├─ 🔎 جستجوی سرویس (admin:ssearch) — handled in admin.ts:6652 ↺
+│  ├─ 🟢 فعال (admin:sl:active:0) — handled in admin.ts:6655
+│  │  └─ {serviceItemLabel(s.publicId)} (admin:s:<id>) — handled in admin.ts:6659
+│  │     ├─ 👤 اطلاعات کاربر (admin:su:<id>) — handled in admin.ts:6662
+│  │     │  ├─ 📦 سرویس‌ها (admin:us:<id>:0) — handled in admin.ts:6403 ↺
+│  │     │  ├─ 👛 کیف پول (admin:uw:<id>) — handled in admin.ts:6406 ↺
+│  │     │  ├─ 🧾 تراکنش‌ها (admin:ut:<id>:0) — handled in admin.ts:6409 ↺
+│  │     │  ├─ 🎁 دعوت‌ها (admin:ur:<id>:0) — handled in admin.ts:6423 ↺
+│  │     │  ├─ ⚙️ عملیات کاربر (admin:ua:<id>) — handled in admin.ts:6400 ↺
+│  │     │  └─ ↩️ بازگشت (admin:users) — handled in admin.ts:6388 ↺
+│  │     ├─ 📶 مصرف (admin:susage:<id>) — handled in admin.ts:6677
+│  │     │  ├─ 🩺 سلامت سرور (admin:xtest:<serverId>) — handled in admin.ts:7092
 │  │     │  ├─ 🔄 تلاش مجدد (admin:<a>:<b>) — handled in admin-permissions.ts:120
-│  │     │  ├─ ↩️ بازگشت (admin:s:<b>) — handled in admin.ts:6654
+│  │     │  ├─ ↩️ بازگشت (admin:s:<b>) — handled in admin.ts:6659
 │  │     │  └─ {a === "ssync" ? «🔄 بروزرسانی» : «🔄 بروزرسانی»} (admin:<a>:<b>) — handled in admin-permissions.ts:120
-│  │     ├─ 🔗 وضعیت 3X-UI (admin:s3x:<id>) — handled in admin.ts:6674
-│  │     │  ├─ 🩺 سلامت سرور (admin:xtest:<serverId>) — handled in admin.ts:7087
+│  │     ├─ 🔗 وضعیت 3X-UI (admin:s3x:<id>) — handled in admin.ts:6679
+│  │     │  ├─ 🩺 سلامت سرور (admin:xtest:<serverId>) — handled in admin.ts:7092
 │  │     │  ├─ 🔄 تلاش مجدد (admin:<a>:<b>) — handled in admin-permissions.ts:120
-│  │     │  ├─ ↩️ بازگشت (admin:s:<b>) — handled in admin.ts:6654
+│  │     │  ├─ ↩️ بازگشت (admin:s:<b>) — handled in admin.ts:6659
 │  │     │  └─ {a === "ssync" ? «🔄 بروزرسانی» : «🔄 بروزرسانی»} (admin:<a>:<b>) — handled in admin-permissions.ts:120
-│  │     ├─ 🔄 همگام‌سازی (admin:ssync:<id>) — handled in admin.ts:6673
-│  │     │  ├─ 🩺 سلامت سرور (admin:xtest:<serverId>) — handled in admin.ts:7087
+│  │     ├─ 🔄 همگام‌سازی (admin:ssync:<id>) — handled in admin.ts:6678
+│  │     │  ├─ 🩺 سلامت سرور (admin:xtest:<serverId>) — handled in admin.ts:7092
 │  │     │  ├─ 🔄 تلاش مجدد (admin:<a>:<b>) — handled in admin-permissions.ts:120
-│  │     │  ├─ ↩️ بازگشت (admin:s:<b>) — handled in admin.ts:6654
+│  │     │  ├─ ↩️ بازگشت (admin:s:<b>) — handled in admin.ts:6659
 │  │     │  └─ {a === "ssync" ? «🔄 بروزرسانی» : «🔄 بروزرسانی»} (admin:<a>:<b>) — handled in admin-permissions.ts:120
-│  │     ├─ 🔗 ارسال دوباره لینک اشتراک (admin:sresend:<id>) — handled in admin.ts:7216
-│  │     │  ├─ {KEEP_ROW}↩️ بازگشت (admin:s:<id>) — handled in admin.ts:6654 ↺
-│  │     │  ├─ {KEEP_ROW}⏸ توقف سرویس (admin:sstop:<id>) — handled in admin.ts:6852
-│  │     │  ├─ ♻️ تمدید سرویس (admin:sren:<id>) — handled in admin.ts:6741
-│  │     │  ├─ {KEEP_ROW}🗑 حذف سرویس (admin:sdel:<id>) — handled in admin.ts:6853
-│  │     │  └─ ↩️ بازگشت (admin:s:<id>) — handled in admin.ts:6654 ↺
-│  │     ├─ ⚙️ عملیات سرویس (admin:sact:<id>) — handled in admin.ts:6664
-│  │     │  ├─ {KEEP_ROW}↩️ بازگشت (admin:s:<id>) — handled in admin.ts:6654 ↺
-│  │     │  ├─ {KEEP_ROW}⏸ توقف سرویس (admin:sstop:<id>) — handled in admin.ts:6852
-│  │     │  ├─ ♻️ تمدید سرویس (admin:sren:<id>) — handled in admin.ts:6741
-│  │     │  ├─ {KEEP_ROW}🗑 حذف سرویس (admin:sdel:<id>) — handled in admin.ts:6853
-│  │     │  └─ ↩️ بازگشت (admin:s:<id>) — handled in admin.ts:6654 ↺
-│  │     └─ ↩️ بازگشت (admin:svcs) — handled in admin.ts:6644 ↺
-│  ├─ ⌛ منقضی (admin:sl:expired:0) — handled in admin.ts:6650
-│  │  └─ {serviceItemLabel(s.publicId)} (admin:s:<id>) — handled in admin.ts:6654 ↺
-│  ├─ 🟡 در حال پردازش (admin:sl:provisioning:0) — handled in admin.ts:6650
-│  │  └─ {serviceItemLabel(s.publicId)} (admin:s:<id>) — handled in admin.ts:6654 ↺
-│  └─ ↩️ بازگشت (admin:home) — handled in admin.ts:6341
-├─ 🛒 سفارش‌ها (admin:ord) — handled in admin.ts:7387
-│  ├─ 📋 همه سفارش‌ها (admin:ol:all:0) — handled in admin.ts:7390
-│  │  ├─ {orderItemLabel(s.publicId, s.status)} (admin:o:<id>) — handled in admin.ts:7393
-│  │  │  ├─ 📦 جزئیات سرویس (admin:s:<id>) — handled in admin.ts:6654 ↺
-│  │  │  ├─ ↩️ لغو و بازگشت وجه (admin:ocan:<id>) — handled in admin.ts:7396
-│  │  │  └─ ↩️ بازگشت (admin:ord) — handled in admin.ts:7387 ↺
-│  │  └─ ↩️ بازگشت (admin:ord) — handled in admin.ts:7387 ↺
-│  ├─ 💵 پرداخت‌شده (admin:ol:paid:0) — handled in admin.ts:7390
-│  │  ├─ {orderItemLabel(s.publicId, s.status)} (admin:o:<id>) — handled in admin.ts:7393 ↺
-│  │  └─ ↩️ بازگشت (admin:ord) — handled in admin.ts:7387 ↺
-│  ├─ 🟡 در حال پردازش (admin:ol:provisioning:0) — handled in admin.ts:7390
-│  │  ├─ {orderItemLabel(s.publicId, s.status)} (admin:o:<id>) — handled in admin.ts:7393 ↺
-│  │  └─ ↩️ بازگشت (admin:ord) — handled in admin.ts:7387 ↺
-│  ├─ 🔴 ناموفق (admin:ol:failed:0) — handled in admin.ts:7390
-│  │  ├─ {orderItemLabel(s.publicId, s.status)} (admin:o:<id>) — handled in admin.ts:7393 ↺
-│  │  └─ ↩️ بازگشت (admin:ord) — handled in admin.ts:7387 ↺
-│  └─ ↩️ بازگشت (admin:home) — handled in admin.ts:6341
-├─ 💰 مالی (admin:fin) — handled in admin.ts:7315
-│  ├─ {KEEP_ROW}💳 پرداخت‌ها (admin:fpay:0) — handled in admin.ts:7373
-│  │  ├─ {KEEP_ROW}🟡 در انتظار (admin:fpay:pending:0) — handled in admin.ts:7373
-│  │  │  ├─ ✅ تأییدشده (admin:fpay:approved:0) — handled in admin.ts:7373
-│  │  │  │  ├─ {KEEP_ROW}🟡 در انتظار (admin:fpay:pending:0) — handled in admin.ts:7373 ↺
-│  │  │  │  ├─ {KEEP_ROW}🔴 ردشده (admin:fpay:rejected:0) — handled in admin.ts:7373
-│  │  │  │  ├─ همه (admin:fpay:0) — handled in admin.ts:7373 ↺
+│  │     ├─ 🔗 ارسال دوباره لینک اشتراک (admin:sresend:<id>) — handled in admin.ts:7221
+│  │     │  ├─ {KEEP_ROW}↩️ بازگشت (admin:s:<id>) — handled in admin.ts:6659 ↺
+│  │     │  ├─ {KEEP_ROW}⏸ توقف سرویس (admin:sstop:<id>) — handled in admin.ts:6857
+│  │     │  ├─ ♻️ تمدید سرویس (admin:sren:<id>) — handled in admin.ts:6746
+│  │     │  ├─ {KEEP_ROW}🗑 حذف سرویس (admin:sdel:<id>) — handled in admin.ts:6858
+│  │     │  └─ ↩️ بازگشت (admin:s:<id>) — handled in admin.ts:6659 ↺
+│  │     ├─ ⚙️ عملیات سرویس (admin:sact:<id>) — handled in admin.ts:6669
+│  │     │  ├─ {KEEP_ROW}↩️ بازگشت (admin:s:<id>) — handled in admin.ts:6659 ↺
+│  │     │  ├─ {KEEP_ROW}⏸ توقف سرویس (admin:sstop:<id>) — handled in admin.ts:6857
+│  │     │  ├─ ♻️ تمدید سرویس (admin:sren:<id>) — handled in admin.ts:6746
+│  │     │  ├─ {KEEP_ROW}🗑 حذف سرویس (admin:sdel:<id>) — handled in admin.ts:6858
+│  │     │  └─ ↩️ بازگشت (admin:s:<id>) — handled in admin.ts:6659 ↺
+│  │     └─ ↩️ بازگشت (admin:svcs) — handled in admin.ts:6649 ↺
+│  ├─ ⌛ منقضی (admin:sl:expired:0) — handled in admin.ts:6655
+│  │  └─ {serviceItemLabel(s.publicId)} (admin:s:<id>) — handled in admin.ts:6659 ↺
+│  ├─ 🟡 در حال پردازش (admin:sl:provisioning:0) — handled in admin.ts:6655
+│  │  └─ {serviceItemLabel(s.publicId)} (admin:s:<id>) — handled in admin.ts:6659 ↺
+│  └─ ↩️ بازگشت (admin:home) — handled in admin.ts:6346
+├─ 🛒 سفارش‌ها (admin:ord) — handled in admin.ts:7392
+│  ├─ 📋 همه سفارش‌ها (admin:ol:all:0) — handled in admin.ts:7395
+│  │  ├─ {orderItemLabel(s.publicId, s.status)} (admin:o:<id>) — handled in admin.ts:7398
+│  │  │  ├─ 📦 جزئیات سرویس (admin:s:<id>) — handled in admin.ts:6659 ↺
+│  │  │  ├─ ↩️ لغو و بازگشت وجه (admin:ocan:<id>) — handled in admin.ts:7401
+│  │  │  └─ ↩️ بازگشت (admin:ord) — handled in admin.ts:7392 ↺
+│  │  └─ ↩️ بازگشت (admin:ord) — handled in admin.ts:7392 ↺
+│  ├─ 💵 پرداخت‌شده (admin:ol:paid:0) — handled in admin.ts:7395
+│  │  ├─ {orderItemLabel(s.publicId, s.status)} (admin:o:<id>) — handled in admin.ts:7398 ↺
+│  │  └─ ↩️ بازگشت (admin:ord) — handled in admin.ts:7392 ↺
+│  ├─ 🟡 در حال پردازش (admin:ol:provisioning:0) — handled in admin.ts:7395
+│  │  ├─ {orderItemLabel(s.publicId, s.status)} (admin:o:<id>) — handled in admin.ts:7398 ↺
+│  │  └─ ↩️ بازگشت (admin:ord) — handled in admin.ts:7392 ↺
+│  ├─ 🔴 ناموفق (admin:ol:failed:0) — handled in admin.ts:7395
+│  │  ├─ {orderItemLabel(s.publicId, s.status)} (admin:o:<id>) — handled in admin.ts:7398 ↺
+│  │  └─ ↩️ بازگشت (admin:ord) — handled in admin.ts:7392 ↺
+│  └─ ↩️ بازگشت (admin:home) — handled in admin.ts:6346
+├─ 💰 مالی (admin:fin) — handled in admin.ts:7320
+│  ├─ {KEEP_ROW}💳 پرداخت‌ها (admin:fpay:0) — handled in admin.ts:7378
+│  │  ├─ {KEEP_ROW}🟡 در انتظار (admin:fpay:pending:0) — handled in admin.ts:7378
+│  │  │  ├─ ✅ تأییدشده (admin:fpay:approved:0) — handled in admin.ts:7378
+│  │  │  │  ├─ {KEEP_ROW}🟡 در انتظار (admin:fpay:pending:0) — handled in admin.ts:7378 ↺
+│  │  │  │  ├─ {KEEP_ROW}🔴 ردشده (admin:fpay:rejected:0) — handled in admin.ts:7378
+│  │  │  │  ├─ همه (admin:fpay:0) — handled in admin.ts:7378 ↺
 │  │  │  │  ├─ {KEEP_ROW}{paymentListLabel(p.status, p.public_id)} (admin:pay:<id>) — handled in admin-permissions.ts:120
-│  │  │  │  └─ ↩️ بازگشت (admin:fin) — handled in admin.ts:7315 ↺
-│  │  │  ├─ {KEEP_ROW}🔴 ردشده (admin:fpay:rejected:0) — handled in admin.ts:7373
-│  │  │  │  ├─ {KEEP_ROW}🟡 در انتظار (admin:fpay:pending:0) — handled in admin.ts:7373 ↺
-│  │  │  │  ├─ ✅ تأییدشده (admin:fpay:approved:0) — handled in admin.ts:7373 ↺
-│  │  │  │  ├─ همه (admin:fpay:0) — handled in admin.ts:7373 ↺
+│  │  │  │  └─ ↩️ بازگشت (admin:fin) — handled in admin.ts:7320 ↺
+│  │  │  ├─ {KEEP_ROW}🔴 ردشده (admin:fpay:rejected:0) — handled in admin.ts:7378
+│  │  │  │  ├─ {KEEP_ROW}🟡 در انتظار (admin:fpay:pending:0) — handled in admin.ts:7378 ↺
+│  │  │  │  ├─ ✅ تأییدشده (admin:fpay:approved:0) — handled in admin.ts:7378 ↺
+│  │  │  │  ├─ همه (admin:fpay:0) — handled in admin.ts:7378 ↺
 │  │  │  │  ├─ {KEEP_ROW}{paymentListLabel(p.status, p.public_id)} (admin:pay:<id>) — handled in admin-permissions.ts:120
-│  │  │  │  └─ ↩️ بازگشت (admin:fin) — handled in admin.ts:7315 ↺
-│  │  │  ├─ همه (admin:fpay:0) — handled in admin.ts:7373 ↺
+│  │  │  │  └─ ↩️ بازگشت (admin:fin) — handled in admin.ts:7320 ↺
+│  │  │  ├─ همه (admin:fpay:0) — handled in admin.ts:7378 ↺
 │  │  │  ├─ {KEEP_ROW}{paymentListLabel(p.status, p.public_id)} (admin:pay:<id>) — handled in admin-permissions.ts:120
-│  │  │  └─ ↩️ بازگشت (admin:fin) — handled in admin.ts:7315 ↺
-│  │  ├─ ✅ تأییدشده (admin:fpay:approved:0) — handled in admin.ts:7373 ↺
-│  │  ├─ {KEEP_ROW}🔴 ردشده (admin:fpay:rejected:0) — handled in admin.ts:7373 ↺
+│  │  │  └─ ↩️ بازگشت (admin:fin) — handled in admin.ts:7320 ↺
+│  │  ├─ ✅ تأییدشده (admin:fpay:approved:0) — handled in admin.ts:7378 ↺
+│  │  ├─ {KEEP_ROW}🔴 ردشده (admin:fpay:rejected:0) — handled in admin.ts:7378 ↺
 │  │  ├─ {KEEP_ROW}{paymentListLabel(p.status, p.public_id)} (admin:pay:<id>) — handled in admin-permissions.ts:120 ↺
-│  │  └─ ↩️ بازگشت (admin:fin) — handled in admin.ts:7315 ↺
-│  ├─ 🧾 تراکنش‌ها (admin:ftx:0) — handled in admin.ts:7360
-│  │  ├─ 👤 پروفایل کاربر (admin:u:<profileOf>) — handled in admin.ts:6392
-│  │  │  ├─ 📦 سرویس‌ها (admin:us:<id>:0) — handled in admin.ts:6398 ↺
-│  │  │  ├─ 👛 کیف پول (admin:uw:<id>) — handled in admin.ts:6401 ↺
-│  │  │  ├─ 🧾 تراکنش‌ها (admin:ut:<id>:0) — handled in admin.ts:6404 ↺
-│  │  │  ├─ 🎁 دعوت‌ها (admin:ur:<id>:0) — handled in admin.ts:6418 ↺
-│  │  │  ├─ ⚙️ عملیات کاربر (admin:ua:<id>) — handled in admin.ts:6395 ↺
-│  │  │  └─ ↩️ بازگشت (admin:users) — handled in admin.ts:6383 ↺
-│  │  └─ {txRowLabel(t)} (admin:tx:<id>) — handled in admin.ts:7380
-│  │     ├─ 👤 اطلاعات کاربر (admin:u:<userId>) — handled in admin.ts:6392
-│  │     │  ├─ 📦 سرویس‌ها (admin:us:<id>:0) — handled in admin.ts:6398 ↺
-│  │     │  ├─ 👛 کیف پول (admin:uw:<id>) — handled in admin.ts:6401 ↺
-│  │     │  ├─ 🧾 تراکنش‌ها (admin:ut:<id>:0) — handled in admin.ts:6404 ↺
-│  │     │  ├─ 🎁 دعوت‌ها (admin:ur:<id>:0) — handled in admin.ts:6418 ↺
-│  │     │  ├─ ⚙️ عملیات کاربر (admin:ua:<id>) — handled in admin.ts:6395 ↺
-│  │     │  └─ ↩️ بازگشت (admin:users) — handled in admin.ts:6383 ↺
-│  │     └─ ↩️ بازگشت (admin:ftx:0) — handled in admin.ts:7360 ↺
-│  ├─ {KEEP_ROW}👛 کیف پول (admin:fw) — handled in admin.ts:7377
-│  │  └─ ↩️ بازگشت (admin:fin) — handled in admin.ts:7315 ↺
-│  ├─ ↩️ بازگشت وجه (admin:fref:0) — handled in admin.ts:7370
+│  │  └─ ↩️ بازگشت (admin:fin) — handled in admin.ts:7320 ↺
+│  ├─ 🧾 تراکنش‌ها (admin:ftx:0) — handled in admin.ts:7365
+│  │  ├─ 👤 پروفایل کاربر (admin:u:<profileOf>) — handled in admin.ts:6397
+│  │  │  ├─ 📦 سرویس‌ها (admin:us:<id>:0) — handled in admin.ts:6403 ↺
+│  │  │  ├─ 👛 کیف پول (admin:uw:<id>) — handled in admin.ts:6406 ↺
+│  │  │  ├─ 🧾 تراکنش‌ها (admin:ut:<id>:0) — handled in admin.ts:6409 ↺
+│  │  │  ├─ 🎁 دعوت‌ها (admin:ur:<id>:0) — handled in admin.ts:6423 ↺
+│  │  │  ├─ ⚙️ عملیات کاربر (admin:ua:<id>) — handled in admin.ts:6400 ↺
+│  │  │  └─ ↩️ بازگشت (admin:users) — handled in admin.ts:6388 ↺
+│  │  └─ {txRowLabel(t)} (admin:tx:<id>) — handled in admin.ts:7385
+│  │     ├─ 👤 اطلاعات کاربر (admin:u:<userId>) — handled in admin.ts:6397
+│  │     │  ├─ 📦 سرویس‌ها (admin:us:<id>:0) — handled in admin.ts:6403 ↺
+│  │     │  ├─ 👛 کیف پول (admin:uw:<id>) — handled in admin.ts:6406 ↺
+│  │     │  ├─ 🧾 تراکنش‌ها (admin:ut:<id>:0) — handled in admin.ts:6409 ↺
+│  │     │  ├─ 🎁 دعوت‌ها (admin:ur:<id>:0) — handled in admin.ts:6423 ↺
+│  │     │  ├─ ⚙️ عملیات کاربر (admin:ua:<id>) — handled in admin.ts:6400 ↺
+│  │     │  └─ ↩️ بازگشت (admin:users) — handled in admin.ts:6388 ↺
+│  │     └─ ↩️ بازگشت (admin:ftx:0) — handled in admin.ts:7365 ↺
+│  ├─ {KEEP_ROW}👛 کیف پول (admin:fw) — handled in admin.ts:7382
+│  │  └─ ↩️ بازگشت (admin:fin) — handled in admin.ts:7320 ↺
+│  ├─ ↩️ بازگشت وجه (admin:fref:0) — handled in admin.ts:7375
 │  ├─ {KEEP_ROW}📈 گزارش مالی (admin:rep) — handled in admin-permissions.ts:120
 │  └─ ⚙️ تنظیمات کارت (admin:paycfg) — handled in admin-permissions.ts:120
-├─ 🖥 سرورها (admin:srvs) — handled in admin.ts:6940
-│  ├─ 🖥️ لیست سرورها (admin:srvl) — handled in admin.ts:6943
-│  │  ├─ {s.enabled ? srvState(s)[0] : "⚪"} {s.flag} {s.name} (admin:srv:<id>) — handled in admin.ts:6946
-│  │  │  ├─ 👥 کاربران (admin:srvu:<id>) — handled in admin.ts:7024
-│  │  │  │  ├─ {userItemLabel(nm.get(id) ?? "#" + id)} (admin:u:<id>) — handled in admin.ts:6392 ↺
-│  │  │  │  └─ ↩️ بازگشت (admin:srv:<b>) — handled in admin.ts:6946
-│  │  │  ├─ 📦 سرویس‌ها (admin:srvsv:<id>:0) — handled in admin.ts:7052
-│  │  │  │  └─ {serviceItemLabel(s.publicId)} (admin:s:<id>) — handled in admin.ts:6654 ↺
-│  │  │  ├─ 🖥 پنل 3X-UI (admin:x:<id>) — handled in admin.ts:7056
-│  │  │  │  ├─ 📡 Inbounds (admin:xi:<b>) — handled in admin.ts:7082
-│  │  │  │  ├─ 👤 Clients (admin:xc:<b>) — handled in admin.ts:7083
-│  │  │  │  ├─ 📶 Traffic (admin:xt:<b>) — handled in admin.ts:7084
-│  │  │  │  ├─ 🧪 تست اتصال (admin:xtest:<b>) — handled in admin.ts:7087
-│  │  │  │  └─ ↩️ بازگشت (admin:srv:<b>) — handled in admin.ts:6946
-│  │  │  ├─ 🩺 سلامت (admin:xtest:<id>) — handled in admin.ts:7087
-│  │  │  │  ├─ 🔄 همگام‌سازی (admin:xtest:<b>) — handled in admin.ts:7087
-│  │  │  │  ├─ ↩️ بازگشت (admin:srv:<b>) — handled in admin.ts:6946
-│  │  │  │  └─ 🔄 تلاش مجدد (admin:xtest:<b>) — handled in admin.ts:7087
-│  │  │  ├─ ⚙️ تنظیمات سرور (admin:srva:<id>) — handled in admin.ts:7118
-│  │  │  │  ├─ {s.enabled ? «⚪ غیرفعال کردن» : «🟢 فعال کردن»} (admin:srvtg:<id>) — handled in admin.ts:7121
-│  │  │  │  ├─ {KEEP_ROW}↩️ بازگشت (admin:srv:<id>) — handled in admin.ts:6946 ↺
-│  │  │  │  └─ 🗑 حذف سرور (admin:srvdel:<id>) — handled in admin.ts:7273
-│  │  │  └─ ↩️ بازگشت (admin:srvl) — handled in admin.ts:6943 ↺
-│  │  └─ ↩️ بازگشت (admin:srvs) — handled in admin.ts:6940 ↺
+├─ 🖥 سرورها (admin:srvs) — handled in admin.ts:6945
+│  ├─ 🖥️ لیست سرورها (admin:srvl) — handled in admin.ts:6948
+│  │  ├─ {s.enabled ? srvState(s)[0] : "⚪"} {s.flag} {s.name} (admin:srv:<id>) — handled in admin.ts:6951
+│  │  │  ├─ 👥 کاربران (admin:srvu:<id>) — handled in admin.ts:7029
+│  │  │  │  ├─ {userItemLabel(nm.get(id) ?? "#" + id)} (admin:u:<id>) — handled in admin.ts:6397 ↺
+│  │  │  │  └─ ↩️ بازگشت (admin:srv:<b>) — handled in admin.ts:6951
+│  │  │  ├─ 📦 سرویس‌ها (admin:srvsv:<id>:0) — handled in admin.ts:7057
+│  │  │  │  └─ {serviceItemLabel(s.publicId)} (admin:s:<id>) — handled in admin.ts:6659 ↺
+│  │  │  ├─ 🖥 پنل 3X-UI (admin:x:<id>) — handled in admin.ts:7061
+│  │  │  │  ├─ 📡 Inbounds (admin:xi:<b>) — handled in admin.ts:7087
+│  │  │  │  ├─ 👤 Clients (admin:xc:<b>) — handled in admin.ts:7088
+│  │  │  │  ├─ 📶 Traffic (admin:xt:<b>) — handled in admin.ts:7089
+│  │  │  │  ├─ 🧪 تست اتصال (admin:xtest:<b>) — handled in admin.ts:7092
+│  │  │  │  └─ ↩️ بازگشت (admin:srv:<b>) — handled in admin.ts:6951
+│  │  │  ├─ 🩺 سلامت (admin:xtest:<id>) — handled in admin.ts:7092
+│  │  │  │  ├─ 🔄 همگام‌سازی (admin:xtest:<b>) — handled in admin.ts:7092
+│  │  │  │  ├─ ↩️ بازگشت (admin:srv:<b>) — handled in admin.ts:6951
+│  │  │  │  └─ 🔄 تلاش مجدد (admin:xtest:<b>) — handled in admin.ts:7092
+│  │  │  ├─ ⚙️ تنظیمات سرور (admin:srva:<id>) — handled in admin.ts:7123
+│  │  │  │  ├─ {s.enabled ? «⚪ غیرفعال کردن» : «🟢 فعال کردن»} (admin:srvtg:<id>) — handled in admin.ts:7126
+│  │  │  │  ├─ {KEEP_ROW}↩️ بازگشت (admin:srv:<id>) — handled in admin.ts:6951 ↺
+│  │  │  │  └─ 🗑 حذف سرور (admin:srvdel:<id>) — handled in admin.ts:7278
+│  │  │  └─ ↩️ بازگشت (admin:srvl) — handled in admin.ts:6948 ↺
+│  │  └─ ↩️ بازگشت (admin:srvs) — handled in admin.ts:6945 ↺
 │  ├─ ➕ افزودن سرور (admin:srvadd) — handled in admin-permissions.ts:120
-│  ├─ 🩺 سلامت سرورها (admin:srvh) — handled in admin.ts:6949
-│  │  └─ ↩️ بازگشت (admin:srvs) — handled in admin.ts:6940 ↺
-│  ├─ 🔄 همگام‌سازی (admin:srvsync) — handled in admin.ts:6974
-│  │  └─ ↩️ بازگشت (admin:srvs) — handled in admin.ts:6940 ↺
-│  └─ ↩️ بازگشت (admin:home) — handled in admin.ts:6341
+│  ├─ 🩺 سلامت سرورها (admin:srvh) — handled in admin.ts:6954
+│  │  └─ ↩️ بازگشت (admin:srvs) — handled in admin.ts:6945 ↺
+│  ├─ 🔄 همگام‌سازی (admin:srvsync) — handled in admin.ts:6979
+│  │  └─ ↩️ بازگشت (admin:srvs) — handled in admin.ts:6945 ↺
+│  └─ ↩️ بازگشت (admin:home) — handled in admin.ts:6346
 ├─ 💬 پشتیبانی (admin:spc) — handled in admin-permissions.ts:120
-├─ 🎯 تشویقی (admin:growth) — handled in admin.ts:7687
+├─ 🎯 تشویقی (admin:growth) — handled in admin.ts:7692
 │  ├─ 🎟 تخفیف‌ها (admin:dc) — handled in admin-permissions.ts:120
-│  ├─ 🧪 تست رایگان (admin:tr) — handled in admin.ts:7700
-│  ├─ 🎁 دعوت دوستان (admin:ref) — handled in admin.ts:7990
-│  │  ├─ 👤 دعوت‌کنندگان (admin:refl) — handled in admin.ts:8036
-│  │  │  ├─ 👤 {esc(nm.get(id) ?? "#" + id)}: {fa(cnt)} دعوت (admin:u:<id>) — handled in admin.ts:6392 ↺
-│  │  │  └─ ↩️ بازگشت (admin:ref) — handled in admin.ts:7990 ↺
-│  │  ├─ 💵 پاداش‌ها (admin:refrw:0) — handled in admin.ts:8067
-│  │  │  ├─ ✅ {first(r.referrer_user_id)} ← {first(r.referred_user_id)} · {fa(Number(r.reward_amount_toman ?? 0))} (admin:ref) — handled in admin.ts:7990 ↺
-│  │  │  └─ ↩️ بازگشت (admin:ref) — handled in admin.ts:7990 ↺
-│  │  ├─ ⚙️ تنظیمات پاداش (admin:refset) — handled in admin.ts:7993
-│  │  │  ├─ ✏️ تغییر مبلغ پاداش (admin:refsetamt) — handled in admin.ts:8030
-│  │  │  ├─ {st.enabled ? «⚪ غیرفعال کردن» : «🟢 فعال کردن»} (admin:refsettgl) — handled in admin.ts:7996
-│  │  │  │  ├─ ✏️ تغییر مبلغ پاداش (admin:refsetamt) — handled in admin.ts:8030 ↺
-│  │  │  │  ├─ ↩️ بازگشت (admin:ref) — handled in admin.ts:7990 ↺
-│  │  │  │  └─ ⚪ تأیید غیرفعال‌سازی (admin:refsettgloff) — handled in admin.ts:8023
-│  │  │  └─ ↩️ بازگشت (admin:ref) — handled in admin.ts:7990 ↺
-│  │  └─ ↩️ بازگشت (admin:growth) — handled in admin.ts:7687 ↺
-│  └─ ↩️ بازگشت (admin:home) — handled in admin.ts:6341
-├─ 📣 اطلاع‌رسانی (admin:comms) — handled in admin.ts:7690
-│  ├─ 🎉 پیام تشکر (admin:ty) — handled in admin.ts:7696
-│  │  ├─ 🖼️ تغییر تصویر (admin:tyimg) — handled in admin.ts:7772
-│  │  │  ├─ 🗑️ حذف تصویر (admin:tyimgdel) — handled in admin.ts:7788
-│  │  │  │  ├─ 🖼️ تغییر تصویر (admin:tyimg) — handled in admin.ts:7772 ↺
-│  │  │  │  ├─ 📝 ویرایش متن (admin:tytxt) — handled in admin.ts:7796
-│  │  │  │  ├─ 👁️ پیش‌نمایش (admin:typrev) — handled in admin.ts:7809
-│  │  │  │  ├─ ⚪ غیرفعال کردن (admin:tytg) — handled in admin.ts:7823
-│  │  │  │  ├─ 🟢 فعال کردن (admin:tytg) — handled in admin.ts:7823
-│  │  │  │  └─ ↩️ بازگشت (admin:comms) — handled in admin.ts:7690 ↺
-│  │  │  └─ ↩️ بازگشت (admin:ty) — handled in admin.ts:7696 ↺
-│  │  ├─ 📝 ویرایش متن (admin:tytxt) — handled in admin.ts:7796
-│  │  ├─ 👁️ پیش‌نمایش (admin:typrev) — handled in admin.ts:7809
-│  │  │  ├─ ↩️ بازگشت (admin:ty) — handled in admin.ts:7696 ↺
+│  ├─ 🧪 تست رایگان (admin:tr) — handled in admin.ts:7705
+│  ├─ 🎁 دعوت دوستان (admin:ref) — handled in admin.ts:7995
+│  │  ├─ 👤 دعوت‌کنندگان (admin:refl) — handled in admin.ts:8041
+│  │  │  ├─ 👤 {esc(nm.get(id) ?? "#" + id)}: {fa(cnt)} دعوت (admin:u:<id>) — handled in admin.ts:6397 ↺
+│  │  │  └─ ↩️ بازگشت (admin:ref) — handled in admin.ts:7995 ↺
+│  │  ├─ 💵 پاداش‌ها (admin:refrw:0) — handled in admin.ts:8072
+│  │  │  ├─ ✅ {first(r.referrer_user_id)} ← {first(r.referred_user_id)} · {fa(Number(r.reward_amount_toman ?? 0))} (admin:ref) — handled in admin.ts:7995 ↺
+│  │  │  └─ ↩️ بازگشت (admin:ref) — handled in admin.ts:7995 ↺
+│  │  ├─ ⚙️ تنظیمات پاداش (admin:refset) — handled in admin.ts:7998
+│  │  │  ├─ ✏️ تغییر مبلغ پاداش (admin:refsetamt) — handled in admin.ts:8035
+│  │  │  ├─ {st.enabled ? «⚪ غیرفعال کردن» : «🟢 فعال کردن»} (admin:refsettgl) — handled in admin.ts:8001
+│  │  │  │  ├─ ✏️ تغییر مبلغ پاداش (admin:refsetamt) — handled in admin.ts:8035 ↺
+│  │  │  │  ├─ ↩️ بازگشت (admin:ref) — handled in admin.ts:7995 ↺
+│  │  │  │  └─ ⚪ تأیید غیرفعال‌سازی (admin:refsettgloff) — handled in admin.ts:8028
+│  │  │  └─ ↩️ بازگشت (admin:ref) — handled in admin.ts:7995 ↺
+│  │  └─ ↩️ بازگشت (admin:growth) — handled in admin.ts:7692 ↺
+│  └─ ↩️ بازگشت (admin:home) — handled in admin.ts:6346
+├─ 📣 اطلاع‌رسانی (admin:comms) — handled in admin.ts:7695
+│  ├─ 🎉 پیام تشکر (admin:ty) — handled in admin.ts:7701
+│  │  ├─ 🖼️ تغییر تصویر (admin:tyimg) — handled in admin.ts:7777
+│  │  │  ├─ 🗑️ حذف تصویر (admin:tyimgdel) — handled in admin.ts:7793
+│  │  │  │  ├─ 🖼️ تغییر تصویر (admin:tyimg) — handled in admin.ts:7777 ↺
+│  │  │  │  ├─ 📝 ویرایش متن (admin:tytxt) — handled in admin.ts:7801
+│  │  │  │  ├─ 👁️ پیش‌نمایش (admin:typrev) — handled in admin.ts:7814
+│  │  │  │  ├─ ⚪ غیرفعال کردن (admin:tytg) — handled in admin.ts:7828
+│  │  │  │  ├─ 🟢 فعال کردن (admin:tytg) — handled in admin.ts:7828
+│  │  │  │  └─ ↩️ بازگشت (admin:comms) — handled in admin.ts:7695 ↺
+│  │  │  └─ ↩️ بازگشت (admin:ty) — handled in admin.ts:7701 ↺
+│  │  ├─ 📝 ویرایش متن (admin:tytxt) — handled in admin.ts:7801
+│  │  ├─ 👁️ پیش‌نمایش (admin:typrev) — handled in admin.ts:7814
+│  │  │  ├─ ↩️ بازگشت (admin:ty) — handled in admin.ts:7701 ↺
 │  │  │  ├─ 🎁 دعوت دوستان (menu:referrals) — handled in handlers.ts:1775
 │  │  │  │  └─ {KEEP_ROW}🔙 منوی اصلی (menu:home) — handled in handlers.ts:1738
 │  │  │  ├─ 💬 پشتیبانی (menu:support) — handled in handlers.ts:1799
-│  │  │  │  ├─ {fa ? «🔌 مشکل اتصال» : «🔌 Connection»} (support:subject:connection) — handled in handlers.ts:2452
-│  │  │  │  ├─ {fa ? «📦 مشکل سرویس» : «📦 Service»} (support:subject:service) — handled in handlers.ts:2452
-│  │  │  │  ├─ {fa ? «💳 مشکل پرداخت» : «💳 Payment»} (support:subject:payment) — handled in handlers.ts:2452
-│  │  │  │  ├─ {fa ? «🛒 مشکل خرید» : «🛒 Purchase»} (support:subject:purchase) — handled in handlers.ts:2452
-│  │  │  │  ├─ {fa ? «❓ سایر موارد» : «❓ Other»} (support:subject:other) — handled in handlers.ts:2452
+│  │  │  │  ├─ {fa ? «🔌 مشکل اتصال» : «🔌 Connection»} (support:subject:connection) — handled in handlers.ts:2458
+│  │  │  │  ├─ {fa ? «📦 مشکل سرویس» : «📦 Service»} (support:subject:service) — handled in handlers.ts:2458
+│  │  │  │  ├─ {fa ? «💳 مشکل پرداخت» : «💳 Payment»} (support:subject:payment) — handled in handlers.ts:2458
+│  │  │  │  ├─ {fa ? «🛒 مشکل خرید» : «🛒 Purchase»} (support:subject:purchase) — handled in handlers.ts:2458
+│  │  │  │  ├─ {fa ? «❓ سایر موارد» : «❓ Other»} (support:subject:other) — handled in handlers.ts:2458
 │  │  │  │  ├─ {(fa ? "📋 درخواست‌های من" : "📋 My requests")}{(activeTickets > 0 ? ` (${new Intl.NumberFormat(fa ? "fa-IR" : "en-US").format(activeTickets)})` : "")} (menu:tickets) — handled in handlers.ts:1824
 │  │  │  │  ├─ {fa ? «↩️ بازگشت» : «↩️ Back»} (menu:home) — handled in handlers.ts:1738
 │  │  │  │  └─ {fa ? «🏠 منوی اصلی» : «🏠 Main menu»} (menu:home) — handled in handlers.ts:1738
 │  │  │  ├─ 📦 سرویس من (menu:services) — handled in handlers.ts:1744
-│  │  │  │  ├─ {first.status === "active" ? "🟢" : "🔴"} {first.isTrial ? "🆓 " : ""}{first.code} {first.flag} (service:view:<id>) — handled in handlers.ts:2586
-│  │  │  │  ├─ {second.status === "active" ? "🟢" : "🔴"} {second.isTrial ? "🆓 " : ""}{second.code} {second.flag} (service:view:<id>) — handled in handlers.ts:2586
+│  │  │  │  ├─ {first.status === "active" ? "🟢" : "🔴"} {first.isTrial ? "🆓 " : ""}{first.code} {first.flag} (service:view:<id>) — handled in handlers.ts:2597
+│  │  │  │  ├─ {second.status === "active" ? "🟢" : "🔴"} {second.isTrial ? "🆓 " : ""}{second.code} {second.flag} (service:view:<id>) — handled in handlers.ts:2597
 │  │  │  │  ├─ {KEEP_ROW}🛒 خرید سرویس / 🛍️ Buy service (menu:buy) — handled in handlers.ts:1741
 │  │  │  │  ├─ 📱 راهنمای اتصال / 📲 Connection guide (menu:guide) — handled in handlers.ts:1793
 │  │  │  │  ├─ {KEEP_ROW}{(language === "fa" ? "🔙 منوی اصلی" : "🔙 Main menu")} (menu:home) — handled in handlers.ts:1738
 │  │  │  │  ├─ 🛒 خرید سرویس / 🛍️ Buy service (menu:buy) — handled in handlers.ts:1741
 │  │  │  │  └─ ↩️ بازگشت / ↩️ Back (menu:home) — handled in handlers.ts:1738
-│  │  │  ├─ 🖼️ تغییر تصویر (admin:tyimg) — handled in admin.ts:7772 ↺
-│  │  │  ├─ 📝 ویرایش متن (admin:tytxt) — handled in admin.ts:7796 ↺
-│  │  │  ├─ ⚪ غیرفعال کردن (admin:tytg) — handled in admin.ts:7823
-│  │  │  │  ├─ ⚪ تأیید غیرفعال‌سازی (admin:tytgoff) — handled in admin.ts:7845
-│  │  │  │  ├─ 🖼️ تغییر تصویر (admin:tyimg) — handled in admin.ts:7772 ↺
-│  │  │  │  ├─ 📝 ویرایش متن (admin:tytxt) — handled in admin.ts:7796 ↺
-│  │  │  │  ├─ 👁️ پیش‌نمایش (admin:typrev) — handled in admin.ts:7809 ↺
-│  │  │  │  └─ ↩️ بازگشت (admin:comms) — handled in admin.ts:7690 ↺
-│  │  │  ├─ 🟢 فعال کردن (admin:tytg) — handled in admin.ts:7823 ↺
-│  │  │  └─ ↩️ بازگشت (admin:comms) — handled in admin.ts:7690 ↺
-│  │  ├─ ⚪ غیرفعال کردن (admin:tytg) — handled in admin.ts:7823 ↺
-│  │  ├─ 🟢 فعال کردن (admin:tytg) — handled in admin.ts:7823 ↺
-│  │  └─ ↩️ بازگشت (admin:comms) — handled in admin.ts:7690 ↺
-│  ├─ 📢 اعلان همگانی (admin:bc) — handled in admin.ts:7693
-│  │  ├─ 📢 ارسال اعلان (admin:bcnew) — handled in admin.ts:7851
-│  │  │  ├─ 👤 همه کاربران (admin:bca:all) — handled in admin.ts:7877
-│  │  │  ├─ 📦 دارای سرویس (admin:bca:svc) — handled in admin.ts:7877
-│  │  │  └─ ⚪ بدون سرویس (admin:bca:nosvc) — handled in admin.ts:7877
-│  │  ├─ 📊 گزارش ارسال (admin:bcrep) — handled in admin.ts:7961
-│  │  │  └─ ↩️ بازگشت (admin:bc) — handled in admin.ts:7693 ↺
-│  │  └─ ↩️ بازگشت (admin:comms) — handled in admin.ts:7690 ↺
+│  │  │  ├─ 🖼️ تغییر تصویر (admin:tyimg) — handled in admin.ts:7777 ↺
+│  │  │  ├─ 📝 ویرایش متن (admin:tytxt) — handled in admin.ts:7801 ↺
+│  │  │  ├─ ⚪ غیرفعال کردن (admin:tytg) — handled in admin.ts:7828
+│  │  │  │  ├─ ⚪ تأیید غیرفعال‌سازی (admin:tytgoff) — handled in admin.ts:7850
+│  │  │  │  ├─ 🖼️ تغییر تصویر (admin:tyimg) — handled in admin.ts:7777 ↺
+│  │  │  │  ├─ 📝 ویرایش متن (admin:tytxt) — handled in admin.ts:7801 ↺
+│  │  │  │  ├─ 👁️ پیش‌نمایش (admin:typrev) — handled in admin.ts:7814 ↺
+│  │  │  │  └─ ↩️ بازگشت (admin:comms) — handled in admin.ts:7695 ↺
+│  │  │  ├─ 🟢 فعال کردن (admin:tytg) — handled in admin.ts:7828 ↺
+│  │  │  └─ ↩️ بازگشت (admin:comms) — handled in admin.ts:7695 ↺
+│  │  ├─ ⚪ غیرفعال کردن (admin:tytg) — handled in admin.ts:7828 ↺
+│  │  ├─ 🟢 فعال کردن (admin:tytg) — handled in admin.ts:7828 ↺
+│  │  └─ ↩️ بازگشت (admin:comms) — handled in admin.ts:7695 ↺
+│  ├─ 📢 اعلان همگانی (admin:bc) — handled in admin.ts:7698
+│  │  ├─ 📢 ارسال اعلان (admin:bcnew) — handled in admin.ts:7856
+│  │  │  ├─ 👤 همه کاربران (admin:bca:all) — handled in admin.ts:7882
+│  │  │  ├─ 📦 دارای سرویس (admin:bca:svc) — handled in admin.ts:7882
+│  │  │  └─ ⚪ بدون سرویس (admin:bca:nosvc) — handled in admin.ts:7882
+│  │  ├─ 📊 گزارش ارسال (admin:bcrep) — handled in admin.ts:7966
+│  │  │  └─ ↩️ بازگشت (admin:bc) — handled in admin.ts:7698 ↺
+│  │  └─ ↩️ بازگشت (admin:comms) — handled in admin.ts:7695 ↺
 │  ├─ 📌 عضویت اجباری (admin:fc) — handled in admin-permissions.ts:120
-│  └─ ↩️ بازگشت (admin:home) — handled in admin.ts:6341
+│  └─ ↩️ بازگشت (admin:home) — handled in admin.ts:6346
 └─ ⚙️ تنظیمات (admin:set) — handled in admin-permissions.ts:120
 ```
 
@@ -3093,20 +3096,20 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 [L2138] Your Telegram ID: {ctx.from.id}
 [L2139] 🆔 شناسه تلگرام شما : {ctx.from.id}
 [L2194] ⚠️ عملیات با خطا مواجه شد. دوباره تلاش کنید.
-[L2223] ⛔ حساب شما مسدود شده است. برای پیگیری با پشتیبانی تماس بگیرید.
-[L2227] ⚠️ برای استفاده از ربات، ابتدا باید قوانین را بپذیرید.
-[L2254] ⚠️ عملیات با خطا مواجه شد. دوباره تلاش کنید.
-[L2339] برای شروع از /start استفاده کنید.
-[L2340] Use /start to open ApexNet.
-[L2441] ⚠️ برای استفاده از ربات، ابتدا باید قوانین را بپذیرید.
-[L2447] ⛔ حساب شما مسدود شده است. برای پیگیری با پشتیبانی تماس بگیرید.
-[L2491] {sign}{formatToman(Math.abs(transaction.amountToman), language)}
-[L2497] هنوز تراکنشی ثبت نشده است.
-[L2498] No transactions have been recorded yet.
-[L2501] {messages[language].transactionsTitle}
+[L2229] ⛔ حساب شما مسدود شده است. برای پیگیری با پشتیبانی تماس بگیرید.
+[L2233] ⚠️ برای استفاده از ربات، ابتدا باید قوانین را بپذیرید.
+[L2260] ⚠️ عملیات با خطا مواجه شد. دوباره تلاش کنید.
+[L2345] برای شروع از /start استفاده کنید.
+[L2346] Use /start to open ApexNet.
+[L2447] ⚠️ برای استفاده از ربات، ابتدا باید قوانین را بپذیرید.
+[L2453] ⛔ حساب شما مسدود شده است. برای پیگیری با پشتیبانی تماس بگیرید.
+[L2502] {sign}{formatToman(Math.abs(transaction.amountToman), language)}
+[L2508] هنوز تراکنشی ثبت نشده است.
+[L2509] No transactions have been recorded yet.
+[L2512] {messages[language].transactionsTitle}
 
 {body}
-[L2536] {messages[language].settingsTitle}
+[L2547] {messages[language].settingsTitle}
 
 {messages[language].settingsBody(
               language === "fa" ? "فارسی" : "English",
@@ -3114,8 +3117,8 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
               refreshed.paymentNotifications ? on : off,
               refreshed.expiryNotifications ? on : off,
             )}
-[L2582] service:{alertAction[1] === "rn" ? "renew" : "usage"}:{id}
-[L2632] {owned.server.location} {owned.server.flag}
+[L2593] service:{alertAction[1] === "rn" ? "renew" : "usage"}:{id}
+[L2643] {owned.server.location} {owned.server.flag}
 ```
 
 **Buttons:**
@@ -5214,81 +5217,81 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 [L3416] پرداخت
 [L3416] 💰
 [L3416] مبلغ
-[L3440] ❌ رد پرداخت
-[L3441] دلیل رد را انتخاب کنید.
-[L3443] دلیل انتخاب‌شده مستقیم برای کاربر ارسال می‌شود.
-[L3447] {KEEP_ROW}💰 مبلغ مطابقت ندارد
-[L3448] 🧾 رسید نامعتبر است
-[L3450] {KEEP_ROW}💳 واریز به کارت دیگری
-[L3451] ✏️ دلیل دلخواه
-[L3469] ⚠️ تأیید رد پرداخت
-[L3470] پرداخت زیر رد شود؟ دلیل برای کاربر ارسال می‌شود.
-[L3473] 👤
-[L3473] کاربر
-[L3474] 💰
-[L3474] مبلغ
-[L3475] 📝
-[L3475] دلیل
-[L3478] پس از تأیید، این دلیل برای کاربر ارسال می‌شود.
-[L3481] ❌ بله، رد کن
-[L3482] ↩️ انصراف
-[L3495] ✏️ دلیل رد
-[L3495] دلیل را بنویسید و بفرستید.
-[L3495] حداکثر ۲۰۰ کاراکتر.
-[L3523] ⚠️ شارژ کیف‌پول بسته می‌شود
-[L3524] با خاموش‌کردن کارت‌به‌کارت، هیچ روشی برای شارژ باقی نمی‌ماند.
-[L3526] مطمئن هستید؟
-[L3529] {KEEP_ROW}✅ بله، خاموش شود
-[L3530] ❌ انصراف
-[L3549] 📉 حداقل سفارش
-[L3549] حداقل مبلغ سفارش را به تومان بفرستید.
-[L3549] مثال: 50000
-[L3555] 📈 حداکثر سفارش
-[L3555] حداکثر مبلغ سفارش را به تومان بفرستید.
-[L3555] مثال: 5000000
-[L3562] ⏳ مهلت پرداخت
-[L3563] مهلت پرداخت را به دقیقه بفرستید.
-[L3565] بین ۵ تا ۱۸۰ دقیقه؛ مثال: 30
-[L3581] 💳 شماره کارت
-[L3582] شماره‌ی ۱۶ رقمی کارت را بفرستید.
-[L3584] با اعداد فارسی یا انگلیسی، بدون فاصله.
-[L3594] 💳 شماره کارت
-[L3595] شماره‌ی ۱۶ رقمی کارت را بفرستید.
-[L3597] با اعداد فارسی یا انگلیسی، بدون فاصله.
-[L3611] ⚠️ غیرفعالسازی کارت
-[L3612] کارت {esc(card.bank)} · {last4(card.cardNumber)} غیرفعال شود؟ کاربران دیگر نمی‌توانند با این کارت پرداخت کنند.
-[L3614] می‌توانید بعداً دوباره فعالش کنید.
-[L3617] ⚪ تأیید غیرفعال‌سازی
-[L3618] ❌ انصراف
-[L3654] ✅ کارت غیرفعال شد
-[L3657] تا فعالسازی دوباره، کاربران این کارت را نمی‌بینند.
-[L3674] ⚠️ حذف ممکن نیست
-[L3675] {fa(open)} پرداخت باز روی این کارت ثبت شده است.
-[L3676] ابتدا پرداخت‌ها را بررسی کنید یا کارت را غیرفعال کنید.
-[L3686] ⚠️ حذف کارت
-[L3687] آیا از حذف کارت {esc(card.bank)} · {last4(card.cardNumber)} مطمئن هستید؟
-[L3688] سابقه‌ی پرداخت‌ها حفظ می‌شود.
-[L3691] 🗑️ تأیید حذف
-[L3692] ❌ انصراف
-[L3707] ✅ کارت حذف شد
-[L3707] کارت {esc(card.bank)} · {last4(card.cardNumber)} حذف شد.
-[L3725] ⌛ زمان عملیات تمام شد
-[L3726] دوباره از ثبت کارت شروع کنید.
-[L3728] از دکمهٔ «➕ ثبت کارت» دوباره شروع کنید.
-[L3730] ➕ ثبت کارت
-[L3742] ✅ ذخیره
-[L3760] ⌛ زمان عملیات تمام شد
-[L3761] دوباره از ثبت کارت شروع کنید.
-[L3763] از دکمهٔ «➕ ثبت کارت» دوباره شروع کنید.
-[L3765] ➕ ثبت کارت
-[L3802] ✅ کارت ذخیره شد
-[L3806] 🏦
-[L3806] بانک
-[L3807] 💳
-[L3807] شماره
-[L3808] 👤
-[L3808] صاحب کارت
-[L3811] این کارت از الان برای پرداخت‌های جدید نمایش داده می‌شود.
+[L3445] ❌ رد پرداخت
+[L3446] دلیل رد را انتخاب کنید.
+[L3448] دلیل انتخاب‌شده مستقیم برای کاربر ارسال می‌شود.
+[L3452] {KEEP_ROW}💰 مبلغ مطابقت ندارد
+[L3453] 🧾 رسید نامعتبر است
+[L3455] {KEEP_ROW}💳 واریز به کارت دیگری
+[L3456] ✏️ دلیل دلخواه
+[L3474] ⚠️ تأیید رد پرداخت
+[L3475] پرداخت زیر رد شود؟ دلیل برای کاربر ارسال می‌شود.
+[L3478] 👤
+[L3478] کاربر
+[L3479] 💰
+[L3479] مبلغ
+[L3480] 📝
+[L3480] دلیل
+[L3483] پس از تأیید، این دلیل برای کاربر ارسال می‌شود.
+[L3486] ❌ بله، رد کن
+[L3487] ↩️ انصراف
+[L3500] ✏️ دلیل رد
+[L3500] دلیل را بنویسید و بفرستید.
+[L3500] حداکثر ۲۰۰ کاراکتر.
+[L3528] ⚠️ شارژ کیف‌پول بسته می‌شود
+[L3529] با خاموش‌کردن کارت‌به‌کارت، هیچ روشی برای شارژ باقی نمی‌ماند.
+[L3531] مطمئن هستید؟
+[L3534] {KEEP_ROW}✅ بله، خاموش شود
+[L3535] ❌ انصراف
+[L3554] 📉 حداقل سفارش
+[L3554] حداقل مبلغ سفارش را به تومان بفرستید.
+[L3554] مثال: 50000
+[L3560] 📈 حداکثر سفارش
+[L3560] حداکثر مبلغ سفارش را به تومان بفرستید.
+[L3560] مثال: 5000000
+[L3567] ⏳ مهلت پرداخت
+[L3568] مهلت پرداخت را به دقیقه بفرستید.
+[L3570] بین ۵ تا ۱۸۰ دقیقه؛ مثال: 30
+[L3586] 💳 شماره کارت
+[L3587] شماره‌ی ۱۶ رقمی کارت را بفرستید.
+[L3589] با اعداد فارسی یا انگلیسی، بدون فاصله.
+[L3599] 💳 شماره کارت
+[L3600] شماره‌ی ۱۶ رقمی کارت را بفرستید.
+[L3602] با اعداد فارسی یا انگلیسی، بدون فاصله.
+[L3616] ⚠️ غیرفعالسازی کارت
+[L3617] کارت {esc(card.bank)} · {last4(card.cardNumber)} غیرفعال شود؟ کاربران دیگر نمی‌توانند با این کارت پرداخت کنند.
+[L3619] می‌توانید بعداً دوباره فعالش کنید.
+[L3622] ⚪ تأیید غیرفعال‌سازی
+[L3623] ❌ انصراف
+[L3659] ✅ کارت غیرفعال شد
+[L3662] تا فعالسازی دوباره، کاربران این کارت را نمی‌بینند.
+[L3679] ⚠️ حذف ممکن نیست
+[L3680] {fa(open)} پرداخت باز روی این کارت ثبت شده است.
+[L3681] ابتدا پرداخت‌ها را بررسی کنید یا کارت را غیرفعال کنید.
+[L3691] ⚠️ حذف کارت
+[L3692] آیا از حذف کارت {esc(card.bank)} · {last4(card.cardNumber)} مطمئن هستید؟
+[L3693] سابقه‌ی پرداخت‌ها حفظ می‌شود.
+[L3696] 🗑️ تأیید حذف
+[L3697] ❌ انصراف
+[L3712] ✅ کارت حذف شد
+[L3712] کارت {esc(card.bank)} · {last4(card.cardNumber)} حذف شد.
+[L3730] ⌛ زمان عملیات تمام شد
+[L3731] دوباره از ثبت کارت شروع کنید.
+[L3733] از دکمهٔ «➕ ثبت کارت» دوباره شروع کنید.
+[L3735] ➕ ثبت کارت
+[L3747] ✅ ذخیره
+[L3765] ⌛ زمان عملیات تمام شد
+[L3766] دوباره از ثبت کارت شروع کنید.
+[L3768] از دکمهٔ «➕ ثبت کارت» دوباره شروع کنید.
+[L3770] ➕ ثبت کارت
+[L3807] ✅ کارت ذخیره شد
+[L3811] 🏦
+[L3811] بانک
+[L3812] 💳
+[L3812] شماره
+[L3813] 👤
+[L3813] صاحب کارت
+[L3816] این کارت از الان برای پرداخت‌های جدید نمایش داده می‌شود.
 ```
 
 **Buttons:**
@@ -5314,56 +5317,56 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L3836] یک عدد مثبت بفرستید.
-[L3837] حداقل باید کمتر از حداکثر باشد.
-[L3838] حداکثر باید بیشتر از حداقل باشد.
-[L3839] مهلت باید بین ۵ تا ۱۸۰ دقیقه باشد.
+[L3841] یک عدد مثبت بفرستید.
+[L3842] حداقل باید کمتر از حداکثر باشد.
+[L3843] حداکثر باید بیشتر از حداقل باشد.
+[L3844] مهلت باید بین ۵ تا ۱۸۰ دقیقه باشد.
 ```
 
 #### cardText()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L3858] ⚠️ دلیل نامعتبر
-[L3858] دلیل باید بین ۱ تا ۲۰۰ کاراکتر باشد.
-[L3858] دوباره بفرستید.
-[L3877] admin:paynocustom:{m[1]}:{Buffer.from(reason, "utf8").toString("base64")}
-[L3882] ⚠️ تأیید رد پرداخت
-[L3883] پرداخت زیر رد شود؟ دلیل برای کاربر ارسال می‌شود.
-[L3886] 👤
-[L3886] کاربر
-[L3887] 💰
-[L3887] مبلغ
-[L3888] 📝
-[L3888] دلیل
-[L3891] پس از تأیید، این دلیل برای کاربر ارسال می‌شود.
-[L3893] ❌ بله، رد کن
-[L3893] ↩️ انصراف
-[L3907] ⚠️ مقدار نامعتبر
-[L3910] دوباره بفرستید، مثال: 30
-[L3910] عدد دیگری بفرستید.
-[L3928] حداقل سفارش جدید
-[L3930] حداکثر سفارش جدید
-[L3931] مهلت پرداخت جدید
-[L3932] 📉
-[L3932] 📈
-[L3932] ⏳
-[L3936] ✅ تنظیمات ذخیره شد
-[L3938] {fa(value)} دقیقه
-[L3939] از پرداخت بعدی اعمال می‌شود.
-[L3939] از سفارش بعدی اعمال می‌شود.
-[L3953] ⚠️ شماره کارت نامعتبر
-[L3954] شماره‌ی کارت باید ۱۶ رقم باشد.
-[L3956] فقط عدد، بدون فاصله یا خط فاصله.
-[L3969] 👤 نام صاحب کارت
-[L3970] نام و نام خانوادگی صاحب کارت را بنویسید.
-[L3972] دقیقاً مطابق نام ثبت‌شده روی کارت باشد.
-[L3996] 🏦 بانک
-[L3997] نام بانک را بنویسید یا انتخاب کنید.
-[L3999] اگر بانک در لیست نیست، نامش را تایپ کنید.
-[L4024] ✅ ذخیره
-[L4042] ✅ کارت ذخیره شد
-[L4042] نام صاحب کارت تغییر کرد.
+[L3863] ⚠️ دلیل نامعتبر
+[L3863] دلیل باید بین ۱ تا ۲۰۰ کاراکتر باشد.
+[L3863] دوباره بفرستید.
+[L3882] admin:paynocustom:{m[1]}:{Buffer.from(reason, "utf8").toString("base64")}
+[L3887] ⚠️ تأیید رد پرداخت
+[L3888] پرداخت زیر رد شود؟ دلیل برای کاربر ارسال می‌شود.
+[L3891] 👤
+[L3891] کاربر
+[L3892] 💰
+[L3892] مبلغ
+[L3893] 📝
+[L3893] دلیل
+[L3896] پس از تأیید، این دلیل برای کاربر ارسال می‌شود.
+[L3898] ❌ بله، رد کن
+[L3898] ↩️ انصراف
+[L3912] ⚠️ مقدار نامعتبر
+[L3915] دوباره بفرستید، مثال: 30
+[L3915] عدد دیگری بفرستید.
+[L3933] حداقل سفارش جدید
+[L3935] حداکثر سفارش جدید
+[L3936] مهلت پرداخت جدید
+[L3937] 📉
+[L3937] 📈
+[L3937] ⏳
+[L3941] ✅ تنظیمات ذخیره شد
+[L3943] {fa(value)} دقیقه
+[L3944] از پرداخت بعدی اعمال می‌شود.
+[L3944] از سفارش بعدی اعمال می‌شود.
+[L3958] ⚠️ شماره کارت نامعتبر
+[L3959] شماره‌ی کارت باید ۱۶ رقم باشد.
+[L3961] فقط عدد، بدون فاصله یا خط فاصله.
+[L3974] 👤 نام صاحب کارت
+[L3975] نام و نام خانوادگی صاحب کارت را بنویسید.
+[L3977] دقیقاً مطابق نام ثبت‌شده روی کارت باشد.
+[L4001] 🏦 بانک
+[L4002] نام بانک را بنویسید یا انتخاب کنید.
+[L4004] اگر بانک در لیست نیست، نامش را تایپ کنید.
+[L4029] ✅ ذخیره
+[L4047] ✅ کارت ذخیره شد
+[L4047] نام صاحب کارت تغییر کرد.
 ```
 
 **Buttons:**
@@ -5377,26 +5380,26 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4059] 🧾 مدیریت سفارش‌ها
-[L4060] پیگیری و مدیریت سفارش‌های کاربران.
-[L4063] 🧾
-[L4063] کل سفارش‌ها
-[L4064] 💵
-[L4064] پرداخت‌شده
-[L4065] 🟡
-[L4065] در حال پردازش
-[L4066] ✅
-[L4066] تکمیل‌شده
-[L4067] 🔴
-[L4067] ناموفق
-[L4071] هنوز سفارشی ثبت نشده است.
-[L4073] {fa(failed)} سفارش ناموفق نیازمند بررسی است.
-[L4075] {fa(proc)} سفارش در حال پردازش است.
-[L4076] همه سفارش‌ها با موفقیت پردازش شده‌اند.
-[L4080] 📋 همه سفارش‌ها
-[L4081] 💵 پرداخت‌شده
-[L4084] 🟡 در حال پردازش
-[L4085] 🔴 ناموفق
+[L4064] 🧾 مدیریت سفارش‌ها
+[L4065] پیگیری و مدیریت سفارش‌های کاربران.
+[L4068] 🧾
+[L4068] کل سفارش‌ها
+[L4069] 💵
+[L4069] پرداخت‌شده
+[L4070] 🟡
+[L4070] در حال پردازش
+[L4071] ✅
+[L4071] تکمیل‌شده
+[L4072] 🔴
+[L4072] ناموفق
+[L4076] هنوز سفارشی ثبت نشده است.
+[L4078] {fa(failed)} سفارش ناموفق نیازمند بررسی است.
+[L4080] {fa(proc)} سفارش در حال پردازش است.
+[L4081] همه سفارش‌ها با موفقیت پردازش شده‌اند.
+[L4085] 📋 همه سفارش‌ها
+[L4086] 💵 پرداخت‌شده
+[L4089] 🟡 در حال پردازش
+[L4090] 🔴 ناموفق
 ```
 
 **Buttons:**
@@ -5411,20 +5414,20 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4093] 📋 همه سفارش‌ها
-[L4094] 💵 سفارش‌های پرداخت‌شده
-[L4095] 🟡 سفارش‌های در حال پردازش
-[L4096] 🔴 سفارش‌های ناموفق
+[L4098] 📋 همه سفارش‌ها
+[L4099] 💵 سفارش‌های پرداخت‌شده
+[L4100] 🟡 سفارش‌های در حال پردازش
+[L4101] 🔴 سفارش‌های ناموفق
 ```
 
 #### ordersList()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4112] 🧾 سفارش‌ها
-[L4113] فهرست سفارش‌ها، جدیدترین اول.
-[L4115] برای مشاهده جزئیات روی هر سفارش بزنید.
-[L4115] سفارشی در این بخش وجود ندارد.
+[L4117] 🧾 سفارش‌ها
+[L4118] فهرست سفارش‌ها، جدیدترین اول.
+[L4120] برای مشاهده جزئیات روی هر سفارش بزنید.
+[L4120] سفارشی در این بخش وجود ندارد.
 ```
 
 **Buttons:**
@@ -5436,10 +5439,10 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4134] ℹ️ سفارش پیدا نشد
-[L4134] سفارش مورد نظر در سیستم وجود ندارد.
-[L4144] 📦 جزئیات سرویس
-[L4146] ↩️ لغو و بازگشت وجه
+[L4139] ℹ️ سفارش پیدا نشد
+[L4139] سفارش مورد نظر در سیستم وجود ندارد.
+[L4149] 📦 جزئیات سرویس
+[L4151] ↩️ لغو و بازگشت وجه
 ```
 
 **Buttons:**
@@ -5453,80 +5456,80 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4160] 🟡
-[L4160] در حال پردازش
-[L4162] 🔴
-[L4162] ناموفق
-[L4164] ⚪
-[L4164] متوقف
-[L4165] ✅
-[L4165] تکمیل‌شده
-[L4166] ⚪
-[L4166] ⚪
-[L4166] ثبت نشده
-[L4168] 🧾 جزئیات سفارش
-[L4169] اطلاعات کامل این سفارش.
-[L4172] 🆔
-[L4172] شناسه
-[L4173] 👤
-[L4173] کاربر
-[L4173] #{s.userId}
-[L4174] 🖥
-[L4174] سرور
-[L4174] {esc(srv.flag)} {esc(srv.name)}
-[L4177] 📶
-[L4177] حجم
-[L4178] 📅
-[L4178] مدت
-[L4178] {fa(s.durationDays)} روز
-[L4179] 💵
-[L4179] مبلغ
-[L4179] ثبت نشده
-[L4182] پرداخت
-[L4185] راه‌اندازی
-[L4186]  ({esc(s.provisioningError)})
-[L4188] سفارش
-[L4192] می‌توانید سفارش را لغو و مبلغ را به کیف پول کاربر برگردانید.
-[L4194] این سفارش ناموفق بوده است.
-[L4195] این سفارش پردازش شده است.
+[L4165] 🟡
+[L4165] در حال پردازش
+[L4167] 🔴
+[L4167] ناموفق
+[L4169] ⚪
+[L4169] متوقف
+[L4170] ✅
+[L4170] تکمیل‌شده
+[L4171] ⚪
+[L4171] ⚪
+[L4171] ثبت نشده
+[L4173] 🧾 جزئیات سفارش
+[L4174] اطلاعات کامل این سفارش.
+[L4177] 🆔
+[L4177] شناسه
+[L4178] 👤
+[L4178] کاربر
+[L4178] #{s.userId}
+[L4179] 🖥
+[L4179] سرور
+[L4179] {esc(srv.flag)} {esc(srv.name)}
+[L4182] 📶
+[L4182] حجم
+[L4183] 📅
+[L4183] مدت
+[L4183] {fa(s.durationDays)} روز
+[L4184] 💵
+[L4184] مبلغ
+[L4184] ثبت نشده
+[L4187] پرداخت
+[L4190] راه‌اندازی
+[L4191]  ({esc(s.provisioningError)})
+[L4193] سفارش
+[L4197] می‌توانید سفارش را لغو و مبلغ را به کیف پول کاربر برگردانید.
+[L4199] این سفارش ناموفق بوده است.
+[L4200] این سفارش پردازش شده است.
 ```
 
 #### RS()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4202] {emoji} {label}: {typeof value === "number" ? fa(value) : value || "—"}
+[L4207] {emoji} {label}: {typeof value === "number" ? fa(value) : value || "—"}
 ```
 
 #### tkE()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4203] ⚪
+[L4208] ⚪
 ```
 
 #### PRIO_E()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4205] ⚪
-[L4205] 🟡
-[L4205] 🟠
-[L4205] 🔴
+[L4210] ⚪
+[L4210] 🟡
+[L4210] 🟠
+[L4210] 🔴
 ```
 
 #### prioE()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4206] ⚪
+[L4211] ⚪
 ```
 
 #### thisTicket()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4208] 📋 همین درخواست
+[L4213] 📋 همین درخواست
 ```
 
 **Buttons:**
@@ -5538,23 +5541,23 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4219] <b>{title.slice(0, space)} {title.slice(space + 1)}</b>
-[L4221] <blockquote>{esc(quote)}</blockquote>
+[L4224] <b>{title.slice(0, space)} {title.slice(space + 1)}</b>
+[L4226] <blockquote>{esc(quote)}</blockquote>
 ```
 
 #### ticketCodeRow()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4225] 🔖
-[L4225] کد درخواست
+[L4230] 🔖
+[L4230] کد درخواست
 ```
 
 #### ticketSavedKb()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4228] 📋 درخواست بعدی
+[L4233] 📋 درخواست بعدی
 ```
 
 **Buttons:**
@@ -5566,16 +5569,16 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4231] ⚠️ درخواست یافت نشد
-[L4232] این درخواست حذف شده یا قابل دسترس نیست.
-[L4234] به فهرست درخواست‌ها برگردید.
+[L4236] ⚠️ درخواست یافت نشد
+[L4237] این درخواست حذف شده یا قابل دسترس نیست.
+[L4239] به فهرست درخواست‌ها برگردید.
 ```
 
 #### ticketNotFoundKb()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4236] 📋 درخواست‌ها
+[L4241] 📋 درخواست‌ها
 ```
 
 **Buttons:**
@@ -5587,16 +5590,16 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4241] {fa(minutes)} دقیقه
-[L4243] {fa(Math.floor(minutes / 60))} ساعت
-[L4244] {fa(Math.floor(minutes / 1440))} روز
+[L4246] {fa(minutes)} دقیقه
+[L4248] {fa(Math.floor(minutes / 60))} ساعت
+[L4249] {fa(Math.floor(minutes / 1440))} روز
 ```
 
 #### btn()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4253] {tkE(s)} {tkL(s)}
+[L4258] {tkE(s)} {tkL(s)}
 ```
 
 **Buttons:**
@@ -5608,7 +5611,7 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4256] <b>💬 مرکز پشتیبانی</b>
+[L4261] <b>💬 مرکز پشتیبانی</b>
 
 مدیریت درخواست‌های پشتیبانی کاربران.
 یکی از وضعیت‌ها را انتخاب کنید.
@@ -5620,26 +5623,26 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4268] ‏{JTIME.format(d)} | {JDATE.format(d)}
+[L4273] ‏{JTIME.format(d)} | {JDATE.format(d)}
 ```
 
 #### ticketsList()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4280] <b>{tkE(status)} درخواست‌های {tkL(status)}</b>
-[L4282] {title}
+[L4285] <b>{tkE(status)} درخواست‌های {tkL(status)}</b>
+[L4287] {title}
 
 درخواستی در این وضعیت وجود ندارد.
-[L4287] ⬅️ قبلی
-[L4287] admin:tl:{status}:{page - 1}
-[L4288] ➡️ بعدی
-[L4288] admin:tl:{status}:{page + 1}
-[L4291] {title}
+[L4292] ⬅️ قبلی
+[L4292] admin:tl:{status}:{page - 1}
+[L4293] ➡️ بعدی
+[L4293] admin:tl:{status}:{page + 1}
+[L4296] {title}
 
 تعداد: <b>{fa(total)}</b>
 صفحه: {fa(page + 1)} از {fa(Math.max(1, Math.ceil(total / TPAGE)))}
-[L4295] {t.publicId} | {cut15(nm.get(t.userId) ?? "—")} | {JTIME.format(t.createdAt)}
+[L4300] {t.publicId} | {cut15(nm.get(t.userId) ?? "—")} | {JTIME.format(t.createdAt)}
 ```
 
 **Buttons:**
@@ -5653,11 +5656,11 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4308] ✍️ پاسخ
-[L4309] ⏳ در حال بررسی
-[L4312] ✅ حل‌شده
-[L4313] ⚪ بستن
-[L4315] 👤 پروفایل کاربر
+[L4313] ✍️ پاسخ
+[L4314] ⏳ در حال بررسی
+[L4317] ✅ حل‌شده
+[L4318] ⚪ بستن
+[L4320] 👤 پروفایل کاربر
 ```
 
 **Buttons:**
@@ -5673,7 +5676,7 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4347] <b>🎫 درخواست {t.publicId}</b>
+[L4352] <b>🎫 درخواست {t.publicId}</b>
 
 👤 کاربر: <b>{payUserName(u)}</b>
 🆔 شناسه: {u?.telegramId ? code(u.telegramId) : "—"}
@@ -5689,15 +5692,15 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4356] ℹ️ درخواست پیدا نشد
-[L4356] درخواست مورد نظر در سیستم وجود ندارد.
+[L4361] ℹ️ درخواست پیدا نشد
+[L4361] درخواست مورد نظر در سیستم وجود ندارد.
 ```
 
 #### userHomeKb()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4357] 🏠 منوی اصلی
+[L4362] 🏠 منوی اصلی
 ```
 
 **Buttons:**
@@ -5709,17 +5712,17 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4366] 🎫 درخواست پشتیبانی جدید
-[L4367] یک کاربر درخواست پشتیبانی جدید ثبت کرد.
-[L4370] 👤
-[L4370] کاربر
-[L4371] 📌
-[L4371] موضوع
-[L4372] 📅
-[L4372] ثبت
-[L4374] <blockquote>{esc(ticket.description.slice(0, 500))}</blockquote>
-[L4376] برای پاسخ، از «🎫 پشتیبانی» در پنل مدیریت اقدام کنید.
-[L4378] 🎫 مشاهده درخواست
+[L4371] 🎫 درخواست پشتیبانی جدید
+[L4372] یک کاربر درخواست پشتیبانی جدید ثبت کرد.
+[L4375] 👤
+[L4375] کاربر
+[L4376] 📌
+[L4376] موضوع
+[L4377] 📅
+[L4377] ثبت
+[L4379] <blockquote>{esc(ticket.description.slice(0, 500))}</blockquote>
+[L4381] برای پاسخ، از «🎫 پشتیبانی» در پنل مدیریت اقدام کنید.
+[L4383] 🎫 مشاهده درخواست
 ```
 
 **Buttons:**
@@ -5731,49 +5734,49 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4429] (resolved,closed)
+[L4434] (resolved,closed)
 ```
 
 #### handleTicketFollowupText()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4464] 
+[L4469] 
 
 [کاربر - {when(new Date()).replace("\u200F", "")}]: {text.slice(0, 3000)}
-[L4480] ✅
-[L4481] پیام شما ارسال شد
-[L4482] پیام شما به تیم پشتیبانی اضافه شد.
-[L4483] 📌 نوع مشکل : {supportEscape(supportType(t.subject, "fa"))}
-[L4484] به‌زودی پاسخ داده می‌شود.
+[L4485] ✅
+[L4486] پیام شما ارسال شد
+[L4487] پیام شما به تیم پشتیبانی اضافه شد.
+[L4488] 📌 نوع مشکل : {supportEscape(supportType(t.subject, "fa"))}
+[L4489] به‌زودی پاسخ داده می‌شود.
 ```
 
 #### trVol()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4495] {fa(Math.round(gb * 1024))} مگابایت
-[L4495] {fa(gb)} گیگابایت
+[L4500] {fa(Math.round(gb * 1024))} مگابایت
+[L4500] {fa(gb)} گیگابایت
 ```
 
 #### trialHome()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4506] <b>🎁 تست رایگان</b>
-[L4507] <i>تجربه‌ی رایگان برای جذب کاربران جدید</i>
-[L4510] 📌 وضعیت: {st.enabled ? "🟢 فعال" : "⚪ غیرفعال"}
-[L4511] 📦 حجم: {trVol(st.volumeGb)}
-[L4512] ⏳ اعتبار: {fa(st.durationDays)} روز
-[L4513] 🌍 سرور: {s ? esc(s.name) : "تعیین نشده"}
-[L4514] 📈 تست‌های فعال‌شده: {fa(st.totalClaimed)}
-[L4518] برای فعال‌سازی، ابتدا یک سرور تست انتخاب کنید.
-[L4520] برای شروع، قابلیت را فعال کنید.
-[L4521] برای تغییر تنظیمات، از دکمه‌های زیر استفاده کنید.
-[L4525] 🌍 تغییر سرور
-[L4526] ✏️ حجم و مدت
-[L4528] ⚪ غیرفعال کردن
-[L4528] 🟢 فعال کردن
+[L4511] <b>🎁 تست رایگان</b>
+[L4512] <i>تجربه‌ی رایگان برای جذب کاربران جدید</i>
+[L4515] 📌 وضعیت: {st.enabled ? "🟢 فعال" : "⚪ غیرفعال"}
+[L4516] 📦 حجم: {trVol(st.volumeGb)}
+[L4517] ⏳ اعتبار: {fa(st.durationDays)} روز
+[L4518] 🌍 سرور: {s ? esc(s.name) : "تعیین نشده"}
+[L4519] 📈 تست‌های فعال‌شده: {fa(st.totalClaimed)}
+[L4523] برای فعال‌سازی، ابتدا یک سرور تست انتخاب کنید.
+[L4525] برای شروع، قابلیت را فعال کنید.
+[L4526] برای تغییر تنظیمات، از دکمه‌های زیر استفاده کنید.
+[L4530] 🌍 تغییر سرور
+[L4531] ✏️ حجم و مدت
+[L4533] ⚪ غیرفعال کردن
+[L4533] 🟢 فعال کردن
 ```
 
 **Buttons:**
@@ -5788,11 +5791,11 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4540] 🌍 تغییر سرور تست
-[L4540] هنوز سروری ثبت نشده است.
-[L4543] 🌍 تغییر سرور تست
-[L4543] سروری که سرویس‌های تست روی آن ساخته می‌شوند را انتخاب کنید.
-[L4546] {s.enabled ? "🟢" : "⚪"} {s.flag} {s.name}
+[L4545] 🌍 تغییر سرور تست
+[L4545] هنوز سروری ثبت نشده است.
+[L4548] 🌍 تغییر سرور تست
+[L4548] سروری که سرویس‌های تست روی آن ساخته می‌شوند را انتخاب کنید.
+[L4551] {s.enabled ? "🟢" : "⚪"} {s.flag} {s.name}
 ```
 
 **Buttons:**
@@ -5804,75 +5807,75 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4556] 💡 نکته: {t}
+[L4561] 💡 نکته: {t}
 ```
 
 #### dcValue()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4567] {fa(c.discountValue)}٪
+[L4572] {fa(c.discountValue)}٪
 ```
 
 #### dcTypeText()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4569] درصدی {fa(v)}٪
-[L4569] مبلغ ثابت {money(v)}
+[L4574] درصدی {fa(v)}٪
+[L4574] مبلغ ثابت {money(v)}
 ```
 
 #### dcExpiry()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4571] بدون انقضا
+[L4576] بدون انقضا
 ```
 
 #### dcCap()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4573] ندارد
-[L4573] بدون سقف
+[L4578] ندارد
+[L4578] بدون سقف
 ```
 
 #### dcMin()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4574] بدون حداقل
+[L4579] بدون حداقل
 ```
 
 #### dcLimit()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4575] نامحدود
+[L4580] نامحدود
 ```
 
 #### dcPerUser()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4576] {fa(v)} بار
-[L4576] نامحدود
+[L4581] {fa(v)} بار
+[L4581] نامحدود
 ```
 
 #### dcStatus()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4578] ⚪ منقضی
-[L4578] 🟢 فعال
-[L4578] ⚪ غیرفعال
+[L4583] ⚪ منقضی
+[L4583] 🟢 فعال
+[L4583] ⚪ غیرفعال
 ```
 
 #### DC_CANCEL()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4579] ❌ انصراف
+[L4584] ❌ انصراف
 ```
 
 **Buttons:**
@@ -5884,8 +5887,8 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4581] ❌ عملیات لغو شد.
-[L4582] ↩️ بازگشت
+[L4586] ❌ عملیات لغو شد.
+[L4587] ↩️ بازگشت
 ```
 
 **Buttons:**
@@ -5897,7 +5900,7 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4584] ↩️ داشبورد
+[L4589] ↩️ داشبورد
 ```
 
 **Buttons:**
@@ -5909,7 +5912,7 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4585] ↩️ بازگشت
+[L4590] ↩️ بازگشت
 ```
 
 **Buttons:**
@@ -5921,55 +5924,55 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4588] ℹ️ کد پیدا نشد
-[L4589] این کد تخفیف وجود نداره یا حذف شده.
-[L4591] از لیست کدها یکی دیگه رو انتخاب کن.
+[L4593] ℹ️ کد پیدا نشد
+[L4594] این کد تخفیف وجود نداره یا حذف شده.
+[L4596] از لیست کدها یکی دیگه رو انتخاب کن.
 ```
 
 #### DC_EXPIRED_STATE()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4594] ⌛ زمان ساخت تمام شد
-[L4595] اطلاعات این مرحله دیگه در دسترس نیست و چیزی ذخیره نشد.
-[L4597] از «➕ ساخت کد جدید» دوباره شروع کن.
+[L4599] ⌛ زمان ساخت تمام شد
+[L4600] اطلاعات این مرحله دیگه در دسترس نیست و چیزی ذخیره نشد.
+[L4602] از «➕ ساخت کد جدید» دوباره شروع کن.
 ```
 
 #### DC_ERR()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4602] ❌ کد تکراری
-[L4603] کدی با این نام قبلاً ثبت شده.
-[L4605] یه متن دیگه بفرست یا «🎲 ساخت تصادفی» رو بزن.
-[L4608] ❌ مقدار نامعتبر
-[L4609] درصد باید عددی بین ۱ تا ۱۰۰ باشه.
-[L4611] عدد رو انگلیسی یا فارسی بفرست، بدون حرف و فاصله.
-[L4614] ❌ مقدار نامعتبر
-[L4615] مبلغ باید یک عدد مثبت به تومان باشه.
-[L4617] عدد رو انگلیسی یا فارسی بفرست، بدون حرف و فاصله.
-[L4620] ❌ مقدار نامعتبر
-[L4621] مقدار باید یک عدد مثبت باشه.
-[L4623] عدد رو انگلیسی یا فارسی بفرست، بدون حرف و فاصله.
-[L4626] ❌ تاریخ نامعتبره
-[L4627] تاریخ باید در آینده و با فرمت شمسی باشه.
-[L4629] مثال درست: 1405/08/15
-[L4632] ❌ کد نامعتبر
-[L4633] کد فقط می‌تونه حروف انگلیسی و عدد باشه (۳ تا ۲۰ کاراکتر).
-[L4635] مثال درست: NEW20
-[L4638] ❌ نوع نامعتبر
-[L4639] نوع تخفیف باید درصدی یا مبلغ ثابت باشه.
-[L4641] یکی از دکمه‌ها رو بزن یا «درصدی» / «ثابت» بفرست.
-[L4644] ℹ️ از دکمه‌ها استفاده کن
-[L4645] برای این مرحله یکی از دکمه‌های پیام قبلی رو بزن.
-[L4647] برای خروج «❌ انصراف» رو بزن.
+[L4607] ❌ کد تکراری
+[L4608] کدی با این نام قبلاً ثبت شده.
+[L4610] یه متن دیگه بفرست یا «🎲 ساخت تصادفی» رو بزن.
+[L4613] ❌ مقدار نامعتبر
+[L4614] درصد باید عددی بین ۱ تا ۱۰۰ باشه.
+[L4616] عدد رو انگلیسی یا فارسی بفرست، بدون حرف و فاصله.
+[L4619] ❌ مقدار نامعتبر
+[L4620] مبلغ باید یک عدد مثبت به تومان باشه.
+[L4622] عدد رو انگلیسی یا فارسی بفرست، بدون حرف و فاصله.
+[L4625] ❌ مقدار نامعتبر
+[L4626] مقدار باید یک عدد مثبت باشه.
+[L4628] عدد رو انگلیسی یا فارسی بفرست، بدون حرف و فاصله.
+[L4631] ❌ تاریخ نامعتبره
+[L4632] تاریخ باید در آینده و با فرمت شمسی باشه.
+[L4634] مثال درست: 1405/08/15
+[L4637] ❌ کد نامعتبر
+[L4638] کد فقط می‌تونه حروف انگلیسی و عدد باشه (۳ تا ۲۰ کاراکتر).
+[L4640] مثال درست: NEW20
+[L4643] ❌ نوع نامعتبر
+[L4644] نوع تخفیف باید درصدی یا مبلغ ثابت باشه.
+[L4646] یکی از دکمه‌ها رو بزن یا «درصدی» / «ثابت» بفرست.
+[L4649] ℹ️ از دکمه‌ها استفاده کن
+[L4650] برای این مرحله یکی از دکمه‌های پیام قبلی رو بزن.
+[L4652] برای خروج «❌ انصراف» رو بزن.
 ```
 
 #### DC_PREV()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4790] ⬅️ قبلی
+[L4795] ⬅️ قبلی
 ```
 
 **Buttons:**
@@ -5981,59 +5984,59 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4792] انتخاب نشده
+[L4797] انتخاب نشده
 ```
 
 #### dcValueText()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4794] {fa(v)}٪
-[L4794] {fa(v)} تومان
+[L4799] {fa(v)}٪
+[L4799] {fa(v)} تومان
 ```
 
 #### dcTypeLabel()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4796] درصدی
-[L4796] مبلغ ثابت
+[L4801] درصدی
+[L4801] مبلغ ثابت
 ```
 
 #### dcUsesText()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4797] {fa(v)} بار
-[L4797] ♾️ نامحدود
+[L4802] {fa(v)} بار
+[L4802] ♾️ نامحدود
 ```
 
 #### dcDaysText()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4799] {fa(d.days)} روز
-[L4799] ♾️ بدون انقضا
+[L4804] {fa(d.days)} روز
+[L4804] ♾️ بدون انقضا
 ```
 
 #### dcMinText()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4800] {fa(v)} تومان
-[L4800] ♾️ بدون حداقل
+[L4805] {fa(v)} تومان
+[L4805] ♾️ بدون حداقل
 ```
 
 #### dcStepMsg()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4812] 🧭 مرحله: {fa(n)} از {fa(6)}
-[L4813] 🎟️ کد: {esc(d.code)}
-[L4814] 💰 مقدار: {dcValueText(d.type, d.value)}
-[L4816] {hint}
+[L4817] 🧭 مرحله: {fa(n)} از {fa(6)}
+[L4818] 🎟️ کد: {esc(d.code)}
+[L4819] 💰 مقدار: {dcValueText(d.type, d.value)}
+[L4821] {hint}
 مقدار فعلی: {current}
-[L4817] <b>{emoji} {title}</b>
+[L4822] <b>{emoji} {title}</b>
 
 {ask}
 
@@ -6046,48 +6049,48 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4826] 🎟️
-[L4827] کد تخفیف
-[L4828] کد تخفیف را بفرستید.
-[L4831] 🎟️ کد: {DC_NONE}
-[L4832] فقط حروف انگلیسی و عدد، مثال: <code>NEWYEAR20</code>
-[L4833] <code>{esc(d.code!)}</code>
-[L4835] 🎲 ساخت خودکار
-[L4840] 🏷️
-[L4841] نوع تخفیف
-[L4842] نوع تخفیف را انتخاب کنید.
-[L4845] 🏷️ نوع: {DC_NONE}
-[L4846] درصدی روی کل مبلغ، ثابت یک مبلغ مشخص کم می‌کند.
-[L4851] ٪ درصدی
-[L4852] 💵 مبلغ ثابت
-[L4861] 💰
-[L4862] مقدار تخفیف
-[L4863] درصد تخفیف را بفرستید.
-[L4863] مبلغ تخفیف را به تومان بفرستید.
-[L4866] 🏷️ نوع: {dcTypeLabel(d.type)}
-[L4866] 💰 مقدار: {DC_NONE}
-[L4867] عدد بین ۱ تا ۱۰۰، مثال: <code>20</code>
-[L4867] مثال: <code>50000</code>
-[L4876] 👥
-[L4877] تعداد استفاده
-[L4878] کد چند بار قابل استفاده باشد؟
-[L4881] 👥 تعداد استفاده: {DC_NONE}
-[L4882] مثال: <code>100</code>
-[L4885] ♾️ نامحدود
-[L4890] ⏳
-[L4891] مدت اعتبار
-[L4892] کد چند روز معتبر باشد؟
-[L4895] ⏳ اعتبار: {DC_NONE}
-[L4896] مثال: <code>30</code>
-[L4901] ۷ روز
-[L4902] ۳۰ روز
-[L4903] ♾️ بدون انقضا
-[L4911] 🛒
-[L4912] حداقل مبلغ خرید
-[L4913] حداقل مبلغ سفارش برای استفاده از کد را بفرستید.
-[L4916] 🛒 حداقل خرید: {DC_NONE}
-[L4917] به تومان، مثال: <code>100000</code>
-[L4920] ♾️ بدون حداقل
+[L4831] 🎟️
+[L4832] کد تخفیف
+[L4833] کد تخفیف را بفرستید.
+[L4836] 🎟️ کد: {DC_NONE}
+[L4837] فقط حروف انگلیسی و عدد، مثال: <code>NEWYEAR20</code>
+[L4838] <code>{esc(d.code!)}</code>
+[L4840] 🎲 ساخت خودکار
+[L4845] 🏷️
+[L4846] نوع تخفیف
+[L4847] نوع تخفیف را انتخاب کنید.
+[L4850] 🏷️ نوع: {DC_NONE}
+[L4851] درصدی روی کل مبلغ، ثابت یک مبلغ مشخص کم می‌کند.
+[L4856] ٪ درصدی
+[L4857] 💵 مبلغ ثابت
+[L4866] 💰
+[L4867] مقدار تخفیف
+[L4868] درصد تخفیف را بفرستید.
+[L4868] مبلغ تخفیف را به تومان بفرستید.
+[L4871] 🏷️ نوع: {dcTypeLabel(d.type)}
+[L4871] 💰 مقدار: {DC_NONE}
+[L4872] عدد بین ۱ تا ۱۰۰، مثال: <code>20</code>
+[L4872] مثال: <code>50000</code>
+[L4881] 👥
+[L4882] تعداد استفاده
+[L4883] کد چند بار قابل استفاده باشد؟
+[L4886] 👥 تعداد استفاده: {DC_NONE}
+[L4887] مثال: <code>100</code>
+[L4890] ♾️ نامحدود
+[L4895] ⏳
+[L4896] مدت اعتبار
+[L4897] کد چند روز معتبر باشد؟
+[L4900] ⏳ اعتبار: {DC_NONE}
+[L4901] مثال: <code>30</code>
+[L4906] ۷ روز
+[L4907] ۳۰ روز
+[L4908] ♾️ بدون انقضا
+[L4916] 🛒
+[L4917] حداقل مبلغ خرید
+[L4918] حداقل مبلغ سفارش برای استفاده از کد را بفرستید.
+[L4921] 🛒 حداقل خرید: {DC_NONE}
+[L4922] به تومان، مثال: <code>100000</code>
+[L4925] ♾️ بدون حداقل
 ```
 
 **Buttons:**
@@ -6106,18 +6109,18 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4926] ⚠️ فقط حروف انگلیسی و عدد (۳ تا ۲۰ کاراکتر).
-[L4927] ⚠️ این کد قبلاً ثبت شده است.
-[L4928] ⚠️ عدد بین ۱ تا ۱۰۰ بفرستید.
-[L4929] ⚠️ عدد معتبر بفرستید.
-[L4930] ℹ️ از دکمه‌های زیر پیام استفاده کنید.
+[L4931] ⚠️ فقط حروف انگلیسی و عدد (۳ تا ۲۰ کاراکتر).
+[L4932] ⚠️ این کد قبلاً ثبت شده است.
+[L4933] ⚠️ عدد بین ۱ تا ۱۰۰ بفرستید.
+[L4934] ⚠️ عدد معتبر بفرستید.
+[L4935] ℹ️ از دکمه‌های زیر پیام استفاده کنید.
 ```
 
 #### dcConfirmView()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L4965] <b>✅ بررسی نهایی</b>
+[L4970] <b>✅ بررسی نهایی</b>
 
 اطلاعات کد تخفیف را بررسی و تأیید کنید.
 
@@ -6131,8 +6134,8 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
     ].join("\n")}
 
 💡 با زدن «ثبت کد» کد فعال می‌شود.
-[L4973] ✅ ثبت کد
-[L4973] ✏️ ویرایش
+[L4978] ✅ ثبت کد
+[L4978] ✏️ ویرایش
 ```
 
 **Buttons:**
@@ -6145,67 +6148,67 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5016] admin:dcw:{step}:{ret ? 1 : 0}:{shown}:{dcPack(d)}
+[L5021] admin:dcw:{step}:{ret ? 1 : 0}:{shown}:{dcPack(d)}
 ```
 
 #### DC_QUICK_FIELDS()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5032] کد
-[L5032] نوع
-[L5032] مقدار
-[L5032] حداقل سفارش
-[L5032] ظرفیت
-[L5032] انقضا
+[L5037] کد
+[L5037] نوع
+[L5037] مقدار
+[L5037] حداقل سفارش
+[L5037] ظرفیت
+[L5037] انقضا
 ```
 
 #### DC_QUICK_REASON()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5034] پیام باید ۶ بخش داشته باشه که با | از هم جدا شدن.
-[L5035] فقط حروف انگلیسی و عدد، ۳ تا ۲۰ کاراکتر.
-[L5036] نوع باید % یا T باشه.
-[L5037] درصد باید عددی بین ۱ تا ۱۰۰ باشه.
-[L5038] مبلغ باید یک عدد مثبت باشه.
-[L5039] مقدار باید عدد یا - باشه.
-[L5040] تاریخ باید در آینده و با فرمت شمسی باشه، یا - بفرست.
+[L5039] پیام باید ۶ بخش داشته باشه که با | از هم جدا شدن.
+[L5040] فقط حروف انگلیسی و عدد، ۳ تا ۲۰ کاراکتر.
+[L5041] نوع باید % یا T باشه.
+[L5042] درصد باید عددی بین ۱ تا ۱۰۰ باشه.
+[L5043] مبلغ باید یک عدد مثبت باشه.
+[L5044] مقدار باید عدد یا - باشه.
+[L5045] تاریخ باید در آینده و با فرمت شمسی باشه، یا - بفرست.
 ```
 
 #### dcQuickErrorText()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5091] ❌ خطا در ثبت
-[L5092] خط {fa(e.field)} ({DC_QUICK_FIELDS[e.field - 1]}): {e.reason}
-[L5094] پیام رو اصلاح کن و دوباره بفرست.
+[L5096] ❌ خطا در ثبت
+[L5097] خط {fa(e.field)} ({DC_QUICK_FIELDS[e.field - 1]}): {e.reason}
+[L5099] پیام رو اصلاح کن و دوباره بفرست.
 ```
 
 #### DC_QUICK_PROMPT()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5097] ⚡ ساخت سریع
-[L5098] اطلاعات رو با | جدا کن و در یک پیام بفرست:
+[L5102] ⚡ ساخت سریع
+[L5103] اطلاعات رو با | جدا کن و در یک پیام بفرست:
 <code>کد | نوع | مقدار | حداقل سفارش | ظرفیت | انقضا</code>
-[L5099] مثال: <code>NEW20 | % | 20 | 50000 | 200 | 1405/08/15</code>
-[L5100] نوع: % برای درصدی و T برای مبلغ ثابت. برای مواردی که نمی‌خوای، - بفرست.
+[L5104] مثال: <code>NEW20 | % | 20 | 50000 | 200 | 1405/08/15</code>
+[L5105] نوع: % برای درصدی و T برای مبلغ ثابت. برای مواردی که نمی‌خوای، - بفرست.
 ```
 
 #### discountHome()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5109] 🎟 تخفیف‌ها
-[L5110] <i>کدهای هدیه برای جذب مشتری و تشویق به خرید</i>
-[L5112] 📌 فعال: {fa(st.activeCount)}
-[L5113] ⚪ غیرفعال: {fa(st.inactiveCount)}
-[L5114] 📊 استفاده‌شده: {fa(st.totalUsages)} بار
-[L5115] 💰 مجموع تخفیف: {money(st.totalDiscountedToman)}
-[L5117] کدهای منقضی‌شده خودکار غیرفعال می‌شن.
-[L5121] ➕ ساخت کد جدید
-[L5122] 📋 لیست کدها
+[L5114] 🎟 تخفیف‌ها
+[L5115] <i>کدهای هدیه برای جذب مشتری و تشویق به خرید</i>
+[L5117] 📌 فعال: {fa(st.activeCount)}
+[L5118] ⚪ غیرفعال: {fa(st.inactiveCount)}
+[L5119] 📊 استفاده‌شده: {fa(st.totalUsages)} بار
+[L5120] 💰 مجموع تخفیف: {money(st.totalDiscountedToman)}
+[L5122] کدهای منقضی‌شده خودکار غیرفعال می‌شن.
+[L5126] ➕ ساخت کد جدید
+[L5127] 📋 لیست کدها
 ```
 
 **Buttons:**
@@ -6218,35 +6221,35 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5130] همه
-[L5131] 🟢 فعال
-[L5132] ⚪ غیرفعال
+[L5135] همه
+[L5136] 🟢 فعال
+[L5137] ⚪ غیرفعال
 ```
 
 #### dcListRow()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5135] {dcActive(c) ? "🟢" : "⚪"} {code(c.code)} — {dcValue(c)} — {fa(c.usedCount)}/{c.usageLimit ? fa(c.usageLimit) : "∞"}{dcExpired(c) ? " — منقضی" : ""}
+[L5140] {dcActive(c) ? "🟢" : "⚪"} {code(c.code)} — {dcValue(c)} — {fa(c.usedCount)}/{c.usageLimit ? fa(c.usageLimit) : "∞"}{dcExpired(c) ? " — منقضی" : ""}
 ```
 
 #### discountList()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5144] ◀️ قبلی
-[L5144] admin:dcl:{kind}:{p - 1}
-[L5145] بعدی ▶️
-[L5145] admin:dcl:{kind}:{p + 1}
-[L5147] 📋 لیست کدها (صفحه {fa(p + 1)} از {fa(total)})
-[L5148] 🔎 فیلتر: {label}
-[L5149] کدی با این فیلتر وجود نداره.
-[L5151] روی هر کد بزن تا جزئیات و مدیریتش باز بشه.
-[L5152] از «➕ ساخت کد جدید» در داشبورد یه کد بساز.
-[L5159] همه
-[L5160] 🟢 فعال
-[L5161] ⚪ غیرفعال
-[L5163] {dcActive(c) ? "🟢" : "⚪"} {c.code}
+[L5149] ◀️ قبلی
+[L5149] admin:dcl:{kind}:{p - 1}
+[L5150] بعدی ▶️
+[L5150] admin:dcl:{kind}:{p + 1}
+[L5152] 📋 لیست کدها (صفحه {fa(p + 1)} از {fa(total)})
+[L5153] 🔎 فیلتر: {label}
+[L5154] کدی با این فیلتر وجود نداره.
+[L5156] روی هر کد بزن تا جزئیات و مدیریتش باز بشه.
+[L5157] از «➕ ساخت کد جدید» در داشبورد یه کد بساز.
+[L5164] همه
+[L5165] 🟢 فعال
+[L5166] ⚪ غیرفعال
+[L5168] {dcActive(c) ? "🟢" : "⚪"} {c.code}
 ```
 
 **Buttons:**
@@ -6263,26 +6266,26 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5172] 🎟 کد {esc(c.code)}
-[L5175] 📊 نوع: {dcTypeText(c.discountType, c.discountValue)}
-[L5176] 🔝 سقف تخفیف: {dcCap(c.discountType, c.maxDiscountToman)}
-[L5177] 🛒 حداقل سفارش: {dcMin(c.minOrderToman)}
-[L5178] 🔢 استفاده: {fa(c.usedCount)} از {dcLimit(c.usageLimit)}
-[L5179] 👤 هر کاربر: {dcPerUser(c.usageLimitPerUser)}
-[L5180] ⏳ انقضا: {dcExpiry(c.expiresAt)}
-[L5181] 📌 وضعیت: {dcStatus(c)}
-[L5183] غیرفعال‌کردن موقتیه و آمار حفظ می‌شه، ولی حذف دائمیه.
+[L5177] 🎟 کد {esc(c.code)}
+[L5180] 📊 نوع: {dcTypeText(c.discountType, c.discountValue)}
+[L5181] 🔝 سقف تخفیف: {dcCap(c.discountType, c.maxDiscountToman)}
+[L5182] 🛒 حداقل سفارش: {dcMin(c.minOrderToman)}
+[L5183] 🔢 استفاده: {fa(c.usedCount)} از {dcLimit(c.usageLimit)}
+[L5184] 👤 هر کاربر: {dcPerUser(c.usageLimitPerUser)}
+[L5185] ⏳ انقضا: {dcExpiry(c.expiresAt)}
+[L5186] 📌 وضعیت: {dcStatus(c)}
+[L5188] غیرفعال‌کردن موقتیه و آمار حفظ می‌شه، ولی حذف دائمیه.
 ```
 
 #### discountDetailKb()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5189] 📊 آمار
-[L5190] ✏️ ویرایش
-[L5193] ⚪ غیرفعال کردن
-[L5193] 🟢 فعال کردن
-[L5194] 🗑 حذف
+[L5194] 📊 آمار
+[L5195] ✏️ ویرایش
+[L5198] ⚪ غیرفعال کردن
+[L5198] 🟢 فعال کردن
+[L5199] 🗑 حذف
 ```
 
 **Buttons:**
@@ -6297,23 +6300,23 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5213] @{esc(r.username)}
-[L5213] #{fa(r.userId)}
+[L5218] @{esc(r.username)}
+[L5218] #{fa(r.userId)}
 ```
 
 #### discountStats()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5217] 📊 آمار کد {esc(c.code)}
-[L5219] 🔢 تعداد استفاده: <b>{fa(s.count)} بار</b>
-[L5220] 💰 مجموع تخفیف داده‌شده: <b>{money(s.discountedToman)}</b>
-[L5221] 🛒 مجموع فروش با این کد: <b>{money(s.salesToman)}</b>
-[L5225] 🕒 آخرین استفاده‌ها:
-[L5227] {who(r)} — {day(r.createdAt)} — {money(r.discountToman)}
-[L5228] هنوز استفاده‌ای ثبت نشده.
-[L5231] فقط سفارش‌های پرداخت‌شده حساب می‌شن.
-[L5233] ↩️ بازگشت
+[L5222] 📊 آمار کد {esc(c.code)}
+[L5224] 🔢 تعداد استفاده: <b>{fa(s.count)} بار</b>
+[L5225] 💰 مجموع تخفیف داده‌شده: <b>{money(s.discountedToman)}</b>
+[L5226] 🛒 مجموع فروش با این کد: <b>{money(s.salesToman)}</b>
+[L5230] 🕒 آخرین استفاده‌ها:
+[L5232] {who(r)} — {day(r.createdAt)} — {money(r.discountToman)}
+[L5233] هنوز استفاده‌ای ثبت نشده.
+[L5236] فقط سفارش‌های پرداخت‌شده حساب می‌شن.
+[L5238] ↩️ بازگشت
 ```
 
 **Buttons:**
@@ -6325,27 +6328,27 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5239] مقدار
-[L5240] سقف
-[L5241] حداقل سفارش
-[L5242] ظرفیت
-[L5243] محدودیت کاربر
-[L5244] انقضا
+[L5244] مقدار
+[L5245] سقف
+[L5246] حداقل سفارش
+[L5247] ظرفیت
+[L5248] محدودیت کاربر
+[L5249] انقضا
 ```
 
 #### dcEditMenu()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5248] ✏️ ویرایش کد {esc(c.code)}
-[L5249] کدوم بخش رو تغییر بدم؟
-[L5251] متن کد و نوع تخفیف قابل تغییر نیستن.
-[L5255] 💰 مقدار
-[L5256] 🔝 سقف
-[L5259] 🛒 حداقل سفارش
-[L5260] 🔢 ظرفیت
-[L5263] 👤 محدودیت کاربر
-[L5264] ⏳ انقضا
+[L5253] ✏️ ویرایش کد {esc(c.code)}
+[L5254] کدوم بخش رو تغییر بدم؟
+[L5256] متن کد و نوع تخفیف قابل تغییر نیستن.
+[L5260] 💰 مقدار
+[L5261] 🔝 سقف
+[L5264] 🛒 حداقل سفارش
+[L5265] 🔢 ظرفیت
+[L5268] 👤 محدودیت کاربر
+[L5269] ⏳ انقضا
 ```
 
 **Buttons:**
@@ -6362,29 +6365,29 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5285] درصد جدید رو بفرست (۱ تا ۱۰۰):
-[L5286] مبلغ جدید رو به تومان بفرست:
-[L5288] سقف جدید تخفیف رو به تومان بفرست:
-[L5290] حداقل مبلغ سفارش رو به تومان بفرست:
-[L5292] ظرفیت کل جدید رو بفرست:
-[L5294] هر کاربر چند بار بتونه استفاده کنه؟
-[L5295] مدت اعتبار جدید رو انتخاب کن یا تاریخ شمسی بفرست:
-[L5298] مثال درست: 1405/08/15
-[L5300] استفاده‌های قبلی تغییری نمی‌کنن.
-[L5301] عدد رو انگلیسی یا فارسی بفرست، بدون حرف و فاصله.
-[L5302] ❌ انصراف
-[L5306] ♾ بدون سقف
-[L5308] 0️⃣ بدون حداقل
-[L5310] ♾ نامحدود
-[L5314] 1 بار
-[L5315] 2 بار
-[L5316] 3 بار
-[L5317] ♾ نامحدود
-[L5324] ۷ روز
-[L5325] ۳۰ روز
-[L5326] ♾ بدون انقضا
-[L5333] ✏️ ویرایش {DC_FIELD_LABEL[f]}
-[L5334] 🎟 کد: {code(c.code)}
+[L5290] درصد جدید رو بفرست (۱ تا ۱۰۰):
+[L5291] مبلغ جدید رو به تومان بفرست:
+[L5293] سقف جدید تخفیف رو به تومان بفرست:
+[L5295] حداقل مبلغ سفارش رو به تومان بفرست:
+[L5297] ظرفیت کل جدید رو بفرست:
+[L5299] هر کاربر چند بار بتونه استفاده کنه؟
+[L5300] مدت اعتبار جدید رو انتخاب کن یا تاریخ شمسی بفرست:
+[L5303] مثال درست: 1405/08/15
+[L5305] استفاده‌های قبلی تغییری نمی‌کنن.
+[L5306] عدد رو انگلیسی یا فارسی بفرست، بدون حرف و فاصله.
+[L5307] ❌ انصراف
+[L5311] ♾ بدون سقف
+[L5313] 0️⃣ بدون حداقل
+[L5315] ♾ نامحدود
+[L5319] 1 بار
+[L5320] 2 بار
+[L5321] 3 بار
+[L5322] ♾ نامحدود
+[L5329] ۷ روز
+[L5330] ۳۰ روز
+[L5331] ♾ بدون انقضا
+[L5338] ✏️ ویرایش {DC_FIELD_LABEL[f]}
+[L5339] 🎟 کد: {code(c.code)}
 📌 مقدار فعلی: {dcFieldCurrent(c, f)}
 
 {ask}
@@ -6399,10 +6402,10 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5380] ✅ ویرایش انجام شد
-[L5381] {DC_FIELD_LABEL[f]} کد {code(c.code)} به {dcFieldCurrent(c, f)} تغییر کرد.
-[L5383] استفاده‌های قبلی تغییری نمی‌کنن.
-[L5385] ↩️ بازگشت
+[L5385] ✅ ویرایش انجام شد
+[L5386] {DC_FIELD_LABEL[f]} کد {code(c.code)} به {dcFieldCurrent(c, f)} تغییر کرد.
+[L5388] استفاده‌های قبلی تغییری نمی‌کنن.
+[L5390] ↩️ بازگشت
 ```
 
 **Buttons:**
@@ -6414,11 +6417,11 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5389] ✅ کد ساخته شد
-[L5390] کد {code(c.code)} فعال شد و آماده‌ی استفاده‌ست.
-[L5392] متن کد رو برای مشتری‌ها بفرست.
-[L5396] 📋 لیست کدها
-[L5397] ➕ ساخت کد دیگر
+[L5394] ✅ کد ساخته شد
+[L5395] کد {code(c.code)} فعال شد و آماده‌ی استفاده‌ست.
+[L5397] متن کد رو برای مشتری‌ها بفرست.
+[L5401] 📋 لیست کدها
+[L5402] ➕ ساخت کد دیگر
 ```
 
 **Buttons:**
@@ -6431,15 +6434,15 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5417] ⚠️ حساب مدیر پیدا نشد
-[L5417] ابتدا /start را ارسال کنید.
+[L5422] ⚠️ حساب مدیر پیدا نشد
+[L5422] ابتدا /start را ارسال کنید.
 ```
 
 #### gone()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5423] ➕ ساخت کد جدید
+[L5428] ➕ ساخت کد جدید
 ```
 
 **Buttons:**
@@ -6451,40 +6454,40 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5542] ℹ️ عملیات تکراری
-[L5543] این کد قبلاً ثبت شده یا پیش‌نویسش پیدا نشد.
-[L5545] از داشبورد وضعیت کدها رو ببین.
-[L5564] ❌ خطا در ثبت
-[L5565] ذخیره‌ی کد تخفیف انجام نشد.
-[L5567] دوباره تلاش کن؛ اطلاعات واردشده حفظ شده.
-[L5569] 🔁 تلاش دوباره
-[L5577] <b>✅ کد تخفیف ساخته شد</b>
+[L5547] ℹ️ عملیات تکراری
+[L5548] این کد قبلاً ثبت شده یا پیش‌نویسش پیدا نشد.
+[L5550] از داشبورد وضعیت کدها رو ببین.
+[L5569] ❌ خطا در ثبت
+[L5570] ذخیره‌ی کد تخفیف انجام نشد.
+[L5572] دوباره تلاش کن؛ اطلاعات واردشده حفظ شده.
+[L5574] 🔁 تلاش دوباره
+[L5582] <b>✅ کد تخفیف ساخته شد</b>
 
 🎟️ کد: <code>{esc(dc.code)}</code>
 💰 مقدار: {dcValueText(input.discountType, input.discountValue)}
 
 💡 کد را به کاربران بدهید تا هنگام خرید وارد کنند.
-[L5579] 🎟️ ساخت کد دیگر
-[L5580] ↩️ بازگشت
-[L5653] ❌ کد منقضی شده
-[L5654] کد {code(dc.code)} منقضی شده و فعال نمی‌شه.
-[L5656] اول از «✏️ ویرایش» تاریخ انقضا رو تمدید کن.
-[L5658] ⏳ ویرایش انقضا
-[L5658] ↩️ بازگشت
-[L5668] ⚠️ غیرفعال کردن کد
-[L5669] آیا از غیرفعال کردن کد {code(dc.code)} مطمئنی؟
-[L5671] کاربران دیگه نمی‌تونن این کد رو استفاده کنن؛ هر وقت خواستی دوباره فعالش کن.
-[L5674] ⚪ تأیید غیرفعال‌سازی
-[L5675] ❌ انصراف
-[L5707] ⚠️ حذف کد {esc(dc.code)}
-[L5708] مطمئنی می‌خوای این کد رو حذف کنی؟
-[L5710] حذف قابل بازگشت نیست. اگه فقط می‌خوای موقتاً کار نکنه، «غیرفعال کردن» بهتره.
-[L5713] ✅ بله، حذف کن
-[L5714] ❌ انصراف
-[L5729] ✅ کد حذف شد
-[L5730] کد {code(dc?.code ?? "")} برای همیشه حذف شد.
-[L5732] سوابق استفاده‌های قبلی در گزارش‌ها باقی می‌مونه.
-[L5734] 📋 لیست کدها
+[L5584] 🎟️ ساخت کد دیگر
+[L5585] ↩️ بازگشت
+[L5658] ❌ کد منقضی شده
+[L5659] کد {code(dc.code)} منقضی شده و فعال نمی‌شه.
+[L5661] اول از «✏️ ویرایش» تاریخ انقضا رو تمدید کن.
+[L5663] ⏳ ویرایش انقضا
+[L5663] ↩️ بازگشت
+[L5673] ⚠️ غیرفعال کردن کد
+[L5674] آیا از غیرفعال کردن کد {code(dc.code)} مطمئنی؟
+[L5676] کاربران دیگه نمی‌تونن این کد رو استفاده کنن؛ هر وقت خواستی دوباره فعالش کن.
+[L5679] ⚪ تأیید غیرفعال‌سازی
+[L5680] ❌ انصراف
+[L5712] ⚠️ حذف کد {esc(dc.code)}
+[L5713] مطمئنی می‌خوای این کد رو حذف کنی؟
+[L5715] حذف قابل بازگشت نیست. اگه فقط می‌خوای موقتاً کار نکنه، «غیرفعال کردن» بهتره.
+[L5718] ✅ بله، حذف کن
+[L5719] ❌ انصراف
+[L5734] ✅ کد حذف شد
+[L5735] کد {code(dc?.code ?? "")} برای همیشه حذف شد.
+[L5737] سوابق استفاده‌های قبلی در گزارش‌ها باقی می‌مونه.
+[L5739] 📋 لیست کدها
 ```
 
 **Buttons:**
@@ -6505,7 +6508,7 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5817] ➕ ساخت کد جدید
+[L5822] ➕ ساخت کد جدید
 ```
 
 **Buttons:**
@@ -6517,27 +6520,27 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5824] 🎉 پیام تشکر بعد از خرید
-[L5825] مدیریت پیامی که بعد از هر خرید موفق برای کاربر ارسال می‌شود.
-[L5828] 🖼️
-[L5828] تصویر
-[L5828] تنظیم شده
-[L5828] تنظیم نشده
-[L5829] 📝
-[L5829] متن
-[L5829] تنظیم شده
-[L5829] تنظیم نشده
-[L5830] 🟢
-[L5830] ⚪
-[L5830] وضعیت
-[L5830] فعال
-[L5830] غیرفعال
-[L5833] برای ویرایش، روی دکمه مربوطه بزنید.
-[L5837] 🖼️ تغییر تصویر
-[L5838] 📝 ویرایش متن
-[L5841] 👁️ پیش‌نمایش
-[L5842] ⚪ غیرفعال کردن
-[L5842] 🟢 فعال کردن
+[L5829] 🎉 پیام تشکر بعد از خرید
+[L5830] مدیریت پیامی که بعد از هر خرید موفق برای کاربر ارسال می‌شود.
+[L5833] 🖼️
+[L5833] تصویر
+[L5833] تنظیم شده
+[L5833] تنظیم نشده
+[L5834] 📝
+[L5834] متن
+[L5834] تنظیم شده
+[L5834] تنظیم نشده
+[L5835] 🟢
+[L5835] ⚪
+[L5835] وضعیت
+[L5835] فعال
+[L5835] غیرفعال
+[L5838] برای ویرایش، روی دکمه مربوطه بزنید.
+[L5842] 🖼️ تغییر تصویر
+[L5843] 📝 ویرایش متن
+[L5846] 👁️ پیش‌نمایش
+[L5847] ⚪ غیرفعال کردن
+[L5847] 🟢 فعال کردن
 ```
 
 **Buttons:**
@@ -6553,19 +6556,19 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5870] ⚠️ متن بیش از حد طولانی است
-[L5871] وقتی تصویر فعال است، حداکثر {fa(CAPTION_LIMIT)} کاراکتر مجاز است.
-[L5873] متن را کوتاه‌تر کنید یا تصویر را حذف کنید.
-[L5881] ✅ تصویر بروزرسانی شد
-[L5881] تصویر پیام تشکر تغییر کرد.
+[L5875] ⚠️ متن بیش از حد طولانی است
+[L5876] وقتی تصویر فعال است، حداکثر {fa(CAPTION_LIMIT)} کاراکتر مجاز است.
+[L5878] متن را کوتاه‌تر کنید یا تصویر را حذف کنید.
+[L5886] ✅ تصویر بروزرسانی شد
+[L5886] تصویر پیام تشکر تغییر کرد.
 ```
 
 #### broadcastKb()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5889] 📢 ارسال اعلان
-[L5890] 📊 گزارش ارسال
+[L5894] 📢 ارسال اعلان
+[L5895] 📊 گزارش ارسال
 ```
 
 **Buttons:**
@@ -6578,41 +6581,41 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5895] فعال
-[L5895] غیرفعال
+[L5900] فعال
+[L5900] غیرفعال
 ```
 
 #### growthText()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5904] 🎯 تشویقی
-[L5905] ابزارهایی برای جذب مشتری جدید و ترغیب او به خرید.
-[L5908] 🎟 کدهای تخفیف فعال: {fa(v.activeCodes)} کد
-[L5909] 🧪 تست رایگان: {statusLabel(v.trialEnabled)}
-[L5910] 🎁 دعوت دوستان: {statusLabel(v.referralEnabled)}
-[L5913] با دعوت، تخفیف و تست رایگان، مشتری بیشتری جذب کنید.
+[L5909] 🎯 تشویقی
+[L5910] ابزارهایی برای جذب مشتری جدید و ترغیب او به خرید.
+[L5913] 🎟 کدهای تخفیف فعال: {fa(v.activeCodes)} کد
+[L5914] 🧪 تست رایگان: {statusLabel(v.trialEnabled)}
+[L5915] 🎁 دعوت دوستان: {statusLabel(v.referralEnabled)}
+[L5918] با دعوت، تخفیف و تست رایگان، مشتری بیشتری جذب کنید.
 ```
 
 #### commsText()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5923] 📣 اطلاع‌رسانی
-[L5924] پیام‌هایی که کاربران از ربات شما می‌بینند را از این‌جا بسازید و به‌روزرسانی کنید.
-[L5927] 🎉 پیام تشکر: {statusLabel(v.thankYouEnabled)}
-[L5928] 📢 آخرین اعلان: {v.lastBroadcast ? ago(v.lastBroadcast, now) : "هنوز ارسال نشده"}
-[L5929] 📌 عضویت اجباری: {statusLabel(v.forcedEnabled)}
-[L5932] لحن و ظاهر این پیام‌ها، تصویر ربات شما نزد مشتریان است.
+[L5928] 📣 اطلاع‌رسانی
+[L5929] پیام‌هایی که کاربران از ربات شما می‌بینند را از این‌جا بسازید و به‌روزرسانی کنید.
+[L5932] 🎉 پیام تشکر: {statusLabel(v.thankYouEnabled)}
+[L5933] 📢 آخرین اعلان: {v.lastBroadcast ? ago(v.lastBroadcast, now) : "هنوز ارسال نشده"}
+[L5934] 📌 عضویت اجباری: {statusLabel(v.forcedEnabled)}
+[L5937] لحن و ظاهر این پیام‌ها، تصویر ربات شما نزد مشتریان است.
 ```
 
 #### growthHome()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5953] 🎟 تخفیف‌ها
-[L5954] 🧪 تست رایگان
-[L5956] 🎁 دعوت دوستان
+[L5958] 🎟 تخفیف‌ها
+[L5959] 🧪 تست رایگان
+[L5961] 🎁 دعوت دوستان
 ```
 
 **Buttons:**
@@ -6626,9 +6629,9 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L5984] 🎉 پیام تشکر
-[L5985] 📢 اعلان همگانی
-[L5987] 📌 عضویت اجباری
+[L5989] 🎉 پیام تشکر
+[L5990] 📢 اعلان همگانی
+[L5992] 📌 عضویت اجباری
 ```
 
 **Buttons:**
@@ -6642,77 +6645,77 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L6007] 📢 مرکز اعلان‌ها
-[L6008] ارسال پیام همگانی به کاربران ربات.
-[L6011] 📢
-[L6011] اعلان‌های ارسال‌شده امروز
-[L6012] 👤
-[L6012] دریافت‌کنندگان
-[L6013] ❌
-[L6013] ناموفق
-[L6016] ارسال همگانی پس از تأیید شما شروع می‌شود.
+[L6012] 📢 مرکز اعلان‌ها
+[L6013] ارسال پیام همگانی به کاربران ربات.
+[L6016] 📢
+[L6016] اعلان‌های ارسال‌شده امروز
+[L6017] 👤
+[L6017] دریافت‌کنندگان
+[L6018] ❌
+[L6018] ناموفق
+[L6021] ارسال همگانی پس از تأیید شما شروع می‌شود.
 ```
 
 #### AUD()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L6022] همه کاربران
-[L6022] دارای سرویس
-[L6022] بدون سرویس
+[L6027] همه کاربران
+[L6027] دارای سرویس
+[L6027] بدون سرویس
 ```
 
 #### RL()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L6039] {emoji} {label}: {value}
+[L6044] {emoji} {label}: {value}
 ```
 
 #### onOff()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L6040] 🟢
-[L6040] ⚪
+[L6045] 🟢
+[L6045] ⚪
 ```
 
 #### refAmountPrompt()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L6043] ⚠️ مبلغ نامعتبر
-[L6043] ✏️ مبلغ پاداش
-[L6044] مبلغ واردشده قابل قبول نیست.
-[L6044] مبلغ جدید را به تومان بفرستید.
-[L6045] 🎁
-[L6045] مبلغ فعلی
-[L6046] مبلغ غیرمنفی به تومان؛ صفر بدون پاداش.
+[L6048] ⚠️ مبلغ نامعتبر
+[L6048] ✏️ مبلغ پاداش
+[L6049] مبلغ واردشده قابل قبول نیست.
+[L6049] مبلغ جدید را به تومان بفرستید.
+[L6050] 🎁
+[L6050] مبلغ فعلی
+[L6051] مبلغ غیرمنفی به تومان؛ صفر بدون پاداش.
 ```
 
 #### referralsHome()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L6054] 🎁 سیستم دعوت
-[L6055] آمار دعوت کاربران و پاداش‌ها.
-[L6058] برنامه‌ی پاداش
-[L6058] فعال
-[L6058] غیرفعال
-[L6059] 🎁
-[L6059] پاداش هر دعوت
-[L6060] 👤
-[L6060] کل دعوت‌ها
-[L6061] ✅
-[L6061] پاداش پرداخت‌شده
-[L6062] ⏳
-[L6062] بدون پاداش
-[L6063] 💰
-[L6063] مجموع پاداش
-[L6066] پاداش هنگام عضویت دوست، خودکار به کیف پول دعوت‌کننده اضافه می‌شود.
-[L6070] 👤 دعوت‌کنندگان
-[L6071] 💵 پاداش‌ها
-[L6073] ⚙️ تنظیمات پاداش
+[L6059] 🎁 سیستم دعوت
+[L6060] آمار دعوت کاربران و پاداش‌ها.
+[L6063] برنامه‌ی پاداش
+[L6063] فعال
+[L6063] غیرفعال
+[L6064] 🎁
+[L6064] پاداش هر دعوت
+[L6065] 👤
+[L6065] کل دعوت‌ها
+[L6066] ✅
+[L6066] پاداش پرداخت‌شده
+[L6067] ⏳
+[L6067] بدون پاداش
+[L6068] 💰
+[L6068] مجموع پاداش
+[L6071] پاداش هنگام عضویت دوست، خودکار به کیف پول دعوت‌کننده اضافه می‌شود.
+[L6075] 👤 دعوت‌کنندگان
+[L6076] 💵 پاداش‌ها
+[L6078] ⚙️ تنظیمات پاداش
 ```
 
 **Buttons:**
@@ -6726,20 +6729,20 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L6084] ⚙️ تنظیمات پاداش
-[L6085] مبلغ و وضعیت برنامه‌ی پاداش دعوت.
-[L6088] وضعیت
-[L6088] فعال
-[L6088] غیرفعال
-[L6089] 🎁
-[L6089] مبلغ پاداش
-[L6090] 👤
-[L6090] شرط پرداخت
-[L6090] عضویت دوست
-[L6093] پاداش هنگام عضویت دوست با لینک دعوت، فقط یک بار و خودکار پرداخت می‌شود.
-[L6097] ✏️ تغییر مبلغ پاداش
-[L6098] ⚪ غیرفعال کردن
-[L6098] 🟢 فعال کردن
+[L6089] ⚙️ تنظیمات پاداش
+[L6090] مبلغ و وضعیت برنامه‌ی پاداش دعوت.
+[L6093] وضعیت
+[L6093] فعال
+[L6093] غیرفعال
+[L6094] 🎁
+[L6094] مبلغ پاداش
+[L6095] 👤
+[L6095] شرط پرداخت
+[L6095] عضویت دوست
+[L6098] پاداش هنگام عضویت دوست با لینک دعوت، فقط یک بار و خودکار پرداخت می‌شود.
+[L6102] ✏️ تغییر مبلغ پاداش
+[L6103] ⚪ غیرفعال کردن
+[L6103] 🟢 فعال کردن
 ```
 
 **Buttons:**
@@ -6752,38 +6755,38 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L6105] 🔟
+[L6110] 🔟
 ```
 
 #### row()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L6118] 🟢
-[L6118] 🔴
-[L6118] فعال
-[L6118] غیرفعال
+[L6123] 🟢
+[L6123] 🔴
+[L6123] فعال
+[L6123] غیرفعال
 ```
 
 #### securityHome()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L6122] 🔐 امنیت
-[L6123] وضعیت تنظیمات امنیتی سیستم.
-[L6126] احراز هویت مدیر
-[L6127] بررسی Telegram ID
-[L6128] ثبت فعالیت‌ها
-[L6129] اطلاعات حساس
-[L6131] 🟢
-[L6131] 🔴
-[L6131] وضعیت کلی
-[L6131] ایمن
-[L6131] نیازمند بررسی
-[L6134] همه تنظیمات امنیتی در وضعیت مطلوب هستند.
-[L6135] برخی تنظیمات امنیتی نیازمند بررسی هستند.
-[L6139] 🔎 بررسی امنیت
-[L6140] 📋 فعالیت مدیر
+[L6127] 🔐 امنیت
+[L6128] وضعیت تنظیمات امنیتی سیستم.
+[L6131] احراز هویت مدیر
+[L6132] بررسی Telegram ID
+[L6133] ثبت فعالیت‌ها
+[L6134] اطلاعات حساس
+[L6136] 🟢
+[L6136] 🔴
+[L6136] وضعیت کلی
+[L6136] ایمن
+[L6136] نیازمند بررسی
+[L6139] همه تنظیمات امنیتی در وضعیت مطلوب هستند.
+[L6140] برخی تنظیمات امنیتی نیازمند بررسی هستند.
+[L6144] 🔎 بررسی امنیت
+[L6145] 📋 فعالیت مدیر
 ```
 
 **Buttons:**
@@ -6796,16 +6799,16 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L6151] رمز وب‌هوک
-[L6152] کلید رمزگذاری
-[L6158] 🔎 بررسی امنیت
-[L6159] نتیجه بررسی تنظیمات حساس.
-[L6160] ✅
-[L6160] ❌
-[L6160] تنظیم شده
-[L6160] تنظیم نشده
-[L6161] همه موارد به‌درستی تنظیم شده‌اند.
-[L6161] موارد تنظیم‌نشده را تکمیل کنید.
+[L6156] رمز وب‌هوک
+[L6157] کلید رمزگذاری
+[L6163] 🔎 بررسی امنیت
+[L6164] نتیجه بررسی تنظیمات حساس.
+[L6165] ✅
+[L6165] ❌
+[L6165] تنظیم شده
+[L6165] تنظیم نشده
+[L6166] همه موارد به‌درستی تنظیم شده‌اند.
+[L6166] موارد تنظیم‌نشده را تکمیل کنید.
 ```
 
 **Buttons:**
@@ -6817,461 +6820,461 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L6180]  · کاربر {code(x.target_id)}
-[L6181]  · {code(String(x.target_id).slice(0, 8))}
+[L6185]  · کاربر {code(x.target_id)}
+[L6186]  · {code(String(x.target_id).slice(0, 8))}
 ```
 
 #### auditPage()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L6183] 📅 {shortWhen(new Date(x.created_at))} · {esc(x.action)}{target(x)}
-[L6188] 📋 فعالیت مدیر
-[L6189] گزارش ثبت فعالیت‌های حساس.
-[L6190] 📄
-[L6190] صفحه
-[L6190] {fa(page + 1)} از {fa(pages(total))}
-[L6191] فعالیتی ثبت نشده است.
+[L6188] 📅 {shortWhen(new Date(x.created_at))} · {esc(x.action)}{target(x)}
+[L6193] 📋 فعالیت مدیر
+[L6194] گزارش ثبت فعالیت‌های حساس.
+[L6195] 📄
+[L6195] صفحه
+[L6195] {fa(page + 1)} از {fa(pages(total))}
+[L6196] فعالیتی ثبت نشده است.
 ```
 
 #### GENERIC_ERROR()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L6224] ❌ عملیات انجام نشد
-[L6225] خطایی در پردازش درخواست رخ داد.
-[L6227] لطفاً دوباره تلاش کنید.
+[L6229] ❌ عملیات انجام نشد
+[L6230] خطایی در پردازش درخواست رخ داد.
+[L6232] لطفاً دوباره تلاش کنید.
 ```
 
 #### ask()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L6240] ⚠️ حساب مدیر پیدا نشد
-[L6240] ابتدا /start را ارسال کنید.
+[L6245] ⚠️ حساب مدیر پیدا نشد
+[L6245] ابتدا /start را ارسال کنید.
 ```
 
 #### route()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L6317] ⚠️ غیرفعال کردن پشتیبانی
-[L6318] آیا مطمئنید؟ کاربران دیگر دکمهٔ «ارتباط با پشتیبانی» را نمی‌بینند.
-[L6319] 👤
-[L6319] آیدی فعلی
-[L6319] تنظیم نشده
-[L6320] هر وقت می‌توانید دوباره فعالش کنید.
-[L6322] ⚪ تأیید غیرفعال‌سازی
-[L6348] 🔎 جست‌وجو
-[L6348] نوع جست‌وجو را انتخاب کنید.
-[L6351] 👥 کاربر
-[L6352] 📦 سرویس / سفارش
-[L6360] ❌ عملیات لغو شد
-[L6360] هیچ تغییری اعمال نشد.
-[L6372] 🚪 خروج از پنل
-[L6373] از پنل مدیریت خارج شدید.
-[L6375] برای ورود دوباره از دستور /admin استفاده کنید.
-[L6410] 🧾 تراکنش‌های کاربر
-[L6411] فهرست تراکنش‌های {payUserName(u)}.
-[L6435] ✅ زبان تغییر کرد
-[L6435] زبان کاربر بروزرسانی شد.
-[L6436] 🌐
-[L6436] زبان جدید
-[L6436] فارسی
-[L6448] ✉️ ارسال پیام به کاربر
-[L6449] متن پیام برای {payUserName(u)} را ارسال کنید.
-[L6451] پیام با عنوان «پیام از مدیریت ApexNet» ارسال می‌شود.
-[L6464] ⚠️ عملیات ممکن نیست
-[L6465] این عملیات برای این کاربر قابل انجام نیست.
-[L6467] مسدودسازی مدیر سیستم امکان‌پذیر نیست.
-[L6477] ⚠️ مسدود کردن کاربر
-[L6478] آیا از مسدودسازی {payUserName(u)} مطمئن هستید؟
-[L6480] کاربر مسدود دیگر به ربات دسترسی نخواهد داشت.
-[L6482] 🚫 تأیید مسدودسازی
-[L6488] 🔓 رفع مسدودی کاربر
-[L6489] آیا از رفع مسدودی {payUserName(u)} مطمئن هستید؟
-[L6491] کاربر دوباره به ربات دسترسی خواهد داشت.
-[L6493] 🔓 تأیید رفع مسدودی
-[L6505] ⚠️ عملیات ممکن نیست
-[L6506] این عملیات برای این کاربر قابل انجام نیست.
-[L6508] مسدودسازی مدیر سیستم امکان‌پذیر نیست.
-[L6533] ⚠️ حساب مسدود شد
-[L6533] حساب ApexNet شما توسط مدیریت مسدود شد.
-[L6534] ✅ حساب فعال شد
-[L6534] حساب ApexNet شما دوباره فعال شد.
-[L6539] ✅ عملیات انجام شد
-[L6539] وضعیت کاربر بروزرسانی شد.
-[L6542] ⚪
-[L6542] 🟢
-[L6543] وضعیت جدید
-[L6544] مسدود
-[L6544] فعال
-[L6559] ➕ افزایش موجودی
-[L6559] ➖ کاهش موجودی
-[L6560] مبلغ را به تومان ارسال کنید.
-[L6561] 💵
-[L6561] نمونه
-[L6562] فقط عدد مثبت پذیرفته می‌شود؛ ارقام فارسی و عربی هم مجازند.
-[L6575] admin-adjust:{d}
-[L6576] Admin wallet credit
-[L6576] Admin wallet debit
-[L6583] ℹ️ عملیات تکراری
-[L6583] این عملیات قبلاً انجام شده است.
-[L6590] ⚠️ موجودی کافی نیست
-[L6591] موجودی کاربر برای این کاهش کافی نیست.
-[L6593] مبلغ کمتری وارد کنید.
-[L6608] 👛 موجودی کیف پول تغییر کرد
-[L6608] موجودی کیف پول شما توسط مدیریت بروزرسانی شد.
-[L6611] ➕
-[L6611] ➖
-[L6612] مبلغ افزایش
-[L6612] مبلغ کاهش
-[L6615] 👛
-[L6615] موجودی جدید
-[L6623] <b>🧾 رسید افزایش موجودی</b>
-[L6623] <b>🧾 رسید کاهش موجودی</b>
-[L6627] 👤
-[L6627] کاربر
-[L6627] <b>{payUserName(u)}</b>
-[L6628] 🆔
-[L6628] شناسه
-[L6629] 💵
-[L6629] مبلغ
-[L6630] 👛
-[L6630] موجودی قبل
-[L6631] 💎
-[L6631] موجودی بعد
-[L6631] <b>{money(r.after)}</b>
-[L6632] 🕒
-[L6632] زمان
-[L6632] ‏{JTIME.format(now)} | {JDATE.format(now)}
-[L6633] ✅
-[L6633] وضعیت
-[L6633] موفق
-[L6636] این تغییر در تاریخچه‌ی کاربر ثبت شد.
-[L6682] ⏳ در حال دریافت اطلاعات از 3X-UI
-[L6682] سرور {esc(x.srv.name)}
-[L6689] ⚠️ کلاینت پیدا نشد
-[L6690] کلاینت این سرویس در 3X-UI پیدا نشد.
-[L6692] ممکن است کلاینت از پنل حذف شده باشد.
-[L6703] 🔄 بروزرسانی
-[L6711] ✅ همگام‌سازی انجام شد
-[L6711] اطلاعات سرویس {code(x.s.publicId)} با 3X-UI همگام شد.
-[L6720] 🔗 وضعیت 3X-UI
-[L6720] وضعیت کلاینت سرویس {code(x.s.publicId)} در پنل.
-[L6722] 🟢
-[L6722] اتصال
-[L6722] برقرار
-[L6723] 📧
-[L6723] ایمیل کلاینت
-[L6724] 📡
-[L6725] 🟢
-[L6725] ⌛
-[L6725] وضعیت کلاینت
-[L6725] فعال
-[L6725] منقضی
-[L6748] ♻️ تمدید سرویس
-[L6749] مدت تمدید سرویس {code(s.publicId)} را انتخاب کنید.
-[L6751] تمدید توسط مدیر رایگان است.
-[L6755] ۷ روز
-[L6756] ۳۰ روز
-[L6759] ۶۰ روز
-[L6760] ۹۰ روز
-[L6774] ♻️ تأیید تمدید
-[L6775] لطفاً جزئیات را بررسی و تأیید کنید.
-[L6778] 🆔
-[L6778] سرویس
-[L6779] 📅
-[L6779] مدت تمدید
-[L6779] {fa(num(c))} روز
-[L6780] 💵
-[L6780] هزینه
-[L6780] رایگان (مدیر)
-[L6783] تمدید در 3X-UI و دیتابیس اعمال می‌شود.
-[L6785] ✅ تأیید تمدید
-[L6799] سرور این سرویس در دسترس نیست.
-[L6800] ⏳ در حال تمدید سرویس
-[L6800] لطفاً چند لحظه صبر کنید.
-[L6804] کلاینت در 3X-UI پیدا نشد یا اتصال برقرار نشد.
-[L6815] 3X-UI تغییر تاریخ را تأیید نکرد.
-[L6841] ✅ سرویس تمدید شد
-[L6841] تمدید با موفقیت انجام شد.
-[L6843] 🆔
-[L6843] سرویس
-[L6844] 📅
-[L6844] مدت تمدید
-[L6844] {fa(num(c))} روز
-[L6845] 📅
-[L6845] پایان جدید
-[L6861] ⚠️ توقف سرویس
-[L6862] آیا از توقف سرویس {code(s.publicId)} مطمئن هستید؟
-[L6864] کلاینت از 3X-UI حذف می‌شود و کاربر دسترسی نخواهد داشت.
-[L6866] 🚫 تأیید توقف
-[L6872] ⚠️ حذف سرویس
-[L6873] آیا از حذف سرویس {code(s.publicId)} مطمئن هستید؟
-[L6875] این عملیات غیرقابل بازگشت است.
-[L6877] 🗑️ تأیید حذف
-[L6886] ⏳ در حال حذف کلاینت از 3X-UI
-[L6886] لطفاً چند لحظه صبر کنید.
-[L6907] ✅ سرویس متوقف شد
-[L6907] سرویس {code(x.s.publicId)} متوقف و کلاینت آن حذف شد.
-[L6932] ✅ سرویس حذف شد
-[L6932] سرویس {code(x.s.publicId)} از ApexNet و 3X-UI حذف شد.
-[L6954] ⏳ در حال تست اتصال سرورها
-[L6954] لطفاً چند لحظه صبر کنید.
-[L6961] 🩺 سلامت سرورها
-[L6962] نتیجه تست اتصال زنده همه سرورها.
-[L6963] 🟢
-[L6963] 🔴
-[L6963] قطع
-[L6965] هنوز سروری ثبت نشده است.
-[L6967] سرورهای قطع را بررسی کنید.
-[L6968] همه سرورها متصل هستند.
-[L6982] ⏳ در حال همگام‌سازی سرورها
-[L6982] {fa(svcs.length)} سرویس فعال بررسی می‌شود.
-[L7013] ⚠️ همگام‌سازی سرورها انجام شد
-[L7013] ✅ همگام‌سازی سرورها انجام شد
-[L7014] مصرف سرویس‌های فعال از 3X-UI بروزرسانی شد.
-[L7015] ✅
-[L7015] موفق
-[L7015] ❌
-[L7015] ناموفق
-[L7017] برای سرویس‌های ناموفق، اتصال سرور را بررسی کنید.
-[L7018] همه سرویس‌ها با موفقیت همگام شدند.
-[L7034] 👤 کاربران سرور
-[L7035] کاربرانی که روی این سرور سرویس دارند.
-[L7036] 🔢
-[L7036] تعداد کل
-[L7038] برای مشاهده پروفایل روی نام کاربر بزنید.
-[L7039] هنوز کاربری روی این سرور سرویس ندارد.
-[L7063] 🔗 پنل 3X-UI
-[L7064] داده‌های زنده پنل سرور {esc(s.name)}.
-[L7066] برای بروزرسانی اطلاعات از دکمه همگام‌سازی استفاده کنید.
-[L7070] 📡 Inbounds
-[L7071] 👤 Clients
-[L7074] 📶 Traffic
-[L7075] 🧪 تست اتصال
-[L7091] ⏳ در حال تست اتصال
-[L7091] سرور {esc(s.name)}
-[L7098] ✅ اتصال سالم است
-[L7099] نتیجه تست اتصال سرور {esc(s.name)}.
-[L7100] 🟢
-[L7100] وضعیت
-[L7100] متصل
-[L7100] ⏱️
-[L7100] زمان پاسخ
-[L7101] سرور آماده استفاده است.
-[L7103] 🔄 همگام‌سازی
-[L7109] ❌ اتصال برقرار نشد
-[L7110] نتیجه تست اتصال سرور {esc(s.name)}.
-[L7111] 🔴
-[L7111] وضعیت
-[L7111] قطع
-[L7112] آدرس، نام کاربری و رمز پنل را بررسی کنید.
-[L7131] ⚠️ غیرفعال کردن فروش
-[L7132] آیا از غیرفعال کردن فروش روی سرور {esc(s.name)} {esc(s.flag)} مطمئنید؟
-[L7135] سرویس‌های فعلی این سرور تحت تأثیر قرار نمی‌گیرند؛ هر وقت می‌توانید دوباره فعالش کنید.
-[L7139] ⚪ تأیید غیرفعال‌سازی
-[L7140] ❌ انصراف
-[L7155] ✅ فروش فعال شد.
-[L7172] ✅ فروش غیرفعال شد.
-[L7203] 🟢 سرویس اشتراک سالم است
-[L7203] Subscription Service پنل پاسخ داد.
-[L7204] 🔗
-[L7204] آدرس
-[L7207] 🔴 سرویس اشتراک پاسخ نمی‌دهد
-[L7208] لینک‌های اشتراک کاربران کار نخواهند کرد.
+[L6322] ⚠️ غیرفعال کردن پشتیبانی
+[L6323] آیا مطمئنید؟ کاربران دیگر دکمهٔ «ارتباط با پشتیبانی» را نمی‌بینند.
+[L6324] 👤
+[L6324] آیدی فعلی
+[L6324] تنظیم نشده
+[L6325] هر وقت می‌توانید دوباره فعالش کنید.
+[L6327] ⚪ تأیید غیرفعال‌سازی
+[L6353] 🔎 جست‌وجو
+[L6353] نوع جست‌وجو را انتخاب کنید.
+[L6356] 👥 کاربر
+[L6357] 📦 سرویس / سفارش
+[L6365] ❌ عملیات لغو شد
+[L6365] هیچ تغییری اعمال نشد.
+[L6377] 🚪 خروج از پنل
+[L6378] از پنل مدیریت خارج شدید.
+[L6380] برای ورود دوباره از دستور /admin استفاده کنید.
+[L6415] 🧾 تراکنش‌های کاربر
+[L6416] فهرست تراکنش‌های {payUserName(u)}.
+[L6440] ✅ زبان تغییر کرد
+[L6440] زبان کاربر بروزرسانی شد.
+[L6441] 🌐
+[L6441] زبان جدید
+[L6441] فارسی
+[L6453] ✉️ ارسال پیام به کاربر
+[L6454] متن پیام برای {payUserName(u)} را ارسال کنید.
+[L6456] پیام با عنوان «پیام از مدیریت ApexNet» ارسال می‌شود.
+[L6469] ⚠️ عملیات ممکن نیست
+[L6470] این عملیات برای این کاربر قابل انجام نیست.
+[L6472] مسدودسازی مدیر سیستم امکان‌پذیر نیست.
+[L6482] ⚠️ مسدود کردن کاربر
+[L6483] آیا از مسدودسازی {payUserName(u)} مطمئن هستید؟
+[L6485] کاربر مسدود دیگر به ربات دسترسی نخواهد داشت.
+[L6487] 🚫 تأیید مسدودسازی
+[L6493] 🔓 رفع مسدودی کاربر
+[L6494] آیا از رفع مسدودی {payUserName(u)} مطمئن هستید؟
+[L6496] کاربر دوباره به ربات دسترسی خواهد داشت.
+[L6498] 🔓 تأیید رفع مسدودی
+[L6510] ⚠️ عملیات ممکن نیست
+[L6511] این عملیات برای این کاربر قابل انجام نیست.
+[L6513] مسدودسازی مدیر سیستم امکان‌پذیر نیست.
+[L6538] ⚠️ حساب مسدود شد
+[L6538] حساب ApexNet شما توسط مدیریت مسدود شد.
+[L6539] ✅ حساب فعال شد
+[L6539] حساب ApexNet شما دوباره فعال شد.
+[L6544] ✅ عملیات انجام شد
+[L6544] وضعیت کاربر بروزرسانی شد.
+[L6547] ⚪
+[L6547] 🟢
+[L6548] وضعیت جدید
+[L6549] مسدود
+[L6549] فعال
+[L6564] ➕ افزایش موجودی
+[L6564] ➖ کاهش موجودی
+[L6565] مبلغ را به تومان ارسال کنید.
+[L6566] 💵
+[L6566] نمونه
+[L6567] فقط عدد مثبت پذیرفته می‌شود؛ ارقام فارسی و عربی هم مجازند.
+[L6580] admin-adjust:{d}
+[L6581] Admin wallet credit
+[L6581] Admin wallet debit
+[L6588] ℹ️ عملیات تکراری
+[L6588] این عملیات قبلاً انجام شده است.
+[L6595] ⚠️ موجودی کافی نیست
+[L6596] موجودی کاربر برای این کاهش کافی نیست.
+[L6598] مبلغ کمتری وارد کنید.
+[L6613] 👛 موجودی کیف پول تغییر کرد
+[L6613] موجودی کیف پول شما توسط مدیریت بروزرسانی شد.
+[L6616] ➕
+[L6616] ➖
+[L6617] مبلغ افزایش
+[L6617] مبلغ کاهش
+[L6620] 👛
+[L6620] موجودی جدید
+[L6628] <b>🧾 رسید افزایش موجودی</b>
+[L6628] <b>🧾 رسید کاهش موجودی</b>
+[L6632] 👤
+[L6632] کاربر
+[L6632] <b>{payUserName(u)}</b>
+[L6633] 🆔
+[L6633] شناسه
+[L6634] 💵
+[L6634] مبلغ
+[L6635] 👛
+[L6635] موجودی قبل
+[L6636] 💎
+[L6636] موجودی بعد
+[L6636] <b>{money(r.after)}</b>
+[L6637] 🕒
+[L6637] زمان
+[L6637] ‏{JTIME.format(now)} | {JDATE.format(now)}
+[L6638] ✅
+[L6638] وضعیت
+[L6638] موفق
+[L6641] این تغییر در تاریخچه‌ی کاربر ثبت شد.
+[L6687] ⏳ در حال دریافت اطلاعات از 3X-UI
+[L6687] سرور {esc(x.srv.name)}
+[L6694] ⚠️ کلاینت پیدا نشد
+[L6695] کلاینت این سرویس در 3X-UI پیدا نشد.
+[L6697] ممکن است کلاینت از پنل حذف شده باشد.
+[L6708] 🔄 بروزرسانی
+[L6716] ✅ همگام‌سازی انجام شد
+[L6716] اطلاعات سرویس {code(x.s.publicId)} با 3X-UI همگام شد.
+[L6725] 🔗 وضعیت 3X-UI
+[L6725] وضعیت کلاینت سرویس {code(x.s.publicId)} در پنل.
+[L6727] 🟢
+[L6727] اتصال
+[L6727] برقرار
+[L6728] 📧
+[L6728] ایمیل کلاینت
+[L6729] 📡
+[L6730] 🟢
+[L6730] ⌛
+[L6730] وضعیت کلاینت
+[L6730] فعال
+[L6730] منقضی
+[L6753] ♻️ تمدید سرویس
+[L6754] مدت تمدید سرویس {code(s.publicId)} را انتخاب کنید.
+[L6756] تمدید توسط مدیر رایگان است.
+[L6760] ۷ روز
+[L6761] ۳۰ روز
+[L6764] ۶۰ روز
+[L6765] ۹۰ روز
+[L6779] ♻️ تأیید تمدید
+[L6780] لطفاً جزئیات را بررسی و تأیید کنید.
+[L6783] 🆔
+[L6783] سرویس
+[L6784] 📅
+[L6784] مدت تمدید
+[L6784] {fa(num(c))} روز
+[L6785] 💵
+[L6785] هزینه
+[L6785] رایگان (مدیر)
+[L6788] تمدید در 3X-UI و دیتابیس اعمال می‌شود.
+[L6790] ✅ تأیید تمدید
+[L6804] سرور این سرویس در دسترس نیست.
+[L6805] ⏳ در حال تمدید سرویس
+[L6805] لطفاً چند لحظه صبر کنید.
+[L6809] کلاینت در 3X-UI پیدا نشد یا اتصال برقرار نشد.
+[L6820] 3X-UI تغییر تاریخ را تأیید نکرد.
+[L6846] ✅ سرویس تمدید شد
+[L6846] تمدید با موفقیت انجام شد.
+[L6848] 🆔
+[L6848] سرویس
+[L6849] 📅
+[L6849] مدت تمدید
+[L6849] {fa(num(c))} روز
+[L6850] 📅
+[L6850] پایان جدید
+[L6866] ⚠️ توقف سرویس
+[L6867] آیا از توقف سرویس {code(s.publicId)} مطمئن هستید؟
+[L6869] کلاینت از 3X-UI حذف می‌شود و کاربر دسترسی نخواهد داشت.
+[L6871] 🚫 تأیید توقف
+[L6877] ⚠️ حذف سرویس
+[L6878] آیا از حذف سرویس {code(s.publicId)} مطمئن هستید؟
+[L6880] این عملیات غیرقابل بازگشت است.
+[L6882] 🗑️ تأیید حذف
+[L6891] ⏳ در حال حذف کلاینت از 3X-UI
+[L6891] لطفاً چند لحظه صبر کنید.
+[L6912] ✅ سرویس متوقف شد
+[L6912] سرویس {code(x.s.publicId)} متوقف و کلاینت آن حذف شد.
+[L6937] ✅ سرویس حذف شد
+[L6937] سرویس {code(x.s.publicId)} از ApexNet و 3X-UI حذف شد.
+[L6959] ⏳ در حال تست اتصال سرورها
+[L6959] لطفاً چند لحظه صبر کنید.
+[L6966] 🩺 سلامت سرورها
+[L6967] نتیجه تست اتصال زنده همه سرورها.
+[L6968] 🟢
+[L6968] 🔴
+[L6968] قطع
+[L6970] هنوز سروری ثبت نشده است.
+[L6972] سرورهای قطع را بررسی کنید.
+[L6973] همه سرورها متصل هستند.
+[L6987] ⏳ در حال همگام‌سازی سرورها
+[L6987] {fa(svcs.length)} سرویس فعال بررسی می‌شود.
+[L7018] ⚠️ همگام‌سازی سرورها انجام شد
+[L7018] ✅ همگام‌سازی سرورها انجام شد
+[L7019] مصرف سرویس‌های فعال از 3X-UI بروزرسانی شد.
+[L7020] ✅
+[L7020] موفق
+[L7020] ❌
+[L7020] ناموفق
+[L7022] برای سرویس‌های ناموفق، اتصال سرور را بررسی کنید.
+[L7023] همه سرویس‌ها با موفقیت همگام شدند.
+[L7039] 👤 کاربران سرور
+[L7040] کاربرانی که روی این سرور سرویس دارند.
+[L7041] 🔢
+[L7041] تعداد کل
+[L7043] برای مشاهده پروفایل روی نام کاربر بزنید.
+[L7044] هنوز کاربری روی این سرور سرویس ندارد.
+[L7068] 🔗 پنل 3X-UI
+[L7069] داده‌های زنده پنل سرور {esc(s.name)}.
+[L7071] برای بروزرسانی اطلاعات از دکمه همگام‌سازی استفاده کنید.
+[L7075] 📡 Inbounds
+[L7076] 👤 Clients
+[L7079] 📶 Traffic
+[L7080] 🧪 تست اتصال
+[L7096] ⏳ در حال تست اتصال
+[L7096] سرور {esc(s.name)}
+[L7103] ✅ اتصال سالم است
+[L7104] نتیجه تست اتصال سرور {esc(s.name)}.
+[L7105] 🟢
+[L7105] وضعیت
+[L7105] متصل
+[L7105] ⏱️
+[L7105] زمان پاسخ
+[L7106] سرور آماده استفاده است.
+[L7108] 🔄 همگام‌سازی
+[L7114] ❌ اتصال برقرار نشد
+[L7115] نتیجه تست اتصال سرور {esc(s.name)}.
+[L7116] 🔴
+[L7116] وضعیت
+[L7116] قطع
+[L7117] آدرس، نام کاربری و رمز پنل را بررسی کنید.
+[L7136] ⚠️ غیرفعال کردن فروش
+[L7137] آیا از غیرفعال کردن فروش روی سرور {esc(s.name)} {esc(s.flag)} مطمئنید؟
+[L7140] سرویس‌های فعلی این سرور تحت تأثیر قرار نمی‌گیرند؛ هر وقت می‌توانید دوباره فعالش کنید.
+[L7144] ⚪ تأیید غیرفعال‌سازی
+[L7145] ❌ انصراف
+[L7160] ✅ فروش فعال شد.
+[L7177] ✅ فروش غیرفعال شد.
+[L7208] 🟢 سرویس اشتراک سالم است
+[L7208] Subscription Service پنل پاسخ داد.
 [L7209] 🔗
 [L7209] آدرس
-[L7209] ⚠️
-[L7209] خطا
-[L7210] Subscription را در تنظیمات پنل فعال کنید و دامنه/پورت/مسیر را بررسی کنید.
-[L7224] ⚠️ لینک اشتراک ثبت نشده
-[L7224] برای این سرویس لینک اشتراک ذخیره نشده است.
-[L7232] <b>🔗 لینک اشتراک سرویس {esc(s.publicId)}</b>
+[L7212] 🔴 سرویس اشتراک پاسخ نمی‌دهد
+[L7213] لینک‌های اشتراک کاربران کار نخواهند کرد.
+[L7214] 🔗
+[L7214] آدرس
+[L7214] ⚠️
+[L7214] خطا
+[L7215] Subscription را در تنظیمات پنل فعال کنید و دامنه/پورت/مسیر را بررسی کنید.
+[L7229] ⚠️ لینک اشتراک ثبت نشده
+[L7229] برای این سرویس لینک اشتراک ذخیره نشده است.
+[L7237] <b>🔗 لینک اشتراک سرویس {esc(s.publicId)}</b>
 
 <code>{esc(s.subscriptionLink)}</code>
 
 💡 برای کپی، روی لینک بزنید و در برنامه به‌عنوان Subscription‏ اضافه کنید.
-[L7243] ✅ ارسال شد
-[L7243] لینک و QR اشتراک برای کاربر ارسال شد.
-[L7250] ❌ ارسال ناموفق بود
-[L7251] پیام به کاربر نرسید.
-[L7253] ممکن است کاربر ربات را مسدود کرده باشد.
-[L7282] ⚠️ این سرور سرویس ثبت‌شده دارد و حذف نمی‌شود.
-[L7291] <b>🗑 حذف سرور</b>
-[L7292] آیا از حذف سرور {esc(s.name)} {esc(s.flag)} مطمئنید؟
+[L7248] ✅ ارسال شد
+[L7248] لینک و QR اشتراک برای کاربر ارسال شد.
+[L7255] ❌ ارسال ناموفق بود
+[L7256] پیام به کاربر نرسید.
+[L7258] ممکن است کاربر ربات را مسدود کرده باشد.
+[L7287] ⚠️ این سرور سرویس ثبت‌شده دارد و حذف نمی‌شود.
+[L7296] <b>🗑 حذف سرور</b>
+[L7297] آیا از حذف سرور {esc(s.name)} {esc(s.flag)} مطمئنید؟
 این عمل قابل بازگشت نیست.
-[L7295] ✅ بله، حذف شود
-[L7296] ❌ خیر
-[L7310] ✅ سرور حذف شد.
-[L7310] ↩️ بازگشت
-[L7316] 🔄 در حال بروزرسانی...
-[L7339] 🧮 فیلتر نوع
-[L7340] گروه تراکنش‌ها را انتخاب کنید.
-[L7342] برای جستجوی دقیق‌تر، وضعیت مورد نظر را انتخاب کنید.
-[L7346] {KEEP_ROW}✅ موفق
-[L7347] ❌ ناموفق
-[L7349] {KEEP_ROW}⏳ در انتظار
-[L7364] 🧾 تراکنش‌ها
-[L7365] فهرست همه‌ی تراکنش‌های مالی کاربران.
-[L7402] ⚠️ لغو سفارش
-[L7403] آیا از لغو این سفارش مطمئن هستید؟
-[L7406] 🆔
-[L7406] سفارش
-[L7407] 💵
-[L7407] مبلغ برگشتی
-[L7410] مبلغ به کیف پول کاربر برمی‌گردد.
-[L7412] 🚫 تأیید لغو سفارش
-[L7422] ℹ️ سفارش پیدا نشد
-[L7422] سفارش مورد نظر در سیستم وجود ندارد.
-[L7428] ℹ️ عملیات تکراری
-[L7428] این سفارش دیگر در حال پردازش نیست.
-[L7449] refund failed
-[L7456] ↩️ سفارش لغو شد
-[L7456] سفارش شما لغو و مبلغ آن به کیف پول شما برگردانده شد.
-[L7457] 💵
-[L7457] مبلغ
-[L7462] ✅ سفارش لغو شد
-[L7462] سفارش لغو و مبلغ به کیف پول کاربر برگردانده شد.
-[L7463] 💵
-[L7463] مبلغ
-[L7512] <b>✍️ پاسخ به درخواست {t.publicId}</b>
+[L7300] ✅ بله، حذف شود
+[L7301] ❌ خیر
+[L7315] ✅ سرور حذف شد.
+[L7315] ↩️ بازگشت
+[L7321] 🔄 در حال بروزرسانی...
+[L7344] 🧮 فیلتر نوع
+[L7345] گروه تراکنش‌ها را انتخاب کنید.
+[L7347] برای جستجوی دقیق‌تر، وضعیت مورد نظر را انتخاب کنید.
+[L7351] {KEEP_ROW}✅ موفق
+[L7352] ❌ ناموفق
+[L7354] {KEEP_ROW}⏳ در انتظار
+[L7369] 🧾 تراکنش‌ها
+[L7370] فهرست همه‌ی تراکنش‌های مالی کاربران.
+[L7407] ⚠️ لغو سفارش
+[L7408] آیا از لغو این سفارش مطمئن هستید؟
+[L7411] 🆔
+[L7411] سفارش
+[L7412] 💵
+[L7412] مبلغ برگشتی
+[L7415] مبلغ به کیف پول کاربر برمی‌گردد.
+[L7417] 🚫 تأیید لغو سفارش
+[L7427] ℹ️ سفارش پیدا نشد
+[L7427] سفارش مورد نظر در سیستم وجود ندارد.
+[L7433] ℹ️ عملیات تکراری
+[L7433] این سفارش دیگر در حال پردازش نیست.
+[L7454] refund failed
+[L7461] ↩️ سفارش لغو شد
+[L7461] سفارش شما لغو و مبلغ آن به کیف پول شما برگردانده شد.
+[L7462] 💵
+[L7462] مبلغ
+[L7467] ✅ سفارش لغو شد
+[L7467] سفارش لغو و مبلغ به کیف پول کاربر برگردانده شد.
+[L7468] 💵
+[L7468] مبلغ
+[L7517] <b>✍️ پاسخ به درخواست {t.publicId}</b>
 
 متن پاسخ را ارسال کنید.
-[L7513] ❌ انصراف
-[L7527] 📝 یادداشت داخلی
-[L7528] یادداشت را بنویسید. کاربر آن را نمی‌بیند.
-[L7530] یادداشت در تاریخچه‌ی درخواست ذخیره می‌شود.
-[L7532] ❌ انصراف
-[L7545] {tkE(status)} {tkL(status)}
-[L7549] ✏️ تغییر وضعیت
-[L7550] وضعیت جدید درخواست را انتخاب کنید.
-[L7551] وضعیت فعلی
-[L7552] با «حل‌شده»، پیام اطلاع‌رسانی برای کاربر ارسال می‌شود.
-[L7576] {prioE(priority)} {prioL(priority)}
-[L7582] ⚡ اولویت درخواست
-[L7583] اولویت جدید را انتخاب کنید.
-[L7586] ⚡
-[L7586] اولویت فعلی
-[L7586] {prioE(t.priority)} {esc(prioL(t.priority))}
-[L7588] اولویت فقط برای مدیریت است و کاربر آن را نمی‌بیند.
-[L7617] ✅ <b>درخواست {row.public_id} حل شد</b>
+[L7518] ❌ انصراف
+[L7532] 📝 یادداشت داخلی
+[L7533] یادداشت را بنویسید. کاربر آن را نمی‌بیند.
+[L7535] یادداشت در تاریخچه‌ی درخواست ذخیره می‌شود.
+[L7537] ❌ انصراف
+[L7550] {tkE(status)} {tkL(status)}
+[L7554] ✏️ تغییر وضعیت
+[L7555] وضعیت جدید درخواست را انتخاب کنید.
+[L7556] وضعیت فعلی
+[L7557] با «حل‌شده»، پیام اطلاع‌رسانی برای کاربر ارسال می‌شود.
+[L7581] {prioE(priority)} {prioL(priority)}
+[L7587] ⚡ اولویت درخواست
+[L7588] اولویت جدید را انتخاب کنید.
+[L7591] ⚡
+[L7591] اولویت فعلی
+[L7591] {prioE(t.priority)} {esc(prioL(t.priority))}
+[L7593] اولویت فقط برای مدیریت است و کاربر آن را نمی‌بیند.
+[L7622] ✅ <b>درخواست {row.public_id} حل شد</b>
 
 اگر مشکل دیگری دارید، یک درخواست جدید ثبت کنید.
-[L7618] 🆕 درخواست جدید
-[L7635] 📋 وضعیت درخواست پشتیبانی
-[L7636] وضعیت درخواست شما تغییر کرد.
-[L7639] 📌
-[L7639] نوع مشکل
-[L7640] وضعیت جدید
-[L7643] برای پیگیری از «💬 پشتیبانی» استفاده کنید.
-[L7649] <b>✅ وضعیت تغییر کرد</b>
+[L7623] 🆕 درخواست جدید
+[L7640] 📋 وضعیت درخواست پشتیبانی
+[L7641] وضعیت درخواست شما تغییر کرد.
+[L7644] 📌
+[L7644] نوع مشکل
+[L7645] وضعیت جدید
+[L7648] برای پیگیری از «💬 پشتیبانی» استفاده کنید.
+[L7654] <b>✅ وضعیت تغییر کرد</b>
 
 🎫 درخواست: <code>{row.public_id}</code>
 📌 وضعیت جدید: {tkE(c ?? "")} {esc(tkL(c ?? ""))}
-[L7673] ✅ تغییر ذخیره شد
-[L7674] اولویت درخواست به‌روزرسانی شد.
-[L7677] ⚡
-[L7677] اولویت جدید
-[L7677] {prioE(c ?? "")} {esc(prioL(c ?? ""))}
-[L7679] می‌توانید درخواست را دوباره بررسی کنید.
-[L7715] ✅ سرور تست تغییر کرد
-[L7716] 🌍
-[L7716] سرور جدید
-[L7716] {esc(s.location)} {s.flag}
-[L7730] ⚠️ غیرفعال کردن تست رایگان
-[L7731] آیا مطمئنید؟ کاربران جدید دیگر تست رایگان نمی‌بینند.
-[L7733] هر وقت می‌توانید دوباره فعالش کنید.
-[L7735] ⚪ تأیید غیرفعال‌سازی
-[L7744] ✅ وضعیت تست رایگان تغییر کرد
-[L7745] 🟢 وضعیت جدید: فعال
-[L7745] ⚪ وضعیت جدید: غیرفعال
-[L7757] ✅ وضعیت تست رایگان تغییر کرد
-[L7758] 🟢 وضعیت جدید: فعال
-[L7758] ⚪ وضعیت جدید: غیرفعال
-[L7767] ✏️ ویرایش حجم و مدت تست
-[L7767] مقادیر جدید را در ۲ خط ارسال کنید.
-[L7768] 1️⃣ حجم تست (گیگابایت، مثلاً 0.2 برای ۲۰۰ مگابایت): 0.2
-[L7768] 2️⃣ مدت اعتبار (روز): 1
-[L7776] 🖼️ تغییر تصویر
-[L7776] تصویر جدید پیام تشکر را ارسال کنید.
-[L7777] 🖼️
-[L7777] تصویر فعلی
-[L7777] تنظیم شده
-[L7777] تنظیم نشده
-[L7783] یا تصویر فعلی را حذف کنید:
-[L7784] 🗑️ حذف تصویر
-[L7792] ✅ تصویر حذف شد
-[L7792] پیام تشکر از این پس فقط متنی ارسال می‌شود.
-[L7801] 📝 ویرایش متن
-[L7802] متن جدید پیام تشکر را ارسال کنید (حداکثر {fa(t.imageFileId ? CAPTION_LIMIT : TEXT_LIMIT)} کاراکتر).
-[L7803] متن فعلی:
+[L7678] ✅ تغییر ذخیره شد
+[L7679] اولویت درخواست به‌روزرسانی شد.
+[L7682] ⚡
+[L7682] اولویت جدید
+[L7682] {prioE(c ?? "")} {esc(prioL(c ?? ""))}
+[L7684] می‌توانید درخواست را دوباره بررسی کنید.
+[L7720] ✅ سرور تست تغییر کرد
+[L7721] 🌍
+[L7721] سرور جدید
+[L7721] {esc(s.location)} {s.flag}
+[L7735] ⚠️ غیرفعال کردن تست رایگان
+[L7736] آیا مطمئنید؟ کاربران جدید دیگر تست رایگان نمی‌بینند.
+[L7738] هر وقت می‌توانید دوباره فعالش کنید.
+[L7740] ⚪ تأیید غیرفعال‌سازی
+[L7749] ✅ وضعیت تست رایگان تغییر کرد
+[L7750] 🟢 وضعیت جدید: فعال
+[L7750] ⚪ وضعیت جدید: غیرفعال
+[L7762] ✅ وضعیت تست رایگان تغییر کرد
+[L7763] 🟢 وضعیت جدید: فعال
+[L7763] ⚪ وضعیت جدید: غیرفعال
+[L7772] ✏️ ویرایش حجم و مدت تست
+[L7772] مقادیر جدید را در ۲ خط ارسال کنید.
+[L7773] 1️⃣ حجم تست (گیگابایت، مثلاً 0.2 برای ۲۰۰ مگابایت): 0.2
+[L7773] 2️⃣ مدت اعتبار (روز): 1
+[L7781] 🖼️ تغییر تصویر
+[L7781] تصویر جدید پیام تشکر را ارسال کنید.
+[L7782] 🖼️
+[L7782] تصویر فعلی
+[L7782] تنظیم شده
+[L7782] تنظیم نشده
+[L7788] یا تصویر فعلی را حذف کنید:
+[L7789] 🗑️ حذف تصویر
+[L7797] ✅ تصویر حذف شد
+[L7797] پیام تشکر از این پس فقط متنی ارسال می‌شود.
+[L7806] 📝 ویرایش متن
+[L7807] متن جدید پیام تشکر را ارسال کنید (حداکثر {fa(t.imageFileId ? CAPTION_LIMIT : TEXT_LIMIT)} کاراکتر).
+[L7808] متن فعلی:
 {esc(t.text.slice(0, 1500)) || "—"}
-[L7804] برای پررنگ کردن از **متن** استفاده کنید.
-[L7814] ℹ️ متن تنظیم نشده
-[L7814] ابتدا متن پیام را وارد کنید.
-[L7831] ⚠️ غیرفعال کردن پیام تشکر
-[L7832] آیا مطمئنید؟ کاربران دیگر پیام تشکر بعد از خرید را نمی‌بینند.
-[L7834] هر وقت می‌توانید دوباره فعالش کنید.
-[L7836] ⚪ تأیید غیرفعال‌سازی
-[L7859] 👤 انتخاب مخاطب
-[L7859] اعلان برای چه گروهی ارسال شود؟
-[L7861] 👤
-[L7861] همه کاربران
-[L7862] 📦
-[L7862] دارای سرویس
-[L7863] ⚪
-[L7863] بدون سرویس
-[L7867] 👤 همه کاربران
-[L7869] 📦 دارای سرویس
-[L7870] ⚪ بدون سرویس
-[L7882] 📝 متن اعلان
-[L7883] متن اعلان را ارسال کنید.
-[L7884] 👤
-[L7884] گروه
-[L7885] حداکثر ۳٬۰۰۰ کاراکتر مجاز است.
-[L7896] ℹ️ عملیات تکراری
-[L7896] این اعلان قبلاً ارسال شده یا پیش‌نویس آن پیدا نشد.
-[L7900] 📢 اطلاعیه ApexNet
-[L7937] ✅ ارسال اعلان پایان یافت
-[L7938] گزارش نهایی ارسال:
-[L7939] ✅
-[L7939] موفق
-[L7939] ❌
-[L7939] ناموفق
-[L7941] ارسال ناموفق معمولاً برای کاربرانی است که ربات را مسدود کرده‌اند.
-[L7942] اعلان به همه مخاطبان رسید.
-[L7954] ℹ️ متن دیگر در دسترس نیست
-[L7954] این پیش‌نمایش منقضی شده؛ دوباره اعلان را بسازید.
-[L7958] 📝 متن کامل اعلان
-[L7973] 📊 گزارش ارسال
-[L7974] آخرین اعلان‌های ارسال‌شده.
-[L7978] 📅
-[L7980] ✅ {fa(Number(r.details?.sent ?? 0))} · ❌ {fa(Number(r.details?.failed ?? 0))}
-[L7984] هنوز اعلانی ارسال نشده است.
-[L7999] ابتدا مبلغ پاداش را تعیین کنید.
-[L8008] ⚠️ غیرفعال کردن برنامه دعوت
-[L8009] آیا مطمئنید؟ دعوت‌های جدید دیگر پاداشی نمی‌گیرند.
-[L8011] هر وقت می‌توانید دوباره فعالش کنید.
-[L8013] ⚪ تأیید غیرفعال‌سازی
-[L8050] 👤 دعوت‌کنندگان
-[L8051] فهرست دعوت‌کنندگان بر اساس تعداد دعوت.
-[L8054] برای مشاهده پروفایل روی نام دعوت‌کننده بزنید.
-[L8055] هنوز دعوتی ثبت نشده است.
-[L8059] 👤 {esc(nm.get(id) ?? "#" + id)}: {fa(cnt)} دعوت
-[L8092] 💵 پاداش‌ها
-[L8093] آخرین پاداش‌های پرداخت‌شده.
-[L8096] 🔢
-[L8096] تعداد کل
-[L8097] 💰
-[L8097] مجموع
-[L8098] 📄
-[L8098] صفحه
-[L8098] {fa(page + 1)} از {fa(pages(all.length))}
-[L8102] هر ردیف دعوت‌کننده و دوست دعوت‌شده را نشان می‌دهد.
-[L8103] هنوز پاداشی پرداخت نشده است.
-[L8108] ✅ {first(r.referrer_user_id)} ← {first(r.referred_user_id)} · {fa(Number(r.reward_amount_toman ?? 0))}
+[L7809] برای پررنگ کردن از **متن** استفاده کنید.
+[L7819] ℹ️ متن تنظیم نشده
+[L7819] ابتدا متن پیام را وارد کنید.
+[L7836] ⚠️ غیرفعال کردن پیام تشکر
+[L7837] آیا مطمئنید؟ کاربران دیگر پیام تشکر بعد از خرید را نمی‌بینند.
+[L7839] هر وقت می‌توانید دوباره فعالش کنید.
+[L7841] ⚪ تأیید غیرفعال‌سازی
+[L7864] 👤 انتخاب مخاطب
+[L7864] اعلان برای چه گروهی ارسال شود؟
+[L7866] 👤
+[L7866] همه کاربران
+[L7867] 📦
+[L7867] دارای سرویس
+[L7868] ⚪
+[L7868] بدون سرویس
+[L7872] 👤 همه کاربران
+[L7874] 📦 دارای سرویس
+[L7875] ⚪ بدون سرویس
+[L7887] 📝 متن اعلان
+[L7888] متن اعلان را ارسال کنید.
+[L7889] 👤
+[L7889] گروه
+[L7890] حداکثر ۳٬۰۰۰ کاراکتر مجاز است.
+[L7901] ℹ️ عملیات تکراری
+[L7901] این اعلان قبلاً ارسال شده یا پیش‌نویس آن پیدا نشد.
+[L7905] 📢 اطلاعیه ApexNet
+[L7942] ✅ ارسال اعلان پایان یافت
+[L7943] گزارش نهایی ارسال:
+[L7944] ✅
+[L7944] موفق
+[L7944] ❌
+[L7944] ناموفق
+[L7946] ارسال ناموفق معمولاً برای کاربرانی است که ربات را مسدود کرده‌اند.
+[L7947] اعلان به همه مخاطبان رسید.
+[L7959] ℹ️ متن دیگر در دسترس نیست
+[L7959] این پیش‌نمایش منقضی شده؛ دوباره اعلان را بسازید.
+[L7963] 📝 متن کامل اعلان
+[L7978] 📊 گزارش ارسال
+[L7979] آخرین اعلان‌های ارسال‌شده.
+[L7983] 📅
+[L7985] ✅ {fa(Number(r.details?.sent ?? 0))} · ❌ {fa(Number(r.details?.failed ?? 0))}
+[L7989] هنوز اعلانی ارسال نشده است.
+[L8004] ابتدا مبلغ پاداش را تعیین کنید.
+[L8013] ⚠️ غیرفعال کردن برنامه دعوت
+[L8014] آیا مطمئنید؟ دعوت‌های جدید دیگر پاداشی نمی‌گیرند.
+[L8016] هر وقت می‌توانید دوباره فعالش کنید.
+[L8018] ⚪ تأیید غیرفعال‌سازی
+[L8055] 👤 دعوت‌کنندگان
+[L8056] فهرست دعوت‌کنندگان بر اساس تعداد دعوت.
+[L8059] برای مشاهده پروفایل روی نام دعوت‌کننده بزنید.
+[L8060] هنوز دعوتی ثبت نشده است.
+[L8064] 👤 {esc(nm.get(id) ?? "#" + id)}: {fa(cnt)} دعوت
+[L8097] 💵 پاداش‌ها
+[L8098] آخرین پاداش‌های پرداخت‌شده.
+[L8101] 🔢
+[L8101] تعداد کل
+[L8102] 💰
+[L8102] مجموع
+[L8103] 📄
+[L8103] صفحه
+[L8103] {fa(page + 1)} از {fa(pages(all.length))}
+[L8107] هر ردیف دعوت‌کننده و دوست دعوت‌شده را نشان می‌دهد.
+[L8108] هنوز پاداشی پرداخت نشده است.
+[L8113] ✅ {first(r.referrer_user_id)} ← {first(r.referred_user_id)} · {fa(Number(r.reward_amount_toman ?? 0))}
 ```
 
 **Buttons:**
@@ -7328,8 +7331,8 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L6796] ❌ تمدید انجام نشد
-[L6796] بعد از بررسی وضعیت پنل دوباره تلاش کنید.
+[L6801] ❌ تمدید انجام نشد
+[L6801] بعد از بررسی وضعیت پنل دوباره تلاش کنید.
 ```
 
 **Buttons:**
@@ -7341,181 +7344,181 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L7906] 📢 در حال ارسال اعلان
-[L7906] لطفاً تا پایان ارسال منتظر بمانید.
-[L7908] 🔢
-[L7908] ارسال‌شده
-[L7908] {fa(ok + fail)} از {fa(ids.length)}
-[L7910] ⏳
-[L7911] پیشرفت
-[L7912] {fa(ids.length ? Math.floor(((ok + fail) / ids.length) * 100) : 100)}٪
+[L7911] 📢 در حال ارسال اعلان
+[L7911] لطفاً تا پایان ارسال منتظر بمانید.
+[L7913] 🔢
+[L7913] ارسال‌شده
+[L7913] {fa(ok + fail)} از {fa(ids.length)}
+[L7915] ⏳
+[L7916] پیشرفت
+[L7917] {fa(ids.length ? Math.floor(((ok + fail) / ids.length) * 100) : 100)}٪
 ```
 
 #### handleAdminText()
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L8150] ↩️ بازگشت
-[L8169] ⌛ زمان عملیات تمام شد
-[L8170] دوباره از ثبت کارت شروع کنید.
-[L8172] از دکمهٔ «➕ ثبت کارت» دوباره شروع کنید.
-[L8175] ⌛ زمان عملیات تمام شد
-[L8176] مهلت ورود اطلاعات به پایان رسید.
-[L8178] دوباره از منو شروع کنید.
-[L8180] ➕ ثبت کارت
-[L8206] c{from}-{to}
-[L8211] ⚠️ بازه نامعتبر
-[L8212] دو تاریخ معتبر شمسی بفرستید؛ پایان نباید قبل از شروع باشد.
-[L8214] مثال: ۱۴۰۵/۰۹/۰۱ و در خط بعد ۱۴۰۵/۰۹/۱۲
-[L8256] ✅ مبلغ پاداش بروزرسانی شد
-[L8256] 💵
-[L8256] مبلغ جدید
-[L8264] {KEEP_ROW}🔎 جستجوی دوباره
-[L8277] 🔎 تراکنش پیدا شد
-[L8279] 🆔
-[L8279] شناسه
-[L8280] برای دیدن جزئیات روی دکمه بزنید.
-[L8282] 🧾 جزئیات تراکنش
-[L8294] 🔎 کاربر پیدا شد
-[L8296] 🔢
-[L8296] آیدی
-[L8297] تراکنش‌های این کاربر را ببینید.
-[L8299] 🧾 تراکنش‌های کاربر
-[L8319] 🔎 جستجوی دوباره
-[L8325] ℹ️ کاربری پیدا نشد
-[L8326] کاربری با این مشخصات پیدا نشد.
-[L8328] مشخصات را بررسی کنید و دوباره جستجو کنید.
-[L8337] 🔎 نتایج جستجو
-[L8338] کاربران مطابق با مشخصات شما:
-[L8339] 🔢
-[L8339] تعداد
-[L8342] برای ورود به کیف پول روی نام کاربر بزنید.
-[L8343] برای مشاهده پروفایل روی نام کاربر بزنید.
-[L8349] {u.firstName}{u.lastName ? " " + u.lastName : ""}
-[L8372] 🔎 جستجوی دوباره
-[L8377] ℹ️ موردی پیدا نشد
-[L8378] موردی با این شناسه پیدا نشد.
-[L8380] شناسه را بررسی کنید و دوباره جستجو کنید.
-[L8388] 🔎 نتایج جستجو
-[L8389] موارد مطابق با شناسه‌ی شما:
-[L8390] 🔢
-[L8390] تعداد
-[L8391] برای مشاهده جزئیات روی هر مورد بزنید.
-[L8424] 🔎 جستجوی دوباره
-[L8429] ℹ️ سرویسی پیدا نشد
-[L8430] سرویسی با این مشخصات پیدا نشد.
-[L8432] مشخصات را بررسی کنید و دوباره جستجو کنید.
-[L8442] 🔎 نتایج جستجو
-[L8443] سرویس‌های مطابق با مشخصات شما:
-[L8444] 🔢
-[L8444] تعداد
-[L8445] برای مشاهده جزئیات روی هر سرویس بزنید.
-[L8460] ⚠️ مبلغ نامعتبر است
-[L8460] فقط عدد مثبت ارسال کنید.
-[L8460] 💵
-[L8460] نمونه
-[L8476] ⚠️ موجودی کافی نیست
-[L8477] موجودی کاربر برای این کاهش کافی نیست.
-[L8479] مبلغ کمتری وارد کنید.
-[L8491] 👛 تأیید اصلاح موجودی
-[L8492] لطفاً جزئیات عملیات را بررسی و تأیید کنید.
-[L8495] 👤
-[L8495] کاربر
-[L8496] ➕
-[L8496] ➖
-[L8496] نوع عملیات
-[L8496] افزایش
-[L8496] کاهش
-[L8497] 💵
-[L8497] مبلغ
-[L8498] 👛
-[L8498] موجودی فعلی
-[L8499] 👛
-[L8499] موجودی پس از عملیات
-[L8502] پس از تأیید، عملیات قابل بازگشت نیست.
-[L8504] ✅ تأیید و اعمال
-[L8518] ✉️ پیام از مدیریت ApexNet
-[L8522] ✅ پیام ارسال شد
-[L8522] پیام شما با موفقیت به کاربر رسید.
-[L8527] ❌ ارسال پیام ناموفق بود
-[L8528] پیام به کاربر نرسید.
-[L8530] ممکن است کاربر ربات را مسدود کرده باشد.
-[L8543] ⚠️ پیام نامعتبر است.
+[L8155] ↩️ بازگشت
+[L8174] ⌛ زمان عملیات تمام شد
+[L8175] دوباره از ثبت کارت شروع کنید.
+[L8177] از دکمهٔ «➕ ثبت کارت» دوباره شروع کنید.
+[L8180] ⌛ زمان عملیات تمام شد
+[L8181] مهلت ورود اطلاعات به پایان رسید.
+[L8183] دوباره از منو شروع کنید.
+[L8185] ➕ ثبت کارت
+[L8211] c{from}-{to}
+[L8216] ⚠️ بازه نامعتبر
+[L8217] دو تاریخ معتبر شمسی بفرستید؛ پایان نباید قبل از شروع باشد.
+[L8219] مثال: ۱۴۰۵/۰۹/۰۱ و در خط بعد ۱۴۰۵/۰۹/۱۲
+[L8261] ✅ مبلغ پاداش بروزرسانی شد
+[L8261] 💵
+[L8261] مبلغ جدید
+[L8269] {KEEP_ROW}🔎 جستجوی دوباره
+[L8282] 🔎 تراکنش پیدا شد
+[L8284] 🆔
+[L8284] شناسه
+[L8285] برای دیدن جزئیات روی دکمه بزنید.
+[L8287] 🧾 جزئیات تراکنش
+[L8299] 🔎 کاربر پیدا شد
+[L8301] 🔢
+[L8301] آیدی
+[L8302] تراکنش‌های این کاربر را ببینید.
+[L8304] 🧾 تراکنش‌های کاربر
+[L8324] 🔎 جستجوی دوباره
+[L8330] ℹ️ کاربری پیدا نشد
+[L8331] کاربری با این مشخصات پیدا نشد.
+[L8333] مشخصات را بررسی کنید و دوباره جستجو کنید.
+[L8342] 🔎 نتایج جستجو
+[L8343] کاربران مطابق با مشخصات شما:
+[L8344] 🔢
+[L8344] تعداد
+[L8347] برای ورود به کیف پول روی نام کاربر بزنید.
+[L8348] برای مشاهده پروفایل روی نام کاربر بزنید.
+[L8354] {u.firstName}{u.lastName ? " " + u.lastName : ""}
+[L8377] 🔎 جستجوی دوباره
+[L8382] ℹ️ موردی پیدا نشد
+[L8383] موردی با این شناسه پیدا نشد.
+[L8385] شناسه را بررسی کنید و دوباره جستجو کنید.
+[L8393] 🔎 نتایج جستجو
+[L8394] موارد مطابق با شناسه‌ی شما:
+[L8395] 🔢
+[L8395] تعداد
+[L8396] برای مشاهده جزئیات روی هر مورد بزنید.
+[L8429] 🔎 جستجوی دوباره
+[L8434] ℹ️ سرویسی پیدا نشد
+[L8435] سرویسی با این مشخصات پیدا نشد.
+[L8437] مشخصات را بررسی کنید و دوباره جستجو کنید.
+[L8447] 🔎 نتایج جستجو
+[L8448] سرویس‌های مطابق با مشخصات شما:
+[L8449] 🔢
+[L8449] تعداد
+[L8450] برای مشاهده جزئیات روی هر سرویس بزنید.
+[L8465] ⚠️ مبلغ نامعتبر است
+[L8465] فقط عدد مثبت ارسال کنید.
+[L8465] 💵
+[L8465] نمونه
+[L8481] ⚠️ موجودی کافی نیست
+[L8482] موجودی کاربر برای این کاهش کافی نیست.
+[L8484] مبلغ کمتری وارد کنید.
+[L8496] 👛 تأیید اصلاح موجودی
+[L8497] لطفاً جزئیات عملیات را بررسی و تأیید کنید.
+[L8500] 👤
+[L8500] کاربر
+[L8501] ➕
+[L8501] ➖
+[L8501] نوع عملیات
+[L8501] افزایش
+[L8501] کاهش
+[L8502] 💵
+[L8502] مبلغ
+[L8503] 👛
+[L8503] موجودی فعلی
+[L8504] 👛
+[L8504] موجودی پس از عملیات
+[L8507] پس از تأیید، عملیات قابل بازگشت نیست.
+[L8509] ✅ تأیید و اعمال
+[L8523] ✉️ پیام از مدیریت ApexNet
+[L8527] ✅ پیام ارسال شد
+[L8527] پیام شما با موفقیت به کاربر رسید.
+[L8532] ❌ ارسال پیام ناموفق بود
+[L8533] پیام به کاربر نرسید.
+[L8535] ممکن است کاربر ربات را مسدود کرده باشد.
+[L8548] ⚠️ پیام نامعتبر است.
 لطفاً متن پاسخ را ارسال کنید.
-[L8544] ❌ انصراف
-[L8559] <b>💬 پاسخ پشتیبانی</b>
+[L8549] ❌ انصراف
+[L8564] <b>💬 پاسخ پشتیبانی</b>
 
 🎫 درخواست: <code>{t.publicId}</code>
 
 {esc(body)}
-[L8564] ✍️ ارسال پیام جدید
-[L8565] ✅ مشکلم حل شد
-[L8578] ⚠️ ارسال به کاربر ممکن نشد
-[L8579] کاربر ربات را مسدود کرده است یا پیام قابل ارسال نیست.
-[L8581] پاسخ ذخیره نشد؛ بعداً دوباره تلاش کنید.
-[L8601] <b>✅ پاسخ ارسال شد</b>
+[L8569] ✍️ ارسال پیام جدید
+[L8570] ✅ مشکلم حل شد
+[L8583] ⚠️ ارسال به کاربر ممکن نشد
+[L8584] کاربر ربات را مسدود کرده است یا پیام قابل ارسال نیست.
+[L8586] پاسخ ذخیره نشد؛ بعداً دوباره تلاش کنید.
+[L8606] <b>✅ پاسخ ارسال شد</b>
 
 🎫 درخواست: <code>{t.publicId}</code>
 👤 کاربر: <b>{payUserName(u)}</b>
 🕒 زمان: {tWhen(new Date())}
 📌 وضعیت جدید: 🕐 منتظر کاربر
-[L8602] 🎫 مشاهده درخواست
-[L8614] ⚠️ یادداشت خالی است
-[L8614] ⚠️ پاسخ خالی است
-[L8615] لطفاً متن یادداشت را بنویسید.
-[L8615] لطفاً متن پاسخ را بنویسید.
-[L8617] فقط متن ارسال کنید.
-[L8619] ❌ انصراف
-[L8633] ✅ یادداشت ذخیره شد
-[L8634] یادداشت فقط برای مدیران قابل مشاهده است.
-[L8636] می‌توانید به درخواست برگردید.
-[L8647] ⚠️ متن بیش از حد طولانی است
-[L8648] حداکثر ۳٬۰۰۰ کاراکتر مجاز است.
-[L8650] متن را کوتاه‌تر کنید.
-[L8664] 📢 پیش‌نمایش اعلان
-[L8665] لطفاً متن و مخاطبان را بررسی و تأیید کنید.
-[L8668] 👤
-[L8668] مخاطب
-[L8669] 🔢
-[L8669] تعداد دریافت‌کنندگان
-[L8670] 📝
-[L8670] متن اعلان
-[L8673] پس از تأیید، ارسال قابل توقف نیست.
-[L8676] ✅ تأیید و ارسال
-[L8685] ℹ️ منتظر تأیید
-[L8685] برای ادامه از دکمه «✅ تأیید و ارسال» یا «❌ انصراف» استفاده کنید.
-[L8694] ⚠️ قیمت نامعتبر است
-[L8694] فقط عدد مثبت ارسال کنید.
-[L8694] 💵
-[L8694] نمونه
-[L8715] ✅ قیمت بروزرسانی شد
-[L8715] قیمت جدید اعمال شد.
-[L8716] 💵
-[L8716] قیمت جدید
-[L8743] ⚠️ مقادیر نامعتبر است
-[L8743] حجم باید عددی بزرگ‌تر از صفر و مدت یک عدد صحیح مثبت باشد.
-[L8753] ✅ تنظیمات تست بروزرسانی شد
-[L8754] 📦
-[L8754] حجم جدید
-[L8754] 📅
-[L8754] مدت جدید
-[L8754] {fa(days)} روز
-[L8761] ⚠️ تصویر ارسال نشد
-[L8761] لطفاً یک تصویر ارسال کنید.
-[L8771] ⚠️ متن بیش از حد طولانی است
-[L8773] وقتی تصویر فعال است، حداکثر {fa(CAPTION_LIMIT)} کاراکتر مجاز است.
-[L8774] حداکثر {fa(TEXT_LIMIT)} کاراکتر مجاز است.
-[L8777] متن را کوتاه‌تر کنید یا تصویر را حذف کنید.
-[L8777] متن را کوتاه‌تر کنید.
-[L8787] ✅ متن بروزرسانی شد
-[L8787] متن پیام تشکر تغییر کرد.
-[L8810] تعداد خطوط باید دقیقاً ۴ باشد.
-[L8842] ✅ تنظیمات اشتراک ذخیره شد
-[L8843] لینک‌های جدید با تنظیمات ثبت‌شده ساخته می‌شوند.
-[L8844] 🔗
-[L8844] اشتراک
-[L8844] ثبت شده ✅
-[L8847] Subscription را در پنل فعال کنید؛ تا آن زمان لینک کاربران کار نمی‌کند.
+[L8607] 🎫 مشاهده درخواست
+[L8619] ⚠️ یادداشت خالی است
+[L8619] ⚠️ پاسخ خالی است
+[L8620] لطفاً متن یادداشت را بنویسید.
+[L8620] لطفاً متن پاسخ را بنویسید.
+[L8622] فقط متن ارسال کنید.
+[L8624] ❌ انصراف
+[L8638] ✅ یادداشت ذخیره شد
+[L8639] یادداشت فقط برای مدیران قابل مشاهده است.
+[L8641] می‌توانید به درخواست برگردید.
+[L8652] ⚠️ متن بیش از حد طولانی است
+[L8653] حداکثر ۳٬۰۰۰ کاراکتر مجاز است.
+[L8655] متن را کوتاه‌تر کنید.
+[L8669] 📢 پیش‌نمایش اعلان
+[L8670] لطفاً متن و مخاطبان را بررسی و تأیید کنید.
+[L8673] 👤
+[L8673] مخاطب
+[L8674] 🔢
+[L8674] تعداد دریافت‌کنندگان
+[L8675] 📝
+[L8675] متن اعلان
+[L8678] پس از تأیید، ارسال قابل توقف نیست.
+[L8681] ✅ تأیید و ارسال
+[L8690] ℹ️ منتظر تأیید
+[L8690] برای ادامه از دکمه «✅ تأیید و ارسال» یا «❌ انصراف» استفاده کنید.
+[L8699] ⚠️ قیمت نامعتبر است
+[L8699] فقط عدد مثبت ارسال کنید.
+[L8699] 💵
+[L8699] نمونه
+[L8720] ✅ قیمت بروزرسانی شد
+[L8720] قیمت جدید اعمال شد.
+[L8721] 💵
+[L8721] قیمت جدید
+[L8748] ⚠️ مقادیر نامعتبر است
+[L8748] حجم باید عددی بزرگ‌تر از صفر و مدت یک عدد صحیح مثبت باشد.
+[L8758] ✅ تنظیمات تست بروزرسانی شد
+[L8759] 📦
+[L8759] حجم جدید
+[L8759] 📅
+[L8759] مدت جدید
+[L8759] {fa(days)} روز
+[L8766] ⚠️ تصویر ارسال نشد
+[L8766] لطفاً یک تصویر ارسال کنید.
+[L8776] ⚠️ متن بیش از حد طولانی است
+[L8778] وقتی تصویر فعال است، حداکثر {fa(CAPTION_LIMIT)} کاراکتر مجاز است.
+[L8779] حداکثر {fa(TEXT_LIMIT)} کاراکتر مجاز است.
+[L8782] متن را کوتاه‌تر کنید یا تصویر را حذف کنید.
+[L8782] متن را کوتاه‌تر کنید.
+[L8792] ✅ متن بروزرسانی شد
+[L8792] متن پیام تشکر تغییر کرد.
+[L8815] تعداد خطوط باید دقیقاً ۴ باشد.
+[L8847] ✅ تنظیمات اشتراک ذخیره شد
+[L8848] لینک‌های جدید با تنظیمات ثبت‌شده ساخته می‌شوند.
+[L8849] 🔗
+[L8849] اشتراک
+[L8849] ثبت شده ✅
+[L8852] Subscription را در پنل فعال کنید؛ تا آن زمان لینک کاربران کار نمی‌کند.
 ```
 
 **Buttons:**
@@ -7541,8 +7544,8 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/admin.ts`
 
 ```
-[L8806] ⚠️ اطلاعات نامعتبر است
-[L8806] ۴ خط را دوباره ارسال کنید.
+[L8811] ⚠️ اطلاعات نامعتبر است
+[L8811] ۴ خط را دوباره ارسال کنید.
 ```
 
 ### 4.3 src/lib/bot/keyboards.ts
@@ -8484,91 +8487,91 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L23] {cpFa(Number(v))} تومان
+[L24] {cpFa(Number(v))} تومان
 ```
 
 #### cpWhen()
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L28] ‏{JDATE.format(date)} - {JTIME.format(date)}
+[L29] ‏{JDATE.format(date)} - {JTIME.format(date)}
 ```
 
 #### cpCode()
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L36] <code>{cpEsc(s)}</code>
+[L37] <code>{cpEsc(s)}</code>
 ```
 
 #### L()
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L53] {emoji} {label} : {value}
+[L54] {emoji} {label} : {value}
 ```
 
 #### T()
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L59] <b>{title}</b>
-[L61] <b>{markTitle(boldMatch[1]!)}</b>
+[L60] <b>{title}</b>
+[L62] <b>{markTitle(boldMatch[1]!)}</b>
 ```
 
 #### STATUS_FA()
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L243] 🕐
-[L243] در انتظار رسید
-[L244] ⏳
-[L244] در انتظار تأیید
-[L245] ✅
-[L245] تأیید شده
-[L246] ❌
-[L246] رد شده
-[L247] ⌛
-[L247] منقضی
+[L244] 🕐
+[L244] در انتظار رسید
+[L245] ⏳
+[L245] در انتظار تأیید
+[L246] ✅
+[L246] تأیید شده
+[L247] ❌
+[L247] رد شده
+[L248] ⌛
+[L248] منقضی
 ```
 
 #### A()
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L254] {emoji} {label}: {value}
+[L255] {emoji} {label}: {value}
 ```
 
 #### adminAlertCaption()
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L256] 💳 رسید جدید
-[L257] یک رسید کارت‌به‌کارت برای بررسی رسیده است.
-[L259] 👤
-[L259] کاربر
-[L259] {user.firstName} {user.lastName ?? ""}
-[L260] 🆔
-[L260] شناسه
-[L261] 💰
-[L261] مبلغ
-[L262] 💳
-[L262] کارت مقصد
-[L262] {cpEsc(card.bank)} · {last4(card.cardNumber)}
-[L263] 🧾
-[L263] کد پیگیری
-[L264] 🕒
-[L264] زمان ارسال
-[L266] 💡 رسید را با مبلغ و کارت مقصد مقایسه کنید.
+[L257] 💳 رسید جدید
+[L258] یک رسید کارت‌به‌کارت برای بررسی رسیده است.
+[L260] 👤
+[L260] کاربر
+[L260] {user.firstName} {user.lastName ?? ""}
+[L261] 🆔
+[L261] شناسه
+[L262] 💰
+[L262] مبلغ
+[L263] 💳
+[L263] کارت مقصد
+[L263] {cpEsc(card.bank)} · {last4(card.cardNumber)}
+[L264] 🧾
+[L264] کد پیگیری
+[L265] 🕒
+[L265] زمان ارسال
+[L267] 💡 رسید را با مبلغ و کارت مقصد مقایسه کنید.
 ```
 
 #### adminAlertKeyboard()
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L271] ✅ تأیید
-[L272] ❌ رد
-[L274] 👤 پروفایل کاربر
+[L272] ✅ تأیید
+[L273] ❌ رد
+[L275] 👤 پروفایل کاربر
 ```
 
 **Buttons:**
@@ -8582,22 +8585,22 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L279] ✅ پرداخت شما تأیید شد
-[L281] 💰
-[L281] مبلغ
-[L282] 💳
-[L282] موجودی فعلی
-[L283] 🆔
-[L283] شناسه
-[L285] 💡 حالا می‌توانید سرویس بخرید یا تمدید کنید.
+[L280] ✅ پرداخت شما تأیید شد
+[L282] 💰
+[L282] مبلغ
+[L283] 💳
+[L283] موجودی فعلی
+[L284] 🆔
+[L284] شناسه
+[L286] 💡 حالا می‌توانید سرویس بخرید یا تمدید کنید.
 ```
 
 #### userApprovedKb()
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L288] 🛍️ خرید سرویس
-[L288] 📦 سرویس‌های من
+[L289] 🛍️ خرید سرویس
+[L289] 📦 سرویس‌های من
 ```
 
 **Buttons:**
@@ -8610,20 +8613,20 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L291] ❌ پرداخت شما تأیید نشد
-[L292] 🆔
-[L292] شناسه
-[L292] 📝
-[L292] دلیل
-[L293] 💡 اگر پرداخت کرده‌اید، رسید درست را دوباره بفرستید یا به پشتیبانی پیام دهید.
+[L292] ❌ پرداخت شما تأیید نشد
+[L293] 🆔
+[L293] شناسه
+[L293] 📝
+[L293] دلیل
+[L294] 💡 اگر پرداخت کرده‌اید، رسید درست را دوباره بفرستید یا به پشتیبانی پیام دهید.
 ```
 
 #### userRejectedKb()
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L296] 🎫 پشتیبانی
-[L296] 💳 تلاش دوباره
+[L297] 🎫 پشتیبانی
+[L297] 💳 تلاش دوباره
 ```
 
 **Buttons:**
@@ -8632,250 +8635,251 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 [ 🎫 پشتیبانی ] → menu:support
 ```
 
-#### HOME_ROW()
+#### ERR_AMOUNT_INVALID()
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L300] 🏠 منوی اصلی
+[L304] ❌ مبلغ نامعتبر است. فقط عدد ارسال کنید.
 ```
 
-**Buttons:**
-```
-[ 🏠 منوی اصلی ] → menu:home
-```
-
-#### unavailable()
+#### ERR_RECEIPT_ONLY_PHOTO()
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L319] ⚠️ این روش پرداخت فعلاً در دسترس نیست
-[L320] لطفاً بعداً دوباره تلاش کنید یا با پشتیبانی در تماس باشید.
-[L323] 💬 پشتیبانی
-[L323] ↩️ بازگشت
+[L305] ❌ فقط عکس رسید قابل قبول است.
 ```
 
-**Buttons:**
-```
-[ ↩️ بازگشت ] → menu:wallet
-[ 💬 پشتیبانی ] → menu:support
-```
-
-#### methodPicker()
+#### amountError()
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L331] 💳 شارژ کیف پول
-[L332] روش پرداخت موردنظر را انتخاب کنید.
-[L333] 💰
-[L333] موجودی فعلی
-[L334] 💡 مبلغ پس از تأیید، به کیف پول شما اضافه می‌شود.
-[L338] 💳 کارت به کارت
-[L340] ↩️ بازگشت
+[L309] ❌ حداقل شارژ {cpMoney(limits.minAmount)} است.
+[L311] ❌ حداکثر شارژ {cpMoney(limits.maxAmount)} است.
 ```
 
-**Buttons:**
-```
-[ ↩️ بازگشت ] → menu:wallet
-[ 💳 کارت به کارت ] → cpay:card
-```
-
-#### amountScreen()
+#### amountText()
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L367] cpay:amt:{v}
-[L371] ✏️ مبلغ دلخواه
-[L371] ↩️ بازگشت
-[L376] 💰 <b>مبلغ شارژ کیف پول</b>
-[L377] مبلغ موردنظر را از دکمه‌های زیر انتخاب کنید
-یا عدد دلخواه خود را بفرستید.
-[L379] 📉
-[L379] حداقل مبلغ
-[L380] 📈
-[L380] حداکثر مبلغ
-[L381] 👛
-[L381] موجودی فعلی
-[L383] 💡 مبلغ را به تومان و با اعداد فارسی یا انگلیسی بنویسید.
+[L318] 💰 شارژ کیف پول
+[L319] مبلغ موردنظر را انتخاب کنید
+یا عدد دلخواه را بفرستید ✍️
+[L321] 👛
+[L321] موجودی فعلی
+[L322] 📉
+[L322] حداقل مبلغ
+[L323] 📈
+[L323] حداکثر مبلغ
+[L325] 💡 به تومان و با اعداد فارسی یا انگلیسی بنویسید.
+```
+
+#### amountKeyboard()
+**File:** `src/lib/bot/card-payments.ts`
+
+```
+[L331] cpay:amt:{v}
+[L335] 🔙 بازگشت
 ```
 
 **Buttons:**
 ```
 [ {cpFa(v)} ] → cpay:amt:{v}
-[ ↩️ بازگشت ] → wallet:add
-[ ✏️ مبلغ دلخواه ] → cpay:custom
+[ {KEEP_ROW}🔙 بازگشت ] → cpay:back
 ```
 
-#### createPayment()
+#### methodText()
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L400] ⚠️ مبلغ نامعتبر
-[L401] مبلغ باید بین {cpMoney(s.minAmount)} تا {cpMoney(s.maxAmount)} باشد.
-[L402] 💡 فقط عدد بفرستید.
-[L404] ↩️ بازگشت
-[L418] ⚠️ درخواست باز زیاد است
-[L419] شما ۳ درخواست شارژ باز دارید.
-[L420] 💡 ابتدا رسید درخواست‌های قبلی را ارسال کنید یا منتظر بررسی بمانید.
-[L422] 💬 پشتیبانی
+[L341] 💳 روش پرداخت
+[L342] روش پرداخت موردنظر را انتخاب کنید 👇
+[L344] 💵
+[L344] مبلغ شارژ
+[L345] 👛
+[L345] موجودی فعلی
+[L346] 💰
+[L346] موجودی پس از شارژ
+[L348] 💡 پس از پرداخت، رسید را برای تأیید ارسال کنید.
+```
+
+#### methodKeyboard()
+**File:** `src/lib/bot/card-payments.ts`
+
+```
+[L352] 💳 کارت به کارت
+[L352] cpay:card:{amount}
+[L354] ✏️ تغییر مبلغ
+[L355] ❌ انصراف
 ```
 
 **Buttons:**
 ```
-[ ↩️ بازگشت ] → cpay:card
-[ 💬 پشتیبانی ] → menu:support
+[ ❌ انصراف ] → cpay:cancel
+[ {KEEP_ROW}✏️ تغییر مبلغ ] → cpay:edit
+[ {KEEP_ROW}💳 کارت به کارت ] → cpay:card:{amount}
 ```
 
-#### cardInfo()
+#### cardText()
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L440] 💳 پرداخت کارت به کارت
-[L441] مبلغ زیر را دقیقاً به کارت زیر واریز کنید.
-[L443] 💰
-[L443] مبلغ
-[L444] 💳
-[L444] شماره کارت
-[L445] 👤
-[L445] به نام
-[L446] 🏦
-[L446] بانک
-[L447] 🧾
-[L447] کد پیگیری
-[L448] ⏳
-[L448] مهلت پرداخت
-[L448] {cpFa(minutes)} دقیقه
-[L450] 💡 پس از واریز، روی «ارسال رسید» بزنید و تصویر رسید را بفرستید.
-[L453] 📤 ارسال رسید
-[L453] cpay:rcpt:{p.id}
-[L455] ↩️ تغییر مبلغ
-[L455] cpay:chg:{p.id}
-[L456] ❌ انصراف
-[L456] cpay:x:{p.id}
+[L360] 💳 کارت به کارت
+[L361] مبلغ را به کارت زیر واریز کنید 👇
+[L363] 💵
+[L363] مبلغ
+[L364] 🏦
+[L364] بانک
+[L365] 👤
+[L365] به نام
+[L366] 💳
+[L366] شماره کارت
+[L367] 🧾
+[L367] کد پیگیری
+[L369] ⏳
+[L369] مهلت پرداخت
+[L369] {cpFa(minutes)} دقیقه
+[L370] 💡 پس از واریز، روی «ارسال رسید» بزنید.
+```
+
+#### cardKeyboard()
+**File:** `src/lib/bot/card-payments.ts`
+
+```
+[L375] 📋 کپی شماره کارت
+[L376] 📤 ارسال رسید
+[L376] cpay:rcpt:{p.id}
+[L376] ❌ انصراف
+[L376] cpay:x:{p.id}
 ```
 
 **Buttons:**
 ```
 [ ❌ انصراف ] → cpay:x:{p.id}
-[ ↩️ تغییر مبلغ ] → cpay:chg:{p.id}
-[ 📤 ارسال رسید ] → cpay:rcpt:{p.id}
+[ {KEEP_ROW}📤 ارسال رسید ] → cpay:rcpt:{p.id}
+```
+
+#### receiptText()
+**File:** `src/lib/bot/card-payments.ts`
+
+```
+[L382] 📤 ارسال رسید
+[L383] عکس رسید پرداخت را ارسال کنید 👇
+[L385] 🧾
+[L385] کد پیگیری
+[L386] 💵
+[L386] مبلغ
+[L387] ⏳
+[L387] مهلت ارسال
+[L387] {cpFa(minutes)} دقیقه
+[L389] 💡 رسید باید مبلغ و زمان واریز را نشان دهد.
+```
+
+#### receivedText()
+**File:** `src/lib/bot/card-payments.ts`
+
+```
+[L400] ✅ رسید دریافت شد
+[L401] پس از بررسی، نتیجه همین‌جا اطلاع داده می‌شود.
+[L403] 🧾
+[L403] کد پیگیری
+[L404] 💵
+[L404] مبلغ
+[L405] 📌
+[L405] وضعیت
+[L405] در انتظار تأیید
+[L407] 💡 بررسی رسید معمولاً چند دقیقه طول می‌کشد.
+```
+
+#### receivedKeyboard()
+**File:** `src/lib/bot/card-payments.ts`
+
+```
+[L410] 👛 کیف پول
+[L410] 🏠 منوی اصلی
+```
+
+**Buttons:**
+```
+[ 🏠 منوی اصلی ] → menu:home
+[ 👛 کیف پول ] → menu:wallet
 ```
 
 #### expiredView()
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L463] ⌛ مهلت پرداخت تمام شد
-[L464] این درخواست منقضی شده است.
-[L465] 🧾
-[L465] کد پیگیری
-[L466] 💡 اگر هنوز واریز نکرده‌اید، یک درخواست جدید بسازید.
-[L468] ➕ شارژ جدید
+[L415] ⏰ مهلت پرداخت تمام شد.
+[L416] 🔁 شروع دوباره
 ```
 
 **Buttons:**
 ```
-[ ➕ شارژ جدید ] → cpay:card
+[ 🔁 شروع دوباره ] → wallet:add
+```
+
+#### restartKeyboard()
+**File:** `src/lib/bot/card-payments.ts`
+
+```
+[L433] 🔙 بازگشت
+```
+
+**Buttons:**
+```
+[ 🔙 بازگشت ] → wallet:add
+```
+
+#### unavailable()
+**File:** `src/lib/bot/card-payments.ts`
+
+```
+[L438] ⚠️ این روش پرداخت فعلاً در دسترس نیست
+[L439] لطفاً بعداً دوباره تلاش کنید یا با پشتیبانی در تماس باشید.
+[L442] 💬 پشتیبانی
+[L443] ↩️ بازگشت
+[L444] 🏠 منوی اصلی
+```
+
+**Buttons:**
+```
+[ 🏠 منوی اصلی ] → menu:home
+[ ↩️ بازگشت ] → menu:wallet
+[ 💬 پشتیبانی ] → menu:support
+```
+
+#### createPayment()
+**File:** `src/lib/bot/card-payments.ts`
+
+```
+[L502] ⚠️ درخواست باز زیاد است
+[L503] شما ۳ درخواست شارژ باز دارید.
+[L504] 💡 ابتدا رسید درخواست‌های قبلی را ارسال کنید یا منتظر بررسی بمانید.
+[L506] 💬 پشتیبانی
+[L506] 🏠 منوی اصلی
+```
+
+**Buttons:**
+```
+[ 🏠 منوی اصلی ] → menu:home
+[ 💬 پشتیبانی ] → menu:support
 ```
 
 #### askReceipt()
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L509] ℹ️ رسید قبلاً ارسال شده
-[L510] این پرداخت در حال بررسی یا رسیدگی‌شده است.
-[L511] 🧾
-[L511] کد پیگیری
-[L513] 👛 کیف پول
-[L517] cpay:receipt:{p.id}
-[L521] 📤 ارسال رسید
-[L522] تصویر رسید پرداخت را بفرستید.
-[L523] 🧾
-[L523] کد پیگیری
-[L523] 💰
-[L523] مبلغ
-[L524] 💡 رسید باید شماره پیگیری و مبلغ را نشان دهد.
-[L526] ❌ انصراف
-[L526] cpay:x:{p.id}
+[L560] ℹ️ رسید قبلاً ارسال شده
+[L561] این پرداخت در حال بررسی یا رسیدگی‌شده است.
+[L562] 🧾
+[L562] کد پیگیری
+[L568] cpay:receipt:{p.id}
+[L572] ❌ انصراف
+[L572] cpay:x:{p.id}
 ```
 
 **Buttons:**
 ```
-[ 👛 کیف پول ] → menu:wallet
 [ ❌ انصراف ] → cpay:x:{p.id}
-```
-
-#### handleCardPayCallback()
-**File:** `src/lib/bot/card-payments.ts`
-
-```
-[L579] ✏️ مبلغ دلخواه
-[L580] مبلغ موردنظر را به تومان بفرستید.
-[L581] 📉
-[L581] حداقل
-[L581] 📈
-[L581] حداکثر
-[L582] 💡 فقط عدد بفرستید.
-[L584] ↩️ بازگشت
-[L584] ❌ انصراف
-[L604] ❌ درخواست لغو شد
-[L604] درخواست شارژ لغو شد و هیچ مبلغی ثبت نشد.
-[L605] 👛 کیف پول
-```
-
-**Buttons:**
-```
-[ ❌ انصراف ] → menu:wallet
-[ ↩️ بازگشت ] → cpay:card
-[ 👛 کیف پول ] → menu:wallet
-```
-
-#### handleCardPayText()
-**File:** `src/lib/bot/card-payments.ts`
-
-```
-[L621] ⌛ زمان عملیات تمام شد
-[L622] مهلت ورود اطلاعات به پایان رسید.
-[L623] 💡 دوباره از کیف پول شروع کنید.
-[L625] 👛 کیف پول
-[L635] ⚠️ مبلغ نامعتبر
-[L636] مبلغ باید بین {cpMoney(s.minAmount)} تا {cpMoney(s.maxAmount)} باشد.
-[L637] 💡 فقط عدد بفرستید.
-[L642] ↩️ بازگشت
-[L643] ❌ انصراف
-[L660] ⚠️ رسید نامعتبر
-[L660] لطفاً تصویر رسید را به‌صورت عکس بفرستید.
-[L662] ❌ انصراف
-[L662] cpay:x:{p?.id ?? ""}
-```
-
-**Buttons:**
-```
-[ 👛 کیف پول ] → menu:wallet
-[ ❌ انصراف ] → menu:wallet
-[ ↩️ بازگشت ] → cpay:card
-[ ❌ انصراف ] → cpay:x:{p?.id ?? ""}
-```
-
-#### handleCardPayPhoto()
-**File:** `src/lib/bot/card-payments.ts`
-
-```
-[L702] ✅ رسید دریافت شد
-[L703] پرداخت شما در حال بررسی است.
-[L705] 🧾
-[L705] کد پیگیری
-[L706] 💰
-[L706] مبلغ
-[L707] ⏳
-[L707] وضعیت
-[L707] در انتظار تأیید
-[L709] 💡 معمولاً بررسی کمتر از چند دقیقه طول می‌کشد. نتیجه همین‌جا اطلاع داده می‌شود.
-[L711] 👛 کیف پول
-```
-
-**Buttons:**
-```
-[ 👛 کیف پول ] → menu:wallet
 ```
 
 ### 4.0 src/lib/bot/commands.ts
@@ -11604,92 +11608,92 @@ Our team is available around the clock and will reply soon.
 | admin-management.ts:454 | handleAdminsCallback | {t.removeYes} | `admin:amremoveok:{b}` | admin-management.ts:233 |
 | admin-management.ts:455 | handleAdminsCallback | ❌ لغو / ❌ Cancel | `admin:amdetail:{b}` | admin-management.ts:233 |
 | admin-ui.ts:16 | adminKb | {label} | `{data}` | — |
-| admin-ui.ts:25 | adminNav | {t.home} | `admin:home` | admin.ts:6341 |
+| admin-ui.ts:25 | adminNav | {t.home} | `admin:home` | admin.ts:6346 |
 | admin-ui.ts:143 | buildKeyboard | {label} | `{data}` | — |
-| admin.ts:238 | CANCEL | ❌ انصراف | `admin:cancel` | admin.ts:6359 |
-| admin.ts:239 | HOME | 🏠 منوی اصلی | `admin:home` | admin.ts:6341 |
+| admin.ts:238 | CANCEL | ❌ انصراف | `admin:cancel` | admin.ts:6364 |
+| admin.ts:239 | HOME | 🏠 منوی اصلی | `admin:home` | admin.ts:6346 |
 | admin.ts:314 | kb | {l} | `{d}` | — |
-| admin.ts:340 | MAIN | 🔍 جست‌وجو | `admin:search` | admin.ts:6344 |
-| admin.ts:341 | MAIN | 👤 کاربران | `admin:users` | admin.ts:6383 |
-| admin.ts:342 | MAIN | 📦 سرویس‌ها | `admin:svcs` | admin.ts:6644 |
-| admin.ts:343 | MAIN | 🛒 سفارش‌ها | `admin:ord` | admin.ts:7387 |
-| admin.ts:344 | MAIN | 💰 مالی | `admin:fin` | admin.ts:7315 |
-| admin.ts:345 | MAIN | 🖥 سرورها | `admin:srvs` | admin.ts:6940 |
+| admin.ts:340 | MAIN | 🔍 جست‌وجو | `admin:search` | admin.ts:6349 |
+| admin.ts:341 | MAIN | 👤 کاربران | `admin:users` | admin.ts:6388 |
+| admin.ts:342 | MAIN | 📦 سرویس‌ها | `admin:svcs` | admin.ts:6649 |
+| admin.ts:343 | MAIN | 🛒 سفارش‌ها | `admin:ord` | admin.ts:7392 |
+| admin.ts:344 | MAIN | 💰 مالی | `admin:fin` | admin.ts:7320 |
+| admin.ts:345 | MAIN | 🖥 سرورها | `admin:srvs` | admin.ts:6945 |
 | admin.ts:346 | MAIN | 💬 پشتیبانی | `admin:spc` | admin-permissions.ts:120 |
-| admin.ts:347 | MAIN | 🎯 تشویقی | `admin:growth` | admin.ts:7687 |
-| admin.ts:348 | MAIN | 📣 اطلاع‌رسانی | `admin:comms` | admin.ts:7690 |
+| admin.ts:347 | MAIN | 🎯 تشویقی | `admin:growth` | admin.ts:7692 |
+| admin.ts:348 | MAIN | 📣 اطلاع‌رسانی | `admin:comms` | admin.ts:7695 |
 | admin.ts:349 | MAIN | ⚙️ تنظیمات | `admin:set` | admin-permissions.ts:120 |
-| admin.ts:352 | LOGOUT | 🚪 خروج از پنل | `admin:logout` | admin.ts:6362 |
+| admin.ts:352 | LOGOUT | 🚪 خروج از پنل | `admin:logout` | admin.ts:6367 |
 | admin.ts:362 | adminMainKeyboard | {label} | `(reply-keyboard button — sends its label as text)` | menuActionFromLabel |
 | admin.ts:365 | adminMainKeyboard | {LOGOUT[0]} | `(reply-keyboard button — sends its label as text)` | menuActionFromLabel |
 | admin.ts:374 | RELOCATED_LABELS | 🎟 تخفیف‌ها | `admin:dc` | admin-permissions.ts:120 |
-| admin.ts:375 | RELOCATED_LABELS | 🧪 تست رایگان | `admin:tr` | admin.ts:7700 |
-| admin.ts:376 | RELOCATED_LABELS | 🎁 دعوت‌ها | `admin:ref` | admin.ts:7990 |
-| admin.ts:377 | RELOCATED_LABELS | 🎉 پیام تشکر بعد از خرید | `admin:ty` | admin.ts:7696 |
-| admin.ts:378 | RELOCATED_LABELS | 📢 اعلان‌ها | `admin:bc` | admin.ts:7693 |
+| admin.ts:375 | RELOCATED_LABELS | 🧪 تست رایگان | `admin:tr` | admin.ts:7705 |
+| admin.ts:376 | RELOCATED_LABELS | 🎁 دعوت‌ها | `admin:ref` | admin.ts:7995 |
+| admin.ts:377 | RELOCATED_LABELS | 🎉 پیام تشکر بعد از خرید | `admin:ty` | admin.ts:7701 |
+| admin.ts:378 | RELOCATED_LABELS | 📢 اعلان‌ها | `admin:bc` | admin.ts:7698 |
 | admin.ts:379 | RELOCATED_LABELS | 📌 عضویت اجباری | `admin:fc` | admin-permissions.ts:120 |
 | admin.ts:380 | RELOCATED_LABELS | 👥 مدیران | `admin:am` | admin-management.ts:233 |
-| admin.ts:381 | RELOCATED_LABELS | 🔍 جستجو | `admin:search` | admin.ts:6344 |
-| admin.ts:382 | RELOCATED_LABELS | 📈 بازاریابی و رشد | `admin:growth` | admin.ts:7687 |
-| admin.ts:383 | RELOCATED_LABELS | 💬 ارتباط با کاربران | `admin:comms` | admin.ts:7690 |
-| admin.ts:778 | usersHome | 🔎 جستجوی کاربر | `admin:usearch` | admin.ts:6386 |
-| admin.ts:780 | usersHome | 🟢 کاربران فعال | `admin:ul:active:0` | admin.ts:6389 |
-| admin.ts:781 | usersHome | ⚪ کاربران مسدود | `admin:ul:blocked:0` | admin.ts:6389 |
-| admin.ts:783 | usersHome | 🆕 کاربران جدید | `admin:ul:new:0` | admin.ts:6389 |
-| admin.ts:820 | usersList | {userItemLabel(`${u.firstName}${u.lastName ? " " + u.lastName : ""}`)} | `admin:u:{u.id}` | admin.ts:6392 |
-| admin.ts:882 | userDetail | 📦 سرویس‌ها | `admin:us:{id}:0` | admin.ts:6398 |
-| admin.ts:883 | userDetail | 👛 کیف پول | `admin:uw:{id}` | admin.ts:6401 |
-| admin.ts:886 | userDetail | 🧾 تراکنش‌ها | `admin:ut:{id}:0` | admin.ts:6404 |
-| admin.ts:887 | userDetail | 🎁 دعوت‌ها | `admin:ur:{id}:0` | admin.ts:6418 |
-| admin.ts:889 | userDetail | ⚙️ عملیات کاربر | `admin:ua:{id}` | admin.ts:6395 |
-| admin.ts:905 | userActKb | ✏️ ویرایش زبان | `admin:ulang:{u.id}` | admin.ts:6421 |
-| admin.ts:906 | userActKb | ✉️ ارسال پیام | `admin:um:{u.id}` | admin.ts:6442 |
-| admin.ts:910 | userActKb | 🔓 رفع مسدودی | `admin:uub:{u.id}` | admin.ts:6457 |
-| admin.ts:911 | userActKb | 🚫 مسدود کردن | `admin:ub:{u.id}` | admin.ts:6456 |
-| admin.ts:962 | userServices | {serviceItemLabel(s.publicId)} | `admin:s:{s.id}` | admin.ts:6654 |
-| admin.ts:972 | walletKb | ➕ افزایش موجودی | `admin:wadd:{id}:+` | admin.ts:6552 |
-| admin.ts:973 | walletKb | ➖ کاهش موجودی | `admin:wadd:{id}:-` | admin.ts:6552 |
-| admin.ts:975 | walletKb | 🧾 تاریخچه | `admin:ut:{id}:0` | admin.ts:6404 |
-| admin.ts:982 | walletReceiptKb | 👤 پروفایل کاربر | `admin:u:{id}` | admin.ts:6392 |
-| admin.ts:1060 | txListKb | 👤 پروفایل کاربر | `admin:u:{opts.profileOf}` | admin.ts:6392 |
-| admin.ts:1062 | txListKb | {txRowLabel(t)} | `admin:tx:{t.id}` | admin.ts:7380 |
-| admin.ts:1166 | txDetail | 👤 اطلاعات کاربر | `admin:u:{t.userId}` | admin.ts:6392 |
-| admin.ts:1193 | userReferrals | {userItemLabel(nm.get(x.referred_user_id) ?? "#" + x.referred_user_id)} | `admin:u:{x.referred_user_id}` | admin.ts:6392 |
-| admin.ts:1233 | servicesHome | 🔎 جستجوی سرویس | `admin:ssearch` | admin.ts:6647 |
-| admin.ts:1235 | servicesHome | 🟢 فعال | `admin:sl:active:0` | admin.ts:6650 |
-| admin.ts:1236 | servicesHome | ⌛ منقضی | `admin:sl:expired:0` | admin.ts:6650 |
-| admin.ts:1238 | servicesHome | 🟡 در حال پردازش | `admin:sl:provisioning:0` | admin.ts:6650 |
-| admin.ts:1253 | publicIdHits | {serviceItemLabel(sv.publicId)} | `admin:s:{sv.id}` | admin.ts:6654 |
-| admin.ts:1254 | publicIdHits | {orderItemLabel(sv.publicId, sv.status)} | `admin:o:{sv.id}` | admin.ts:7393 |
+| admin.ts:381 | RELOCATED_LABELS | 🔍 جستجو | `admin:search` | admin.ts:6349 |
+| admin.ts:382 | RELOCATED_LABELS | 📈 بازاریابی و رشد | `admin:growth` | admin.ts:7692 |
+| admin.ts:383 | RELOCATED_LABELS | 💬 ارتباط با کاربران | `admin:comms` | admin.ts:7695 |
+| admin.ts:778 | usersHome | 🔎 جستجوی کاربر | `admin:usearch` | admin.ts:6391 |
+| admin.ts:780 | usersHome | 🟢 کاربران فعال | `admin:ul:active:0` | admin.ts:6394 |
+| admin.ts:781 | usersHome | ⚪ کاربران مسدود | `admin:ul:blocked:0` | admin.ts:6394 |
+| admin.ts:783 | usersHome | 🆕 کاربران جدید | `admin:ul:new:0` | admin.ts:6394 |
+| admin.ts:820 | usersList | {userItemLabel(`${u.firstName}${u.lastName ? " " + u.lastName : ""}`)} | `admin:u:{u.id}` | admin.ts:6397 |
+| admin.ts:882 | userDetail | 📦 سرویس‌ها | `admin:us:{id}:0` | admin.ts:6403 |
+| admin.ts:883 | userDetail | 👛 کیف پول | `admin:uw:{id}` | admin.ts:6406 |
+| admin.ts:886 | userDetail | 🧾 تراکنش‌ها | `admin:ut:{id}:0` | admin.ts:6409 |
+| admin.ts:887 | userDetail | 🎁 دعوت‌ها | `admin:ur:{id}:0` | admin.ts:6423 |
+| admin.ts:889 | userDetail | ⚙️ عملیات کاربر | `admin:ua:{id}` | admin.ts:6400 |
+| admin.ts:905 | userActKb | ✏️ ویرایش زبان | `admin:ulang:{u.id}` | admin.ts:6426 |
+| admin.ts:906 | userActKb | ✉️ ارسال پیام | `admin:um:{u.id}` | admin.ts:6447 |
+| admin.ts:910 | userActKb | 🔓 رفع مسدودی | `admin:uub:{u.id}` | admin.ts:6462 |
+| admin.ts:911 | userActKb | 🚫 مسدود کردن | `admin:ub:{u.id}` | admin.ts:6461 |
+| admin.ts:962 | userServices | {serviceItemLabel(s.publicId)} | `admin:s:{s.id}` | admin.ts:6659 |
+| admin.ts:972 | walletKb | ➕ افزایش موجودی | `admin:wadd:{id}:+` | admin.ts:6557 |
+| admin.ts:973 | walletKb | ➖ کاهش موجودی | `admin:wadd:{id}:-` | admin.ts:6557 |
+| admin.ts:975 | walletKb | 🧾 تاریخچه | `admin:ut:{id}:0` | admin.ts:6409 |
+| admin.ts:982 | walletReceiptKb | 👤 پروفایل کاربر | `admin:u:{id}` | admin.ts:6397 |
+| admin.ts:1060 | txListKb | 👤 پروفایل کاربر | `admin:u:{opts.profileOf}` | admin.ts:6397 |
+| admin.ts:1062 | txListKb | {txRowLabel(t)} | `admin:tx:{t.id}` | admin.ts:7385 |
+| admin.ts:1166 | txDetail | 👤 اطلاعات کاربر | `admin:u:{t.userId}` | admin.ts:6397 |
+| admin.ts:1193 | userReferrals | {userItemLabel(nm.get(x.referred_user_id) ?? "#" + x.referred_user_id)} | `admin:u:{x.referred_user_id}` | admin.ts:6397 |
+| admin.ts:1233 | servicesHome | 🔎 جستجوی سرویس | `admin:ssearch` | admin.ts:6652 |
+| admin.ts:1235 | servicesHome | 🟢 فعال | `admin:sl:active:0` | admin.ts:6655 |
+| admin.ts:1236 | servicesHome | ⌛ منقضی | `admin:sl:expired:0` | admin.ts:6655 |
+| admin.ts:1238 | servicesHome | 🟡 در حال پردازش | `admin:sl:provisioning:0` | admin.ts:6655 |
+| admin.ts:1253 | publicIdHits | {serviceItemLabel(sv.publicId)} | `admin:s:{sv.id}` | admin.ts:6659 |
+| admin.ts:1254 | publicIdHits | {orderItemLabel(sv.publicId, sv.status)} | `admin:o:{sv.id}` | admin.ts:7398 |
 | admin.ts:1266 | publicIdHits | {paymentListLabel(r.status, r.public_id)} | `admin:pay:{r.id}` | admin-permissions.ts:120 |
-| admin.ts:1268 | publicIdHits | 💳 \| {r.public_id} \| {PAY[r.status]?.[0] ?? "⚪"} | `admin:o:{r.provider_reference}` | admin.ts:7393 |
-| admin.ts:1282 | publicIdHits | 🎫 \| {r.public_id} | `admin:t:{r.id}` | admin.ts:7477 |
-| admin.ts:1332 | servicesList | {serviceItemLabel(s.publicId)} | `admin:s:{s.id}` | admin.ts:6654 |
-| admin.ts:1350 | serviceKb | 👤 اطلاعات کاربر | `admin:su:{id}` | admin.ts:6657 |
-| admin.ts:1351 | serviceKb | 📶 مصرف | `admin:susage:{id}` | admin.ts:6672 |
-| admin.ts:1354 | serviceKb | 🔗 وضعیت 3X-UI | `admin:s3x:{id}` | admin.ts:6674 |
-| admin.ts:1355 | serviceKb | 🔄 همگام‌سازی | `admin:ssync:{id}` | admin.ts:6673 |
-| admin.ts:1357 | serviceKb | 🔗 ارسال دوباره لینک اشتراک | `admin:sresend:{id}` | admin.ts:7216 |
-| admin.ts:1358 | serviceKb | ⚙️ عملیات سرویس | `admin:sact:{id}` | admin.ts:6664 |
-| admin.ts:1462 | connFail | 🩺 سلامت سرور | `admin:xtest:{serverId}` | admin.ts:7087 |
-| admin.ts:1469 | actionsKb | {KEEP_ROW}↩️ بازگشت | `admin:s:{id}` | admin.ts:6654 |
-| admin.ts:1473 | actionsKb | {KEEP_ROW}⏸ توقف سرویس | `admin:sstop:{id}` | admin.ts:6852 |
-| admin.ts:1474 | actionsKb | ♻️ تمدید سرویس | `admin:sren:{id}` | admin.ts:6741 |
-| admin.ts:1478 | actionsKb | {KEEP_ROW}🗑 حذف سرویس | `admin:sdel:{id}` | admin.ts:6853 |
-| admin.ts:1479 | actionsKb | ↩️ بازگشت | `admin:s:{id}` | admin.ts:6654 |
-| admin.ts:1516 | serversHome | 🖥️ لیست سرورها | `admin:srvl` | admin.ts:6943 |
+| admin.ts:1268 | publicIdHits | 💳 \| {r.public_id} \| {PAY[r.status]?.[0] ?? "⚪"} | `admin:o:{r.provider_reference}` | admin.ts:7398 |
+| admin.ts:1282 | publicIdHits | 🎫 \| {r.public_id} | `admin:t:{r.id}` | admin.ts:7482 |
+| admin.ts:1332 | servicesList | {serviceItemLabel(s.publicId)} | `admin:s:{s.id}` | admin.ts:6659 |
+| admin.ts:1350 | serviceKb | 👤 اطلاعات کاربر | `admin:su:{id}` | admin.ts:6662 |
+| admin.ts:1351 | serviceKb | 📶 مصرف | `admin:susage:{id}` | admin.ts:6677 |
+| admin.ts:1354 | serviceKb | 🔗 وضعیت 3X-UI | `admin:s3x:{id}` | admin.ts:6679 |
+| admin.ts:1355 | serviceKb | 🔄 همگام‌سازی | `admin:ssync:{id}` | admin.ts:6678 |
+| admin.ts:1357 | serviceKb | 🔗 ارسال دوباره لینک اشتراک | `admin:sresend:{id}` | admin.ts:7221 |
+| admin.ts:1358 | serviceKb | ⚙️ عملیات سرویس | `admin:sact:{id}` | admin.ts:6669 |
+| admin.ts:1462 | connFail | 🩺 سلامت سرور | `admin:xtest:{serverId}` | admin.ts:7092 |
+| admin.ts:1469 | actionsKb | {KEEP_ROW}↩️ بازگشت | `admin:s:{id}` | admin.ts:6659 |
+| admin.ts:1473 | actionsKb | {KEEP_ROW}⏸ توقف سرویس | `admin:sstop:{id}` | admin.ts:6857 |
+| admin.ts:1474 | actionsKb | ♻️ تمدید سرویس | `admin:sren:{id}` | admin.ts:6746 |
+| admin.ts:1478 | actionsKb | {KEEP_ROW}🗑 حذف سرویس | `admin:sdel:{id}` | admin.ts:6858 |
+| admin.ts:1479 | actionsKb | ↩️ بازگشت | `admin:s:{id}` | admin.ts:6659 |
+| admin.ts:1516 | serversHome | 🖥️ لیست سرورها | `admin:srvl` | admin.ts:6948 |
 | admin.ts:1517 | serversHome | ➕ افزودن سرور | `admin:srvadd` | admin-permissions.ts:120 |
-| admin.ts:1520 | serversHome | 🩺 سلامت سرورها | `admin:srvh` | admin.ts:6949 |
-| admin.ts:1521 | serversHome | 🔄 همگام‌سازی | `admin:srvsync` | admin.ts:6974 |
-| admin.ts:1556 | serversList | {s.enabled ? srvState(s)[0] : "⚪"} {s.flag} {s.name} | `admin:srv:{s.id}` | admin.ts:6946 |
-| admin.ts:1567 | serverKb | 👥 کاربران | `admin:srvu:{id}` | admin.ts:7024 |
-| admin.ts:1568 | serverKb | 📦 سرویس‌ها | `admin:srvsv:{id}:0` | admin.ts:7052 |
-| admin.ts:1571 | serverKb | 🖥 پنل 3X-UI | `admin:x:{id}` | admin.ts:7056 |
-| admin.ts:1572 | serverKb | 🩺 سلامت | `admin:xtest:{id}` | admin.ts:7087 |
-| admin.ts:1574 | serverKb | ⚙️ تنظیمات سرور | `admin:srva:{id}` | admin.ts:7118 |
+| admin.ts:1520 | serversHome | 🩺 سلامت سرورها | `admin:srvh` | admin.ts:6954 |
+| admin.ts:1521 | serversHome | 🔄 همگام‌سازی | `admin:srvsync` | admin.ts:6979 |
+| admin.ts:1556 | serversList | {s.enabled ? srvState(s)[0] : "⚪"} {s.flag} {s.name} | `admin:srv:{s.id}` | admin.ts:6951 |
+| admin.ts:1567 | serverKb | 👥 کاربران | `admin:srvu:{id}` | admin.ts:7029 |
+| admin.ts:1568 | serverKb | 📦 سرویس‌ها | `admin:srvsv:{id}:0` | admin.ts:7057 |
+| admin.ts:1571 | serverKb | 🖥 پنل 3X-UI | `admin:x:{id}` | admin.ts:7061 |
+| admin.ts:1572 | serverKb | 🩺 سلامت | `admin:xtest:{id}` | admin.ts:7092 |
+| admin.ts:1574 | serverKb | ⚙️ تنظیمات سرور | `admin:srva:{id}` | admin.ts:7123 |
 | admin.ts:1685 | xOverview | 🔄 همگام‌سازی | `admin:x{kind}:{id}` | admin-permissions.ts:120 |
 | admin.ts:1917 | SRV_CANCEL | ❌ انصراف | `admin:srvwx` | admin-permissions.ts:120 |
-| admin.ts:1918 | SRV_BACK_TO_LIST | ↩️ بازگشت | `admin:srvs` | admin.ts:6940 |
+| admin.ts:1918 | SRV_BACK_TO_LIST | ↩️ بازگشت | `admin:srvs` | admin.ts:6945 |
 | admin.ts:1946 | srvStepView | ⬅️ قبلی | `admin:srvwb` | admin-permissions.ts:120 |
 | admin.ts:1952 | srvStepView | 🌐 همان دامنه پنل | `admin:srvwd` | admin-permissions.ts:120 |
 | admin.ts:1974 | srvConfirmView | ✅ ثبت سرور | `admin:srvwok` | admin-permissions.ts:120 |
@@ -11697,35 +11701,35 @@ Our team is available around the clock and will reply soon.
 | admin.ts:2124 | srvSave | 🔁 تلاش دوباره | `admin:srvwok` | admin-permissions.ts:120 |
 | admin.ts:2223 | srvWizardRoute | 🧙 مرحله به مرحله | `admin:srvaddw` | admin-permissions.ts:120 |
 | admin.ts:2224 | srvWizardRoute | ⚡ افزودن سریع | `admin:srvaq` | admin-permissions.ts:120 |
-| admin.ts:2399 | financeKb | {KEEP_ROW}💳 پرداخت‌ها | `admin:fpay:0` | admin.ts:7373 |
-| admin.ts:2400 | financeKb | 🧾 تراکنش‌ها | `admin:ftx:0` | admin.ts:7360 |
-| admin.ts:2403 | financeKb | {KEEP_ROW}👛 کیف پول | `admin:fw` | admin.ts:7377 |
-| admin.ts:2404 | financeKb | ↩️ بازگشت وجه | `admin:fref:0` | admin.ts:7370 |
+| admin.ts:2399 | financeKb | {KEEP_ROW}💳 پرداخت‌ها | `admin:fpay:0` | admin.ts:7378 |
+| admin.ts:2400 | financeKb | 🧾 تراکنش‌ها | `admin:ftx:0` | admin.ts:7365 |
+| admin.ts:2403 | financeKb | {KEEP_ROW}👛 کیف پول | `admin:fw` | admin.ts:7382 |
+| admin.ts:2404 | financeKb | ↩️ بازگشت وجه | `admin:fref:0` | admin.ts:7375 |
 | admin.ts:2407 | financeKb | {KEEP_ROW}📈 گزارش مالی | `admin:rep` | admin-permissions.ts:120 |
 | admin.ts:2408 | financeKb | ⚙️ تنظیمات کارت | `admin:paycfg` | admin-permissions.ts:120 |
 | admin.ts:2557 | pendingList | {KEEP_ROW}{p.public_id} · {fa(Number(p.amount_toman))} · {span(new Date(p.created_at))} | `admin:pay:{p.id}` | admin-permissions.ts:120 |
-| admin.ts:2603 | transactionsHomeKb | {KEEP_ROW}📅 امروز | `admin:ftf:today:0` | admin.ts:7325 |
-| admin.ts:2604 | transactionsHomeKb | 🗓 ۷ روز اخیر | `admin:ftf:week:0` | admin.ts:7325 |
-| admin.ts:2607 | transactionsHomeKb | {KEEP_ROW}📆 این ماه | `admin:ftf:month:0` | admin.ts:7325 |
-| admin.ts:2608 | transactionsHomeKb | 🎯 بازه دلخواه | `admin:ftc` | admin.ts:7332 |
-| admin.ts:2611 | transactionsHomeKb | {KEEP_ROW}🧮 فیلتر نوع | `admin:fttypes` | admin.ts:7335 |
-| admin.ts:2612 | transactionsHomeKb | 🔍 جستجو | `admin:fts` | admin.ts:7329 |
-| admin.ts:2614 | transactionsHomeKb | {KEEP_ROW}📤 خروجی | `admin:ftexport` | admin.ts:7354 |
-| admin.ts:2615 | transactionsHomeKb | {KEEP_ROW}🔙 بازگشت | `admin:fin` | admin.ts:7315 |
+| admin.ts:2603 | transactionsHomeKb | {KEEP_ROW}📅 امروز | `admin:ftf:today:0` | admin.ts:7330 |
+| admin.ts:2604 | transactionsHomeKb | 🗓 ۷ روز اخیر | `admin:ftf:week:0` | admin.ts:7330 |
+| admin.ts:2607 | transactionsHomeKb | {KEEP_ROW}📆 این ماه | `admin:ftf:month:0` | admin.ts:7330 |
+| admin.ts:2608 | transactionsHomeKb | 🎯 بازه دلخواه | `admin:ftc` | admin.ts:7337 |
+| admin.ts:2611 | transactionsHomeKb | {KEEP_ROW}🧮 فیلتر نوع | `admin:fttypes` | admin.ts:7340 |
+| admin.ts:2612 | transactionsHomeKb | 🔍 جستجو | `admin:fts` | admin.ts:7334 |
+| admin.ts:2614 | transactionsHomeKb | {KEEP_ROW}📤 خروجی | `admin:ftexport` | admin.ts:7359 |
+| admin.ts:2615 | transactionsHomeKb | {KEEP_ROW}🔙 بازگشت | `admin:fin` | admin.ts:7320 |
 | admin.ts:2674 | txFiltered | {KEEP_ROW}{txEmoji(p.status)} {p.public_id} · {fa(Number(p.amount_toman))} | `admin:pay:{p.id}` | admin-permissions.ts:120 |
-| admin.ts:2836 | revenueReport | {KEEP_ROW}📅 امروز | `admin:frep:today` | admin.ts:7357 |
-| admin.ts:2837 | revenueReport | 🗓 دیروز | `admin:frep:yday` | admin.ts:7357 |
-| admin.ts:2840 | revenueReport | {KEEP_ROW}📆 ۷ روز | `admin:frep:week` | admin.ts:7357 |
-| admin.ts:2841 | revenueReport | 🗓 این ماه | `admin:frep:month` | admin.ts:7357 |
-| admin.ts:2884 | revenueReport | {KEEP_ROW}📆 تغییر بازه | `admin:frep` | admin.ts:7357 |
-| admin.ts:2885 | revenueReport | 🔄 بروزرسانی | `admin:frep:{key}` | admin.ts:7357 |
-| admin.ts:2900 | revenueReport | 🔄 تلاش مجدد | `admin:frep:{key}` | admin.ts:7357 |
-| admin.ts:2922 | renewalNoticeKb | {KEEP_ROW}📦 جزئیات سرویس | `service:view:{serviceId}` | handlers.ts:2586 |
+| admin.ts:2836 | revenueReport | {KEEP_ROW}📅 امروز | `admin:frep:today` | admin.ts:7362 |
+| admin.ts:2837 | revenueReport | 🗓 دیروز | `admin:frep:yday` | admin.ts:7362 |
+| admin.ts:2840 | revenueReport | {KEEP_ROW}📆 ۷ روز | `admin:frep:week` | admin.ts:7362 |
+| admin.ts:2841 | revenueReport | 🗓 این ماه | `admin:frep:month` | admin.ts:7362 |
+| admin.ts:2884 | revenueReport | {KEEP_ROW}📆 تغییر بازه | `admin:frep` | admin.ts:7362 |
+| admin.ts:2885 | revenueReport | 🔄 بروزرسانی | `admin:frep:{key}` | admin.ts:7362 |
+| admin.ts:2900 | revenueReport | 🔄 تلاش مجدد | `admin:frep:{key}` | admin.ts:7362 |
+| admin.ts:2922 | renewalNoticeKb | {KEEP_ROW}📦 جزئیات سرویس | `service:view:{serviceId}` | handlers.ts:2597 |
 | admin.ts:2923 | renewalNoticeKb | 🔙 بازگشت | `menu:services` | handlers.ts:1744 |
-| admin.ts:2979 | paymentsListKb | {KEEP_ROW}🟡 در انتظار | `admin:fpay:pending:0` | admin.ts:7373 |
-| admin.ts:2980 | paymentsListKb | ✅ تأییدشده | `admin:fpay:approved:0` | admin.ts:7373 |
-| admin.ts:2983 | paymentsListKb | {KEEP_ROW}🔴 ردشده | `admin:fpay:rejected:0` | admin.ts:7373 |
-| admin.ts:2984 | paymentsListKb | همه | `admin:fpay:0` | admin.ts:7373 |
+| admin.ts:2979 | paymentsListKb | {KEEP_ROW}🟡 در انتظار | `admin:fpay:pending:0` | admin.ts:7378 |
+| admin.ts:2980 | paymentsListKb | ✅ تأییدشده | `admin:fpay:approved:0` | admin.ts:7378 |
+| admin.ts:2983 | paymentsListKb | {KEEP_ROW}🔴 ردشده | `admin:fpay:rejected:0` | admin.ts:7378 |
+| admin.ts:2984 | paymentsListKb | همه | `admin:fpay:0` | admin.ts:7378 |
 | admin.ts:2987 | paymentsListKb | {KEEP_ROW}{paymentListLabel(p.status, p.public_id)} | `admin:pay:{p.id}` | admin-permissions.ts:120 |
 | admin.ts:3060 | alreadyHandled | 🧾 جزئیات پرداخت | `admin:pay:{p.id}` | admin-permissions.ts:120 |
 | admin.ts:3111 | paymentDetail | {KEEP_ROW}✅ تأیید | `admin:payok:{p.id}` | admin-permissions.ts:120 |
@@ -11733,8 +11737,8 @@ Our team is available around the clock and will reply soon.
 | admin.ts:3115 | paymentDetail | {KEEP_ROW}🖼️ مشاهده رسید | `admin:payimg:{p.id}` | admin-permissions.ts:120 |
 | admin.ts:3145 | approveConfirm | ✅ بله، تأیید می‌کنم | `admin:payokc:{p.id}` | admin-permissions.ts:120 |
 | admin.ts:3146 | approveConfirm | ❌ انصراف | `admin:pay:{p.id}` | admin-permissions.ts:120 |
-| admin.ts:3198 | approvePayment | {KEEP_ROW}👤 پروفایل کاربر | `admin:u:{p.userId}` | admin.ts:6392 |
-| admin.ts:3260 | rejectPayment | {KEEP_ROW}👤 پروفایل کاربر | `admin:u:{p.userId}` | admin.ts:6392 |
+| admin.ts:3198 | approvePayment | {KEEP_ROW}👤 پروفایل کاربر | `admin:u:{p.userId}` | admin.ts:6397 |
+| admin.ts:3260 | rejectPayment | {KEEP_ROW}👤 پروفایل کاربر | `admin:u:{p.userId}` | admin.ts:6397 |
 | admin.ts:3289 | payConfig | ➕ ثبت کارت | `admin:cardadd` | admin-permissions.ts:120 |
 | admin.ts:3313 | payConfig | {KEEP_ROW}✏️ ویرایش کارت | `admin:cardedit:{card.id}` | admin-permissions.ts:120 |
 | admin.ts:3315 | payConfig | ⚪ غیرفعال کردن | `admin:cardtg:{card.id}` | admin-permissions.ts:120 |
@@ -11754,219 +11758,212 @@ Our team is available around the clock and will reply soon.
 | admin.ts:3390 | bankKb | پاسارگاد | `admin:cardbk:pasargad` | admin-permissions.ts:120 |
 | admin.ts:3391 | bankKb | سامان | `admin:cardbk:saman` | admin-permissions.ts:120 |
 | admin.ts:3392 | bankKb | سایر | `admin:cardbk:other` | admin-permissions.ts:120 |
-| admin.ts:3447 | cardRoute | {KEEP_ROW}💰 مبلغ مطابقت ندارد | `admin:paynor:{p.id}:amt` | admin-permissions.ts:120 |
-| admin.ts:3448 | cardRoute | 🧾 رسید نامعتبر است | `admin:paynor:{p.id}:inv` | admin-permissions.ts:120 |
-| admin.ts:3450 | cardRoute | {KEEP_ROW}💳 واریز به کارت دیگری | `admin:paynor:{p.id}:card` | admin-permissions.ts:120 |
-| admin.ts:3451 | cardRoute | ✏️ دلیل دلخواه | `admin:payrc:{p.id}` | admin-permissions.ts:120 |
-| admin.ts:3481 | cardRoute | ❌ بله، رد کن | `admin:paynord:{p.id}:{c}` | admin-permissions.ts:120 |
-| admin.ts:3482 | cardRoute | ↩️ انصراف | `admin:payno:{p.id}` | admin-permissions.ts:120 |
-| admin.ts:3529 | cardRoute | {KEEP_ROW}✅ بله، خاموش شود | `admin:paytgoff` | admin-permissions.ts:120 |
-| admin.ts:3530 | cardRoute | ❌ انصراف | `admin:paycfg` | admin-permissions.ts:120 |
-| admin.ts:3617 | cardRoute | ⚪ تأیید غیرفعال‌سازی | `admin:cardtgoff:{card.id}` | admin-permissions.ts:120 |
-| admin.ts:3618 | cardRoute | ❌ انصراف | `admin:paycfg` | admin-permissions.ts:120 |
-| admin.ts:3691 | cardRoute | 🗑️ تأیید حذف | `admin:carddelok:{card.id}` | admin-permissions.ts:120 |
-| admin.ts:3692 | cardRoute | ❌ انصراف | `admin:card:{card.id}` | admin-permissions.ts:120 |
-| admin.ts:3730 | cardRoute | ➕ ثبت کارت | `admin:cardadd` | admin-permissions.ts:120 |
-| admin.ts:3742 | cardRoute | ✅ ذخیره | `admin:cardsave` | admin-permissions.ts:120 |
-| admin.ts:3765 | cardRoute | ➕ ثبت کارت | `admin:cardadd` | admin-permissions.ts:120 |
-| admin.ts:3893 | cardText | ❌ بله، رد کن | `admin:paynocustok:{m[1]}` | admin-permissions.ts:120 |
-| admin.ts:3893 | cardText | ↩️ انصراف | `admin:payno:{m[1]}` | admin-permissions.ts:120 |
-| admin.ts:4024 | cardText | ✅ ذخیره | `admin:cardsave` | admin-permissions.ts:120 |
-| admin.ts:4080 | ordersHome | 📋 همه سفارش‌ها | `admin:ol:all:0` | admin.ts:7390 |
-| admin.ts:4081 | ordersHome | 💵 پرداخت‌شده | `admin:ol:paid:0` | admin.ts:7390 |
-| admin.ts:4084 | ordersHome | 🟡 در حال پردازش | `admin:ol:provisioning:0` | admin.ts:7390 |
-| admin.ts:4085 | ordersHome | 🔴 ناموفق | `admin:ol:failed:0` | admin.ts:7390 |
-| admin.ts:4118 | ordersList | {orderItemLabel(s.publicId, s.status)} | `admin:o:{s.id}` | admin.ts:7393 |
-| admin.ts:4144 | orderDetail | 📦 جزئیات سرویس | `admin:s:{id}` | admin.ts:6654 |
-| admin.ts:4145 | orderDetail | 🔄 بروزرسانی | `admin:o:{id}` | admin.ts:7393 |
-| admin.ts:4146 | orderDetail | ↩️ لغو و بازگشت وجه | `admin:ocan:{id}` | admin.ts:7396 |
-| admin.ts:4208 | thisTicket | 📋 همین درخواست | `admin:t:{id}` | admin.ts:7477 |
-| admin.ts:4228 | ticketSavedKb | 📋 درخواست بعدی | `admin:tnext` | admin.ts:7481 |
-| admin.ts:4236 | ticketNotFoundKb | 📋 درخواست‌ها | `admin:sup` | admin.ts:7471 |
-| admin.ts:4253 | btn | {tkE(s)} {tkL(s)} | `admin:tl:{s}:0` | admin.ts:7474 |
-| admin.ts:4287 | ticketsList | ⬅️ قبلی | `admin:tl:{status}:{page - 1}` | admin.ts:7474 |
-| admin.ts:4288 | ticketsList | ➡️ بعدی | `admin:tl:{status}:{page + 1}` | admin.ts:7474 |
-| admin.ts:4294 | ticketsList | {t.publicId} \| {cut15(nm.get(t.userId) ?? "—")} \| {JTIME.format(t.createdAt)} | `admin:t:{t.id}` | admin.ts:7477 |
-| admin.ts:4308 | ticketKb | ✍️ پاسخ | `admin:treply:{id}` | admin.ts:7503 |
-| admin.ts:4309 | ticketKb | ⏳ در حال بررسی | `admin:tset:{id}:in_progress` | admin.ts:7594 |
-| admin.ts:4312 | ticketKb | ✅ حل‌شده | `admin:tset:{id}:resolved` | admin.ts:7594 |
-| admin.ts:4313 | ticketKb | ⚪ بستن | `admin:tset:{id}:closed` | admin.ts:7594 |
-| admin.ts:4315 | ticketKb | 👤 پروفایل کاربر | `admin:u:{userId}` | admin.ts:6392 |
-| admin.ts:4357 | userHomeKb | 🏠 منوی اصلی | `menu:home` | handlers.ts:1738 |
-| admin.ts:4378 | notifyAdminsNewTicket | 🎫 مشاهده درخواست | `admin:t:{ticket.id}` | admin.ts:7477 |
-| admin.ts:4525 | trialHome | 🌍 تغییر سرور | `admin:trsrv` | admin.ts:7703 |
-| admin.ts:4526 | trialHome | ✏️ حجم و مدت | `admin:tred` | admin.ts:7764 |
-| admin.ts:4528 | trialHome | ⚪ غیرفعال کردن | `admin:trtg` | admin.ts:7722 |
-| admin.ts:4528 | trialHome | 🟢 فعال کردن | `admin:trtg` | admin.ts:7722 |
-| admin.ts:4546 | trialServerPick | {s.enabled ? "🟢" : "⚪"} {s.flag} {s.name} | `admin:trset:{s.id}` | admin.ts:7706 |
-| admin.ts:4579 | DC_CANCEL | ❌ انصراف | `admin:dccx` | admin-permissions.ts:120 |
-| admin.ts:4582 | DC_CANCELLED | ↩️ بازگشت | `admin:dc` | admin-permissions.ts:120 |
-| admin.ts:4584 | DC_DASH | ↩️ داشبورد | `admin:dc` | admin-permissions.ts:120 |
-| admin.ts:4585 | DC_TO_LIST | ↩️ بازگشت | `admin:dcl:l:0` | admin-permissions.ts:120 |
-| admin.ts:4790 | DC_PREV | ⬅️ قبلی | `admin:dcwb` | admin-permissions.ts:120 |
-| admin.ts:4835 | dcStepView | 🎲 ساخت خودکار | `admin:dcwr` | admin-permissions.ts:120 |
-| admin.ts:4851 | dcStepView | ٪ درصدی | `admin:dcwt:p` | admin-permissions.ts:120 |
-| admin.ts:4852 | dcStepView | 💵 مبلغ ثابت | `admin:dcwt:f` | admin-permissions.ts:120 |
-| admin.ts:4885 | dcStepView | ♾️ نامحدود | `admin:dcwu` | admin-permissions.ts:120 |
-| admin.ts:4901 | dcStepView | ۷ روز | `admin:dcwe:7` | admin-permissions.ts:120 |
-| admin.ts:4902 | dcStepView | ۳۰ روز | `admin:dcwe:30` | admin-permissions.ts:120 |
-| admin.ts:4903 | dcStepView | ♾️ بدون انقضا | `admin:dcwe:0` | admin-permissions.ts:120 |
-| admin.ts:4920 | dcStepView | ♾️ بدون حداقل | `admin:dcwm` | admin-permissions.ts:120 |
-| admin.ts:4973 | dcConfirmView | ✅ ثبت کد | `admin:dcok` | admin-permissions.ts:120 |
-| admin.ts:4973 | dcConfirmView | ✏️ ویرایش | `admin:dccf` | admin-permissions.ts:120 |
-| admin.ts:5121 | discountHome | ➕ ساخت کد جدید | `admin:dcnew` | admin-permissions.ts:120 |
-| admin.ts:5122 | discountHome | 📋 لیست کدها | `admin:dcl:l:0` | admin-permissions.ts:120 |
-| admin.ts:5144 | discountList | ◀️ قبلی | `admin:dcl:{kind}:{p - 1}` | admin-permissions.ts:120 |
-| admin.ts:5145 | discountList | بعدی ▶️ | `admin:dcl:{kind}:{p + 1}` | admin-permissions.ts:120 |
-| admin.ts:5159 | discountList | همه | `admin:dcl:l:0` | admin-permissions.ts:120 |
-| admin.ts:5160 | discountList | 🟢 فعال | `admin:dcl:a:0` | admin-permissions.ts:120 |
-| admin.ts:5161 | discountList | ⚪ غیرفعال | `admin:dcl:i:0` | admin-permissions.ts:120 |
-| admin.ts:5163 | discountList | {dcActive(c) ? "🟢" : "⚪"} {c.code} | `admin:dc1:{c.id}` | admin-permissions.ts:120 |
-| admin.ts:5189 | discountDetailKb | 📊 آمار | `admin:dcrep:{c.id}` | admin-permissions.ts:120 |
-| admin.ts:5190 | discountDetailKb | ✏️ ویرایش | `admin:dced:{c.id}` | admin-permissions.ts:120 |
-| admin.ts:5193 | discountDetailKb | {c.enabled ? «⚪ غیرفعال کردن» : «🟢 فعال کردن»} | `admin:dctg:{c.id}` | admin-permissions.ts:120 |
-| admin.ts:5194 | discountDetailKb | 🗑 حذف | `admin:dcdel:{c.id}` | admin-permissions.ts:120 |
-| admin.ts:5233 | discountStats | ↩️ بازگشت | `admin:dc1:{c.id}` | admin-permissions.ts:120 |
-| admin.ts:5255 | dcEditMenu | 💰 مقدار | `admin:dcef:{c.id}:v` | admin-permissions.ts:120 |
-| admin.ts:5256 | dcEditMenu | 🔝 سقف | `admin:dcef:{c.id}:x` | admin-permissions.ts:120 |
-| admin.ts:5259 | dcEditMenu | 🛒 حداقل سفارش | `admin:dcef:{c.id}:m` | admin-permissions.ts:120 |
-| admin.ts:5260 | dcEditMenu | 🔢 ظرفیت | `admin:dcef:{c.id}:l` | admin-permissions.ts:120 |
-| admin.ts:5263 | dcEditMenu | 👤 محدودیت کاربر | `admin:dcef:{c.id}:u` | admin-permissions.ts:120 |
-| admin.ts:5264 | dcEditMenu | ⏳ انقضا | `admin:dcef:{c.id}:e` | admin-permissions.ts:120 |
-| admin.ts:5302 | dcFieldPrompt | ❌ انصراف | `admin:dced:{c.id}` | admin-permissions.ts:120 |
-| admin.ts:5385 | dcSaved | ↩️ بازگشت | `admin:dc1:{c.id}` | admin-permissions.ts:120 |
-| admin.ts:5396 | dcCreatedView | 📋 لیست کدها | `admin:dcl:l:0` | admin-permissions.ts:120 |
-| admin.ts:5397 | dcCreatedView | ➕ ساخت کد دیگر | `admin:dcnew` | admin-permissions.ts:120 |
-| admin.ts:5423 | gone | ➕ ساخت کد جدید | `admin:dcnew` | admin-permissions.ts:120 |
-| admin.ts:5569 | discountRoute | 🔁 تلاش دوباره | `admin:dcok` | admin-permissions.ts:120 |
-| admin.ts:5579 | discountRoute | 🎟️ ساخت کد دیگر | `admin:dcnew` | admin-permissions.ts:120 |
-| admin.ts:5580 | discountRoute | ↩️ بازگشت | `admin:dc` | admin-permissions.ts:120 |
-| admin.ts:5658 | discountRoute | ⏳ ویرایش انقضا | `admin:dcef:{dc.id}:e` | admin-permissions.ts:120 |
-| admin.ts:5658 | discountRoute | ↩️ بازگشت | `admin:dc1:{dc.id}` | admin-permissions.ts:120 |
-| admin.ts:5674 | discountRoute | ⚪ تأیید غیرفعال‌سازی | `admin:dctgoff:{dc.id}` | admin-permissions.ts:120 |
-| admin.ts:5675 | discountRoute | ❌ انصراف | `admin:dc1:{dc.id}` | admin-permissions.ts:120 |
-| admin.ts:5713 | discountRoute | ✅ بله، حذف کن | `admin:dcdelok:{dc.id}` | admin-permissions.ts:120 |
-| admin.ts:5714 | discountRoute | ❌ انصراف | `admin:dc1:{dc.id}` | admin-permissions.ts:120 |
-| admin.ts:5734 | discountRoute | 📋 لیست کدها | `admin:dcl:l:0` | admin-permissions.ts:120 |
-| admin.ts:5817 | discountText | ➕ ساخت کد جدید | `admin:dcnew` | admin-permissions.ts:120 |
-| admin.ts:5837 | thankYouHome | 🖼️ تغییر تصویر | `admin:tyimg` | admin.ts:7772 |
-| admin.ts:5838 | thankYouHome | 📝 ویرایش متن | `admin:tytxt` | admin.ts:7796 |
-| admin.ts:5841 | thankYouHome | 👁️ پیش‌نمایش | `admin:typrev` | admin.ts:7809 |
-| admin.ts:5842 | thankYouHome | ⚪ غیرفعال کردن | `admin:tytg` | admin.ts:7823 |
-| admin.ts:5842 | thankYouHome | 🟢 فعال کردن | `admin:tytg` | admin.ts:7823 |
-| admin.ts:5889 | broadcastKb | 📢 ارسال اعلان | `admin:bcnew` | admin.ts:7851 |
-| admin.ts:5890 | broadcastKb | 📊 گزارش ارسال | `admin:bcrep` | admin.ts:7961 |
-| admin.ts:5953 | growthHome | 🎟 تخفیف‌ها | `admin:dc` | admin-permissions.ts:120 |
-| admin.ts:5954 | growthHome | 🧪 تست رایگان | `admin:tr` | admin.ts:7700 |
-| admin.ts:5956 | growthHome | 🎁 دعوت دوستان | `admin:ref` | admin.ts:7990 |
-| admin.ts:5984 | commsHome | 🎉 پیام تشکر | `admin:ty` | admin.ts:7696 |
-| admin.ts:5985 | commsHome | 📢 اعلان همگانی | `admin:bc` | admin.ts:7693 |
-| admin.ts:5987 | commsHome | 📌 عضویت اجباری | `admin:fc` | admin-permissions.ts:120 |
-| admin.ts:6070 | referralsHome | 👤 دعوت‌کنندگان | `admin:refl` | admin.ts:8036 |
-| admin.ts:6071 | referralsHome | 💵 پاداش‌ها | `admin:refrw:0` | admin.ts:8067 |
-| admin.ts:6073 | referralsHome | ⚙️ تنظیمات پاداش | `admin:refset` | admin.ts:7993 |
-| admin.ts:6097 | referralConfig | ✏️ تغییر مبلغ پاداش | `admin:refsetamt` | admin.ts:8030 |
-| admin.ts:6098 | referralConfig | {st.enabled ? «⚪ غیرفعال کردن» : «🟢 فعال کردن»} | `admin:refsettgl` | admin.ts:7996 |
-| admin.ts:6139 | securityHome | 🔎 بررسی امنیت | `admin:secchk` | admin.ts:8121 |
-| admin.ts:6140 | securityHome | 📋 فعالیت مدیر | `admin:audit:0` | admin.ts:8124 |
-| admin.ts:6163 | securityCheck | 🔄 بروزرسانی | `admin:secchk` | admin.ts:8121 |
-| admin.ts:6322 | route | ⚪ تأیید غیرفعال‌سازی | `admin:spctgoff` | admin-permissions.ts:120 |
-| admin.ts:6351 | route | 👥 کاربر | `admin:usearch` | admin.ts:6386 |
-| admin.ts:6352 | route | 📦 سرویس / سفارش | `admin:ssearch` | admin.ts:6647 |
-| admin.ts:6482 | route | 🚫 تأیید مسدودسازی | `admin:ubok:{u.id}` | admin.ts:6497 |
-| admin.ts:6493 | route | 🔓 تأیید رفع مسدودی | `admin:uubok:{u.id}` | admin.ts:6498 |
-| admin.ts:6694 | route | 🔄 تلاش مجدد | `admin:{a}:{b}` | admin-permissions.ts:120 |
-| admin.ts:6703 | route | {a === "ssync" ? «🔄 بروزرسانی» : «🔄 بروزرسانی»} | `admin:{a}:{b}` | admin-permissions.ts:120 |
-| admin.ts:6755 | route | ۷ روز | `admin:srenc:{b}:7` | admin.ts:6767 |
-| admin.ts:6756 | route | ۳۰ روز | `admin:srenc:{b}:30` | admin.ts:6767 |
-| admin.ts:6759 | route | ۶۰ روز | `admin:srenc:{b}:60` | admin.ts:6767 |
-| admin.ts:6760 | route | ۹۰ روز | `admin:srenc:{b}:90` | admin.ts:6767 |
-| admin.ts:6785 | route | ✅ تأیید تمدید | `admin:srenok:{b}:{c}` | admin.ts:6789 |
-| admin.ts:6797 | fail | 🔄 تلاش مجدد | `admin:srenok:{b}:{c}` | admin.ts:6789 |
-| admin.ts:6866 | route | 🚫 تأیید توقف | `admin:sstopok:{b}` | admin.ts:6881 |
-| admin.ts:6877 | route | 🗑️ تأیید حذف | `admin:sdelok:{b}` | admin.ts:6882 |
-| admin.ts:6970 | route | 🔄 بروزرسانی | `admin:srvh` | admin.ts:6949 |
-| admin.ts:7020 | route | 🔄 بروزرسانی | `admin:srvsync` | admin.ts:6974 |
-| admin.ts:7045 | route | {userItemLabel(nm.get(id) ?? "#" + id)} | `admin:u:{id}` | admin.ts:6392 |
-| admin.ts:7070 | route | 📡 Inbounds | `admin:xi:{b}` | admin.ts:7082 |
-| admin.ts:7071 | route | 👤 Clients | `admin:xc:{b}` | admin.ts:7083 |
-| admin.ts:7074 | route | 📶 Traffic | `admin:xt:{b}` | admin.ts:7084 |
-| admin.ts:7075 | route | 🧪 تست اتصال | `admin:xtest:{b}` | admin.ts:7087 |
-| admin.ts:7103 | route | 🔄 همگام‌سازی | `admin:xtest:{b}` | admin.ts:7087 |
-| admin.ts:7114 | route | 🔄 تلاش مجدد | `admin:xtest:{b}` | admin.ts:7087 |
-| admin.ts:7139 | route | ⚪ تأیید غیرفعال‌سازی | `admin:srvtgoff:{b}` | admin.ts:7158 |
-| admin.ts:7140 | route | ❌ انصراف | `admin:srva:{b}` | admin.ts:7118 |
-| admin.ts:7295 | route | ✅ بله، حذف شود | `admin:srvdelok:{b}` | admin.ts:7274 |
-| admin.ts:7296 | route | ❌ خیر | `admin:srva:{b}` | admin.ts:7118 |
-| admin.ts:7310 | route | ↩️ بازگشت | `admin:srvl` | admin.ts:6943 |
-| admin.ts:7346 | route | {KEEP_ROW}✅ موفق | `admin:ftf:ok:0` | admin.ts:7325 |
-| admin.ts:7347 | route | ❌ ناموفق | `admin:ftf:fail:0` | admin.ts:7325 |
-| admin.ts:7349 | route | {KEEP_ROW}⏳ در انتظار | `admin:ftf:pend:0` | admin.ts:7325 |
-| admin.ts:7412 | route | 🚫 تأیید لغو سفارش | `admin:ocanok:{b}` | admin.ts:7416 |
-| admin.ts:7513 | route | ❌ انصراف | `admin:t:{b}` | admin.ts:7477 |
-| admin.ts:7532 | route | ❌ انصراف | `admin:t:{b}` | admin.ts:7477 |
-| admin.ts:7545 | route | {tkE(status)} {tkL(status)} | `admin:tset:{b}:{status}` | admin.ts:7594 |
-| admin.ts:7575 | route | {prioE(priority)} {prioL(priority)} | `admin:tpset:{b}:{priority}` | admin.ts:7654 |
-| admin.ts:7618 | route | 🆕 درخواست جدید | `menu:support` | handlers.ts:1799 |
-| admin.ts:7735 | route | ⚪ تأیید غیرفعال‌سازی | `admin:trtgoff` | admin.ts:7751 |
-| admin.ts:7784 | route | 🗑️ حذف تصویر | `admin:tyimgdel` | admin.ts:7788 |
-| admin.ts:7836 | route | ⚪ تأیید غیرفعال‌سازی | `admin:tytgoff` | admin.ts:7845 |
-| admin.ts:7867 | route | 👤 همه کاربران | `admin:bca:all` | admin.ts:7877 |
-| admin.ts:7869 | route | 📦 دارای سرویس | `admin:bca:svc` | admin.ts:7877 |
-| admin.ts:7870 | route | ⚪ بدون سرویس | `admin:bca:nosvc` | admin.ts:7877 |
-| admin.ts:8013 | route | ⚪ تأیید غیرفعال‌سازی | `admin:refsettgloff` | admin.ts:8023 |
-| admin.ts:8059 | route | 👤 {esc(nm.get(id) ?? "#" + id)}: {fa(cnt)} دعوت | `admin:u:{id}` | admin.ts:6392 |
-| admin.ts:8107 | route | ✅ {first(r.referrer_user_id)} ← {first(r.referred_user_id)} · {fa(Number(r.reward_amount_toman ?? 0))} | `admin:ref` | admin.ts:7990 |
-| admin.ts:8150 | handleAdminText | ↩️ بازگشت | `admin:rep` | admin-permissions.ts:120 |
-| admin.ts:8180 | handleAdminText | ➕ ثبت کارت | `admin:cardadd` | admin-permissions.ts:120 |
-| admin.ts:8264 | handleAdminText | {KEEP_ROW}🔎 جستجوی دوباره | `admin:fts` | admin.ts:7329 |
-| admin.ts:8282 | handleAdminText | 🧾 جزئیات تراکنش | `admin:pay:{p.id}` | admin-permissions.ts:120 |
-| admin.ts:8299 | handleAdminText | 🧾 تراکنش‌های کاربر | `admin:ftf:u{u.id}:0` | admin.ts:7325 |
-| admin.ts:8372 | handleAdminText | 🔎 جستجوی دوباره | `admin:ssearch` | admin.ts:6647 |
-| admin.ts:8424 | handleAdminText | 🔎 جستجوی دوباره | `admin:ssearch` | admin.ts:6647 |
-| admin.ts:8448 | handleAdminText | {serviceItemLabel(s.publicId)} | `admin:s:{s.id}` | admin.ts:6654 |
-| admin.ts:8504 | handleAdminText | ✅ تأیید و اعمال | `admin:wok:{u.id}:{amount}:{nonce}` | admin.ts:6567 |
-| admin.ts:8544 | handleAdminText | ❌ انصراف | `admin:t:{id}` | admin.ts:7477 |
-| admin.ts:8564 | handleAdminText | ✍️ ارسال پیام جدید | `ticket:followup:{t.id}` | handlers.ts:2457 |
-| admin.ts:8565 | handleAdminText | ✅ مشکلم حل شد | `ticket:resolve:{t.id}` | handlers.ts:2457 |
-| admin.ts:8602 | handleAdminText | 🎫 مشاهده درخواست | `admin:t:{t.id}` | admin.ts:7477 |
-| admin.ts:8619 | handleAdminText | ❌ انصراف | `admin:t:{id}` | admin.ts:7477 |
-| admin.ts:8676 | handleAdminText | ✅ تأیید و ارسال | `admin:bcok` | admin.ts:7889 |
-| card-payments.ts:270 | adminAlertKeyboard | 👤 پروفایل کاربر | `admin:u:{p.userId}` | admin.ts:6392 |
-| card-payments.ts:270 | adminAlertKeyboard | ❌ رد | `admin:payno:{p.id}` | admin-permissions.ts:120 |
-| card-payments.ts:270 | adminAlertKeyboard | ✅ تأیید | `admin:payok:{p.id}` | admin-permissions.ts:120 |
-| card-payments.ts:288 | userApprovedKb | 📦 سرویس‌های من | `menu:services` | handlers.ts:1744 |
-| card-payments.ts:288 | userApprovedKb | 🛍️ خرید سرویس | `menu:buy` | handlers.ts:1741 |
-| card-payments.ts:296 | userRejectedKb | 💳 تلاش دوباره | `menu:wallet` | handlers.ts:1750 |
-| card-payments.ts:296 | userRejectedKb | 🎫 پشتیبانی | `menu:support` | handlers.ts:1799 |
-| card-payments.ts:300 | HOME_ROW | 🏠 منوی اصلی | `menu:home` | handlers.ts:1738 |
-| card-payments.ts:323 | unavailable | ↩️ بازگشت | `menu:wallet` | handlers.ts:1750 |
-| card-payments.ts:323 | unavailable | 💬 پشتیبانی | `menu:support` | handlers.ts:1799 |
-| card-payments.ts:337 | methodPicker | ↩️ بازگشت | `menu:wallet` | handlers.ts:1750 |
-| card-payments.ts:337 | methodPicker | 💳 کارت به کارت | `cpay:card` | — |
-| card-payments.ts:367 | amountScreen | {cpFa(v)} | `cpay:amt:{v}` | — |
-| card-payments.ts:371 | amountScreen | ↩️ بازگشت | `wallet:add` | card-payments.ts:554 |
-| card-payments.ts:371 | amountScreen | ✏️ مبلغ دلخواه | `cpay:custom` | — |
-| card-payments.ts:404 | createPayment | ↩️ بازگشت | `cpay:card` | — |
-| card-payments.ts:422 | createPayment | 💬 پشتیبانی | `menu:support` | handlers.ts:1799 |
-| card-payments.ts:452 | cardInfo | ❌ انصراف | `cpay:x:{p.id}` | admin.ts:7056 |
-| card-payments.ts:452 | cardInfo | ↩️ تغییر مبلغ | `cpay:chg:{p.id}` | — |
-| card-payments.ts:452 | cardInfo | 📤 ارسال رسید | `cpay:rcpt:{p.id}` | — |
-| card-payments.ts:468 | expiredView | ➕ شارژ جدید | `cpay:card` | — |
-| card-payments.ts:513 | askReceipt | 👛 کیف پول | `menu:wallet` | handlers.ts:1750 |
-| card-payments.ts:526 | askReceipt | ❌ انصراف | `cpay:x:{p.id}` | admin.ts:7056 |
-| card-payments.ts:584 | handleCardPayCallback | ❌ انصراف | `menu:wallet` | handlers.ts:1750 |
-| card-payments.ts:584 | handleCardPayCallback | ↩️ بازگشت | `cpay:card` | — |
-| card-payments.ts:605 | handleCardPayCallback | 👛 کیف پول | `menu:wallet` | handlers.ts:1750 |
-| card-payments.ts:625 | handleCardPayText | 👛 کیف پول | `menu:wallet` | handlers.ts:1750 |
-| card-payments.ts:641 | handleCardPayText | ❌ انصراف | `menu:wallet` | handlers.ts:1750 |
-| card-payments.ts:641 | handleCardPayText | ↩️ بازگشت | `cpay:card` | — |
-| card-payments.ts:662 | handleCardPayText | ❌ انصراف | `cpay:x:{p?.id ?? ""}` | admin.ts:7056 |
-| card-payments.ts:711 | handleCardPayPhoto | 👛 کیف پول | `menu:wallet` | handlers.ts:1750 |
+| admin.ts:3452 | cardRoute | {KEEP_ROW}💰 مبلغ مطابقت ندارد | `admin:paynor:{p.id}:amt` | admin-permissions.ts:120 |
+| admin.ts:3453 | cardRoute | 🧾 رسید نامعتبر است | `admin:paynor:{p.id}:inv` | admin-permissions.ts:120 |
+| admin.ts:3455 | cardRoute | {KEEP_ROW}💳 واریز به کارت دیگری | `admin:paynor:{p.id}:card` | admin-permissions.ts:120 |
+| admin.ts:3456 | cardRoute | ✏️ دلیل دلخواه | `admin:payrc:{p.id}` | admin-permissions.ts:120 |
+| admin.ts:3486 | cardRoute | ❌ بله، رد کن | `admin:paynord:{p.id}:{c}` | admin-permissions.ts:120 |
+| admin.ts:3487 | cardRoute | ↩️ انصراف | `admin:payno:{p.id}` | admin-permissions.ts:120 |
+| admin.ts:3534 | cardRoute | {KEEP_ROW}✅ بله، خاموش شود | `admin:paytgoff` | admin-permissions.ts:120 |
+| admin.ts:3535 | cardRoute | ❌ انصراف | `admin:paycfg` | admin-permissions.ts:120 |
+| admin.ts:3622 | cardRoute | ⚪ تأیید غیرفعال‌سازی | `admin:cardtgoff:{card.id}` | admin-permissions.ts:120 |
+| admin.ts:3623 | cardRoute | ❌ انصراف | `admin:paycfg` | admin-permissions.ts:120 |
+| admin.ts:3696 | cardRoute | 🗑️ تأیید حذف | `admin:carddelok:{card.id}` | admin-permissions.ts:120 |
+| admin.ts:3697 | cardRoute | ❌ انصراف | `admin:card:{card.id}` | admin-permissions.ts:120 |
+| admin.ts:3735 | cardRoute | ➕ ثبت کارت | `admin:cardadd` | admin-permissions.ts:120 |
+| admin.ts:3747 | cardRoute | ✅ ذخیره | `admin:cardsave` | admin-permissions.ts:120 |
+| admin.ts:3770 | cardRoute | ➕ ثبت کارت | `admin:cardadd` | admin-permissions.ts:120 |
+| admin.ts:3898 | cardText | ❌ بله، رد کن | `admin:paynocustok:{m[1]}` | admin-permissions.ts:120 |
+| admin.ts:3898 | cardText | ↩️ انصراف | `admin:payno:{m[1]}` | admin-permissions.ts:120 |
+| admin.ts:4029 | cardText | ✅ ذخیره | `admin:cardsave` | admin-permissions.ts:120 |
+| admin.ts:4085 | ordersHome | 📋 همه سفارش‌ها | `admin:ol:all:0` | admin.ts:7395 |
+| admin.ts:4086 | ordersHome | 💵 پرداخت‌شده | `admin:ol:paid:0` | admin.ts:7395 |
+| admin.ts:4089 | ordersHome | 🟡 در حال پردازش | `admin:ol:provisioning:0` | admin.ts:7395 |
+| admin.ts:4090 | ordersHome | 🔴 ناموفق | `admin:ol:failed:0` | admin.ts:7395 |
+| admin.ts:4123 | ordersList | {orderItemLabel(s.publicId, s.status)} | `admin:o:{s.id}` | admin.ts:7398 |
+| admin.ts:4149 | orderDetail | 📦 جزئیات سرویس | `admin:s:{id}` | admin.ts:6659 |
+| admin.ts:4150 | orderDetail | 🔄 بروزرسانی | `admin:o:{id}` | admin.ts:7398 |
+| admin.ts:4151 | orderDetail | ↩️ لغو و بازگشت وجه | `admin:ocan:{id}` | admin.ts:7401 |
+| admin.ts:4213 | thisTicket | 📋 همین درخواست | `admin:t:{id}` | admin.ts:7482 |
+| admin.ts:4233 | ticketSavedKb | 📋 درخواست بعدی | `admin:tnext` | admin.ts:7486 |
+| admin.ts:4241 | ticketNotFoundKb | 📋 درخواست‌ها | `admin:sup` | admin.ts:7476 |
+| admin.ts:4258 | btn | {tkE(s)} {tkL(s)} | `admin:tl:{s}:0` | admin.ts:7479 |
+| admin.ts:4292 | ticketsList | ⬅️ قبلی | `admin:tl:{status}:{page - 1}` | admin.ts:7479 |
+| admin.ts:4293 | ticketsList | ➡️ بعدی | `admin:tl:{status}:{page + 1}` | admin.ts:7479 |
+| admin.ts:4299 | ticketsList | {t.publicId} \| {cut15(nm.get(t.userId) ?? "—")} \| {JTIME.format(t.createdAt)} | `admin:t:{t.id}` | admin.ts:7482 |
+| admin.ts:4313 | ticketKb | ✍️ پاسخ | `admin:treply:{id}` | admin.ts:7508 |
+| admin.ts:4314 | ticketKb | ⏳ در حال بررسی | `admin:tset:{id}:in_progress` | admin.ts:7599 |
+| admin.ts:4317 | ticketKb | ✅ حل‌شده | `admin:tset:{id}:resolved` | admin.ts:7599 |
+| admin.ts:4318 | ticketKb | ⚪ بستن | `admin:tset:{id}:closed` | admin.ts:7599 |
+| admin.ts:4320 | ticketKb | 👤 پروفایل کاربر | `admin:u:{userId}` | admin.ts:6397 |
+| admin.ts:4362 | userHomeKb | 🏠 منوی اصلی | `menu:home` | handlers.ts:1738 |
+| admin.ts:4383 | notifyAdminsNewTicket | 🎫 مشاهده درخواست | `admin:t:{ticket.id}` | admin.ts:7482 |
+| admin.ts:4530 | trialHome | 🌍 تغییر سرور | `admin:trsrv` | admin.ts:7708 |
+| admin.ts:4531 | trialHome | ✏️ حجم و مدت | `admin:tred` | admin.ts:7769 |
+| admin.ts:4533 | trialHome | ⚪ غیرفعال کردن | `admin:trtg` | admin.ts:7727 |
+| admin.ts:4533 | trialHome | 🟢 فعال کردن | `admin:trtg` | admin.ts:7727 |
+| admin.ts:4551 | trialServerPick | {s.enabled ? "🟢" : "⚪"} {s.flag} {s.name} | `admin:trset:{s.id}` | admin.ts:7711 |
+| admin.ts:4584 | DC_CANCEL | ❌ انصراف | `admin:dccx` | admin-permissions.ts:120 |
+| admin.ts:4587 | DC_CANCELLED | ↩️ بازگشت | `admin:dc` | admin-permissions.ts:120 |
+| admin.ts:4589 | DC_DASH | ↩️ داشبورد | `admin:dc` | admin-permissions.ts:120 |
+| admin.ts:4590 | DC_TO_LIST | ↩️ بازگشت | `admin:dcl:l:0` | admin-permissions.ts:120 |
+| admin.ts:4795 | DC_PREV | ⬅️ قبلی | `admin:dcwb` | admin-permissions.ts:120 |
+| admin.ts:4840 | dcStepView | 🎲 ساخت خودکار | `admin:dcwr` | admin-permissions.ts:120 |
+| admin.ts:4856 | dcStepView | ٪ درصدی | `admin:dcwt:p` | admin-permissions.ts:120 |
+| admin.ts:4857 | dcStepView | 💵 مبلغ ثابت | `admin:dcwt:f` | admin-permissions.ts:120 |
+| admin.ts:4890 | dcStepView | ♾️ نامحدود | `admin:dcwu` | admin-permissions.ts:120 |
+| admin.ts:4906 | dcStepView | ۷ روز | `admin:dcwe:7` | admin-permissions.ts:120 |
+| admin.ts:4907 | dcStepView | ۳۰ روز | `admin:dcwe:30` | admin-permissions.ts:120 |
+| admin.ts:4908 | dcStepView | ♾️ بدون انقضا | `admin:dcwe:0` | admin-permissions.ts:120 |
+| admin.ts:4925 | dcStepView | ♾️ بدون حداقل | `admin:dcwm` | admin-permissions.ts:120 |
+| admin.ts:4978 | dcConfirmView | ✅ ثبت کد | `admin:dcok` | admin-permissions.ts:120 |
+| admin.ts:4978 | dcConfirmView | ✏️ ویرایش | `admin:dccf` | admin-permissions.ts:120 |
+| admin.ts:5126 | discountHome | ➕ ساخت کد جدید | `admin:dcnew` | admin-permissions.ts:120 |
+| admin.ts:5127 | discountHome | 📋 لیست کدها | `admin:dcl:l:0` | admin-permissions.ts:120 |
+| admin.ts:5149 | discountList | ◀️ قبلی | `admin:dcl:{kind}:{p - 1}` | admin-permissions.ts:120 |
+| admin.ts:5150 | discountList | بعدی ▶️ | `admin:dcl:{kind}:{p + 1}` | admin-permissions.ts:120 |
+| admin.ts:5164 | discountList | همه | `admin:dcl:l:0` | admin-permissions.ts:120 |
+| admin.ts:5165 | discountList | 🟢 فعال | `admin:dcl:a:0` | admin-permissions.ts:120 |
+| admin.ts:5166 | discountList | ⚪ غیرفعال | `admin:dcl:i:0` | admin-permissions.ts:120 |
+| admin.ts:5168 | discountList | {dcActive(c) ? "🟢" : "⚪"} {c.code} | `admin:dc1:{c.id}` | admin-permissions.ts:120 |
+| admin.ts:5194 | discountDetailKb | 📊 آمار | `admin:dcrep:{c.id}` | admin-permissions.ts:120 |
+| admin.ts:5195 | discountDetailKb | ✏️ ویرایش | `admin:dced:{c.id}` | admin-permissions.ts:120 |
+| admin.ts:5198 | discountDetailKb | {c.enabled ? «⚪ غیرفعال کردن» : «🟢 فعال کردن»} | `admin:dctg:{c.id}` | admin-permissions.ts:120 |
+| admin.ts:5199 | discountDetailKb | 🗑 حذف | `admin:dcdel:{c.id}` | admin-permissions.ts:120 |
+| admin.ts:5238 | discountStats | ↩️ بازگشت | `admin:dc1:{c.id}` | admin-permissions.ts:120 |
+| admin.ts:5260 | dcEditMenu | 💰 مقدار | `admin:dcef:{c.id}:v` | admin-permissions.ts:120 |
+| admin.ts:5261 | dcEditMenu | 🔝 سقف | `admin:dcef:{c.id}:x` | admin-permissions.ts:120 |
+| admin.ts:5264 | dcEditMenu | 🛒 حداقل سفارش | `admin:dcef:{c.id}:m` | admin-permissions.ts:120 |
+| admin.ts:5265 | dcEditMenu | 🔢 ظرفیت | `admin:dcef:{c.id}:l` | admin-permissions.ts:120 |
+| admin.ts:5268 | dcEditMenu | 👤 محدودیت کاربر | `admin:dcef:{c.id}:u` | admin-permissions.ts:120 |
+| admin.ts:5269 | dcEditMenu | ⏳ انقضا | `admin:dcef:{c.id}:e` | admin-permissions.ts:120 |
+| admin.ts:5307 | dcFieldPrompt | ❌ انصراف | `admin:dced:{c.id}` | admin-permissions.ts:120 |
+| admin.ts:5390 | dcSaved | ↩️ بازگشت | `admin:dc1:{c.id}` | admin-permissions.ts:120 |
+| admin.ts:5401 | dcCreatedView | 📋 لیست کدها | `admin:dcl:l:0` | admin-permissions.ts:120 |
+| admin.ts:5402 | dcCreatedView | ➕ ساخت کد دیگر | `admin:dcnew` | admin-permissions.ts:120 |
+| admin.ts:5428 | gone | ➕ ساخت کد جدید | `admin:dcnew` | admin-permissions.ts:120 |
+| admin.ts:5574 | discountRoute | 🔁 تلاش دوباره | `admin:dcok` | admin-permissions.ts:120 |
+| admin.ts:5584 | discountRoute | 🎟️ ساخت کد دیگر | `admin:dcnew` | admin-permissions.ts:120 |
+| admin.ts:5585 | discountRoute | ↩️ بازگشت | `admin:dc` | admin-permissions.ts:120 |
+| admin.ts:5663 | discountRoute | ⏳ ویرایش انقضا | `admin:dcef:{dc.id}:e` | admin-permissions.ts:120 |
+| admin.ts:5663 | discountRoute | ↩️ بازگشت | `admin:dc1:{dc.id}` | admin-permissions.ts:120 |
+| admin.ts:5679 | discountRoute | ⚪ تأیید غیرفعال‌سازی | `admin:dctgoff:{dc.id}` | admin-permissions.ts:120 |
+| admin.ts:5680 | discountRoute | ❌ انصراف | `admin:dc1:{dc.id}` | admin-permissions.ts:120 |
+| admin.ts:5718 | discountRoute | ✅ بله، حذف کن | `admin:dcdelok:{dc.id}` | admin-permissions.ts:120 |
+| admin.ts:5719 | discountRoute | ❌ انصراف | `admin:dc1:{dc.id}` | admin-permissions.ts:120 |
+| admin.ts:5739 | discountRoute | 📋 لیست کدها | `admin:dcl:l:0` | admin-permissions.ts:120 |
+| admin.ts:5822 | discountText | ➕ ساخت کد جدید | `admin:dcnew` | admin-permissions.ts:120 |
+| admin.ts:5842 | thankYouHome | 🖼️ تغییر تصویر | `admin:tyimg` | admin.ts:7777 |
+| admin.ts:5843 | thankYouHome | 📝 ویرایش متن | `admin:tytxt` | admin.ts:7801 |
+| admin.ts:5846 | thankYouHome | 👁️ پیش‌نمایش | `admin:typrev` | admin.ts:7814 |
+| admin.ts:5847 | thankYouHome | ⚪ غیرفعال کردن | `admin:tytg` | admin.ts:7828 |
+| admin.ts:5847 | thankYouHome | 🟢 فعال کردن | `admin:tytg` | admin.ts:7828 |
+| admin.ts:5894 | broadcastKb | 📢 ارسال اعلان | `admin:bcnew` | admin.ts:7856 |
+| admin.ts:5895 | broadcastKb | 📊 گزارش ارسال | `admin:bcrep` | admin.ts:7966 |
+| admin.ts:5958 | growthHome | 🎟 تخفیف‌ها | `admin:dc` | admin-permissions.ts:120 |
+| admin.ts:5959 | growthHome | 🧪 تست رایگان | `admin:tr` | admin.ts:7705 |
+| admin.ts:5961 | growthHome | 🎁 دعوت دوستان | `admin:ref` | admin.ts:7995 |
+| admin.ts:5989 | commsHome | 🎉 پیام تشکر | `admin:ty` | admin.ts:7701 |
+| admin.ts:5990 | commsHome | 📢 اعلان همگانی | `admin:bc` | admin.ts:7698 |
+| admin.ts:5992 | commsHome | 📌 عضویت اجباری | `admin:fc` | admin-permissions.ts:120 |
+| admin.ts:6075 | referralsHome | 👤 دعوت‌کنندگان | `admin:refl` | admin.ts:8041 |
+| admin.ts:6076 | referralsHome | 💵 پاداش‌ها | `admin:refrw:0` | admin.ts:8072 |
+| admin.ts:6078 | referralsHome | ⚙️ تنظیمات پاداش | `admin:refset` | admin.ts:7998 |
+| admin.ts:6102 | referralConfig | ✏️ تغییر مبلغ پاداش | `admin:refsetamt` | admin.ts:8035 |
+| admin.ts:6103 | referralConfig | {st.enabled ? «⚪ غیرفعال کردن» : «🟢 فعال کردن»} | `admin:refsettgl` | admin.ts:8001 |
+| admin.ts:6144 | securityHome | 🔎 بررسی امنیت | `admin:secchk` | admin.ts:8126 |
+| admin.ts:6145 | securityHome | 📋 فعالیت مدیر | `admin:audit:0` | admin.ts:8129 |
+| admin.ts:6168 | securityCheck | 🔄 بروزرسانی | `admin:secchk` | admin.ts:8126 |
+| admin.ts:6327 | route | ⚪ تأیید غیرفعال‌سازی | `admin:spctgoff` | admin-permissions.ts:120 |
+| admin.ts:6356 | route | 👥 کاربر | `admin:usearch` | admin.ts:6391 |
+| admin.ts:6357 | route | 📦 سرویس / سفارش | `admin:ssearch` | admin.ts:6652 |
+| admin.ts:6487 | route | 🚫 تأیید مسدودسازی | `admin:ubok:{u.id}` | admin.ts:6502 |
+| admin.ts:6498 | route | 🔓 تأیید رفع مسدودی | `admin:uubok:{u.id}` | admin.ts:6503 |
+| admin.ts:6699 | route | 🔄 تلاش مجدد | `admin:{a}:{b}` | admin-permissions.ts:120 |
+| admin.ts:6708 | route | {a === "ssync" ? «🔄 بروزرسانی» : «🔄 بروزرسانی»} | `admin:{a}:{b}` | admin-permissions.ts:120 |
+| admin.ts:6760 | route | ۷ روز | `admin:srenc:{b}:7` | admin.ts:6772 |
+| admin.ts:6761 | route | ۳۰ روز | `admin:srenc:{b}:30` | admin.ts:6772 |
+| admin.ts:6764 | route | ۶۰ روز | `admin:srenc:{b}:60` | admin.ts:6772 |
+| admin.ts:6765 | route | ۹۰ روز | `admin:srenc:{b}:90` | admin.ts:6772 |
+| admin.ts:6790 | route | ✅ تأیید تمدید | `admin:srenok:{b}:{c}` | admin.ts:6794 |
+| admin.ts:6802 | fail | 🔄 تلاش مجدد | `admin:srenok:{b}:{c}` | admin.ts:6794 |
+| admin.ts:6871 | route | 🚫 تأیید توقف | `admin:sstopok:{b}` | admin.ts:6886 |
+| admin.ts:6882 | route | 🗑️ تأیید حذف | `admin:sdelok:{b}` | admin.ts:6887 |
+| admin.ts:6975 | route | 🔄 بروزرسانی | `admin:srvh` | admin.ts:6954 |
+| admin.ts:7025 | route | 🔄 بروزرسانی | `admin:srvsync` | admin.ts:6979 |
+| admin.ts:7050 | route | {userItemLabel(nm.get(id) ?? "#" + id)} | `admin:u:{id}` | admin.ts:6397 |
+| admin.ts:7075 | route | 📡 Inbounds | `admin:xi:{b}` | admin.ts:7087 |
+| admin.ts:7076 | route | 👤 Clients | `admin:xc:{b}` | admin.ts:7088 |
+| admin.ts:7079 | route | 📶 Traffic | `admin:xt:{b}` | admin.ts:7089 |
+| admin.ts:7080 | route | 🧪 تست اتصال | `admin:xtest:{b}` | admin.ts:7092 |
+| admin.ts:7108 | route | 🔄 همگام‌سازی | `admin:xtest:{b}` | admin.ts:7092 |
+| admin.ts:7119 | route | 🔄 تلاش مجدد | `admin:xtest:{b}` | admin.ts:7092 |
+| admin.ts:7144 | route | ⚪ تأیید غیرفعال‌سازی | `admin:srvtgoff:{b}` | admin.ts:7163 |
+| admin.ts:7145 | route | ❌ انصراف | `admin:srva:{b}` | admin.ts:7123 |
+| admin.ts:7300 | route | ✅ بله، حذف شود | `admin:srvdelok:{b}` | admin.ts:7279 |
+| admin.ts:7301 | route | ❌ خیر | `admin:srva:{b}` | admin.ts:7123 |
+| admin.ts:7315 | route | ↩️ بازگشت | `admin:srvl` | admin.ts:6948 |
+| admin.ts:7351 | route | {KEEP_ROW}✅ موفق | `admin:ftf:ok:0` | admin.ts:7330 |
+| admin.ts:7352 | route | ❌ ناموفق | `admin:ftf:fail:0` | admin.ts:7330 |
+| admin.ts:7354 | route | {KEEP_ROW}⏳ در انتظار | `admin:ftf:pend:0` | admin.ts:7330 |
+| admin.ts:7417 | route | 🚫 تأیید لغو سفارش | `admin:ocanok:{b}` | admin.ts:7421 |
+| admin.ts:7518 | route | ❌ انصراف | `admin:t:{b}` | admin.ts:7482 |
+| admin.ts:7537 | route | ❌ انصراف | `admin:t:{b}` | admin.ts:7482 |
+| admin.ts:7550 | route | {tkE(status)} {tkL(status)} | `admin:tset:{b}:{status}` | admin.ts:7599 |
+| admin.ts:7580 | route | {prioE(priority)} {prioL(priority)} | `admin:tpset:{b}:{priority}` | admin.ts:7659 |
+| admin.ts:7623 | route | 🆕 درخواست جدید | `menu:support` | handlers.ts:1799 |
+| admin.ts:7740 | route | ⚪ تأیید غیرفعال‌سازی | `admin:trtgoff` | admin.ts:7756 |
+| admin.ts:7789 | route | 🗑️ حذف تصویر | `admin:tyimgdel` | admin.ts:7793 |
+| admin.ts:7841 | route | ⚪ تأیید غیرفعال‌سازی | `admin:tytgoff` | admin.ts:7850 |
+| admin.ts:7872 | route | 👤 همه کاربران | `admin:bca:all` | admin.ts:7882 |
+| admin.ts:7874 | route | 📦 دارای سرویس | `admin:bca:svc` | admin.ts:7882 |
+| admin.ts:7875 | route | ⚪ بدون سرویس | `admin:bca:nosvc` | admin.ts:7882 |
+| admin.ts:8018 | route | ⚪ تأیید غیرفعال‌سازی | `admin:refsettgloff` | admin.ts:8028 |
+| admin.ts:8064 | route | 👤 {esc(nm.get(id) ?? "#" + id)}: {fa(cnt)} دعوت | `admin:u:{id}` | admin.ts:6397 |
+| admin.ts:8112 | route | ✅ {first(r.referrer_user_id)} ← {first(r.referred_user_id)} · {fa(Number(r.reward_amount_toman ?? 0))} | `admin:ref` | admin.ts:7995 |
+| admin.ts:8155 | handleAdminText | ↩️ بازگشت | `admin:rep` | admin-permissions.ts:120 |
+| admin.ts:8185 | handleAdminText | ➕ ثبت کارت | `admin:cardadd` | admin-permissions.ts:120 |
+| admin.ts:8269 | handleAdminText | {KEEP_ROW}🔎 جستجوی دوباره | `admin:fts` | admin.ts:7334 |
+| admin.ts:8287 | handleAdminText | 🧾 جزئیات تراکنش | `admin:pay:{p.id}` | admin-permissions.ts:120 |
+| admin.ts:8304 | handleAdminText | 🧾 تراکنش‌های کاربر | `admin:ftf:u{u.id}:0` | admin.ts:7330 |
+| admin.ts:8377 | handleAdminText | 🔎 جستجوی دوباره | `admin:ssearch` | admin.ts:6652 |
+| admin.ts:8429 | handleAdminText | 🔎 جستجوی دوباره | `admin:ssearch` | admin.ts:6652 |
+| admin.ts:8453 | handleAdminText | {serviceItemLabel(s.publicId)} | `admin:s:{s.id}` | admin.ts:6659 |
+| admin.ts:8509 | handleAdminText | ✅ تأیید و اعمال | `admin:wok:{u.id}:{amount}:{nonce}` | admin.ts:6572 |
+| admin.ts:8549 | handleAdminText | ❌ انصراف | `admin:t:{id}` | admin.ts:7482 |
+| admin.ts:8569 | handleAdminText | ✍️ ارسال پیام جدید | `ticket:followup:{t.id}` | handlers.ts:2463 |
+| admin.ts:8570 | handleAdminText | ✅ مشکلم حل شد | `ticket:resolve:{t.id}` | handlers.ts:2463 |
+| admin.ts:8607 | handleAdminText | 🎫 مشاهده درخواست | `admin:t:{t.id}` | admin.ts:7482 |
+| admin.ts:8624 | handleAdminText | ❌ انصراف | `admin:t:{id}` | admin.ts:7482 |
+| admin.ts:8681 | handleAdminText | ✅ تأیید و ارسال | `admin:bcok` | admin.ts:7894 |
+| card-payments.ts:271 | adminAlertKeyboard | 👤 پروفایل کاربر | `admin:u:{p.userId}` | admin.ts:6397 |
+| card-payments.ts:271 | adminAlertKeyboard | ❌ رد | `admin:payno:{p.id}` | admin-permissions.ts:120 |
+| card-payments.ts:271 | adminAlertKeyboard | ✅ تأیید | `admin:payok:{p.id}` | admin-permissions.ts:120 |
+| card-payments.ts:289 | userApprovedKb | 📦 سرویس‌های من | `menu:services` | handlers.ts:1744 |
+| card-payments.ts:289 | userApprovedKb | 🛍️ خرید سرویس | `menu:buy` | handlers.ts:1741 |
+| card-payments.ts:297 | userRejectedKb | 💳 تلاش دوباره | `menu:wallet` | handlers.ts:1750 |
+| card-payments.ts:297 | userRejectedKb | 🎫 پشتیبانی | `menu:support` | handlers.ts:1799 |
+| card-payments.ts:331 | amountKeyboard | {cpFa(v)} | `cpay:amt:{v}` | — |
+| card-payments.ts:335 | amountKeyboard | {KEEP_ROW}🔙 بازگشت | `cpay:back` | — |
+| card-payments.ts:351 | methodKeyboard | ❌ انصراف | `cpay:cancel` | admin.ts:6364 |
+| card-payments.ts:351 | methodKeyboard | {KEEP_ROW}✏️ تغییر مبلغ | `cpay:edit` | — |
+| card-payments.ts:351 | methodKeyboard | {KEEP_ROW}💳 کارت به کارت | `cpay:card:{amount}` | — |
+| card-payments.ts:376 | cardKeyboard | ❌ انصراف | `cpay:x:{p.id}` | admin.ts:7061 |
+| card-payments.ts:376 | cardKeyboard | {KEEP_ROW}📤 ارسال رسید | `cpay:rcpt:{p.id}` | — |
+| card-payments.ts:410 | receivedKeyboard | 🏠 منوی اصلی | `menu:home` | handlers.ts:1738 |
+| card-payments.ts:410 | receivedKeyboard | 👛 کیف پول | `menu:wallet` | handlers.ts:1750 |
+| card-payments.ts:416 | expiredView | 🔁 شروع دوباره | `wallet:add` | card-payments.ts:603 |
+| card-payments.ts:433 | restartKeyboard | 🔙 بازگشت | `wallet:add` | card-payments.ts:603 |
+| card-payments.ts:441 | unavailable | 🏠 منوی اصلی | `menu:home` | handlers.ts:1738 |
+| card-payments.ts:441 | unavailable | ↩️ بازگشت | `menu:wallet` | handlers.ts:1750 |
+| card-payments.ts:441 | unavailable | 💬 پشتیبانی | `menu:support` | handlers.ts:1799 |
+| card-payments.ts:506 | createPayment | 🏠 منوی اصلی | `menu:home` | handlers.ts:1738 |
+| card-payments.ts:506 | createPayment | 💬 پشتیبانی | `menu:support` | handlers.ts:1799 |
+| card-payments.ts:572 | askReceipt | ❌ انصراف | `cpay:x:{p.id}` | admin.ts:7061 |
 | dashboard.ts:97 | K | {i === 0 ? «{KEEP_ROW}{label}» : «{label}»} | `{data}` | — |
 | dashboard.ts:102 | HOME | 🏠 منوی اصلی | `admin:console` | admin-permissions.ts:120 |
-| dashboard.ts:560 | dashboardScreen | 💳 پرداخت‌ها ({fa(s.pendingPayments ?? 0)}) | `admin:fpay:pending:0:dash` | admin.ts:7373 |
-| dashboard.ts:564 | dashboardScreen | 💬 تیکت‌ها ({fa(s.openTickets ?? 0)}) | `admin:tl:open:0:dash` | admin.ts:7474 |
+| dashboard.ts:560 | dashboardScreen | 💳 پرداخت‌ها ({fa(s.pendingPayments ?? 0)}) | `admin:fpay:pending:0:dash` | admin.ts:7378 |
+| dashboard.ts:564 | dashboardScreen | 💬 تیکت‌ها ({fa(s.openTickets ?? 0)}) | `admin:tl:open:0:dash` | admin.ts:7479 |
 | dashboard.ts:568 | dashboardScreen | 📈 گزارش‌ها | `admin:rep` | admin-permissions.ts:120 |
 | dashboard.ts:569 | dashboardScreen | 🩺 سلامت سیستم | `admin:health` | admin-permissions.ts:120 |
 | dashboard.ts:571 | dashboardScreen | 💰 آمار مالی | `admin:fstat` | admin-permissions.ts:120 |
@@ -11981,40 +11978,40 @@ Our team is available around the clock and will reply soon.
 | dashboard.ts:694 | reportScreen | 💰 آمار مالی | `admin:fstat` | admin-permissions.ts:120 |
 | dashboard.ts:694 | reportScreen | 📦 آمار سرویس | `admin:sstat` | admin-permissions.ts:120 |
 | dashboard.ts:701 | CUSTOM_CANCEL | ✖️ لغو | `admin:rep` | admin-permissions.ts:120 |
-| dashboard.ts:760 | financeScreen | 💳 در انتظار تأیید | `admin:fpay:pending:0:dash` | admin.ts:7373 |
-| dashboard.ts:761 | financeScreen | 🧾 تراکنش‌ها | `admin:ftx:0:dash` | admin.ts:7360 |
+| dashboard.ts:760 | financeScreen | 💳 در انتظار تأیید | `admin:fpay:pending:0:dash` | admin.ts:7378 |
+| dashboard.ts:761 | financeScreen | 🧾 تراکنش‌ها | `admin:ftx:0:dash` | admin.ts:7365 |
 | dashboard.ts:763 | financeScreen | 📈 گزارش مالی | `admin:rep:m` | admin-permissions.ts:120 |
-| dashboard.ts:827 | servicesScreen | 🟢 فعال | `admin:sl:active:0:dash` | admin.ts:6650 |
-| dashboard.ts:828 | servicesScreen | ⌛ منقضی | `admin:sl:expired:0:dash` | admin.ts:6650 |
-| dashboard.ts:831 | servicesScreen | 🟡 در حال پردازش | `admin:sl:processing:0:dash` | admin.ts:6650 |
+| dashboard.ts:827 | servicesScreen | 🟢 فعال | `admin:sl:active:0:dash` | admin.ts:6655 |
+| dashboard.ts:828 | servicesScreen | ⌛ منقضی | `admin:sl:expired:0:dash` | admin.ts:6655 |
+| dashboard.ts:831 | servicesScreen | 🟡 در حال پردازش | `admin:sl:processing:0:dash` | admin.ts:6655 |
 | dashboard.ts:832 | servicesScreen | 🖥 به تفکیک سرور | `admin:sstsrv:0` | admin-permissions.ts:120 |
 | dashboard.ts:905 | byServerScreen | ◀️ قبلی | `admin:sstsrv:{p - 1}` | admin-permissions.ts:120 |
 | dashboard.ts:906 | byServerScreen | {fa(p + 1)} از {fa(pages)} | `admin:dnop` | admin-permissions.ts:120 |
 | dashboard.ts:907 | byServerScreen | بعدی ▶️ | `admin:sstsrv:{p + 1}` | admin-permissions.ts:120 |
 | dashboard.ts:953 | serverResultScreen | 🔄 بررسی دوباره | `admin:hsrv` | admin-permissions.ts:120 |
 | forced.ts:68 | NAV | ↩️ بازگشت | `admin:fc` | admin-permissions.ts:120 |
-| forced.ts:69 | NAV | 🏠 منوی اصلی | `admin:home` | admin.ts:6341 |
-| forced.ts:71 | CANCEL | ❌ انصراف | `admin:cancel` | admin.ts:6359 |
+| forced.ts:69 | NAV | 🏠 منوی اصلی | `admin:home` | admin.ts:6346 |
+| forced.ts:71 | CANCEL | ❌ انصراف | `admin:cancel` | admin.ts:6364 |
 | forced.ts:77 | kb | {l} | `{d}` | — |
 | forced.ts:284 | gateMessage | 📢 {c.title?.trim() \|\| (c.username ? "@" + c.username : "کانال رسمی ApexNet")} | `URL: {url}` | — |
 | forced.ts:289 | gateMessage | ✅ عضو شدم | `fc:check` | — |
 | forced.ts:379 | handleCheck | 🔄 تلاش دوباره | `fc:check` | — |
 | forced.ts:402 | handleCheck | 🔄 تلاش دوباره | `fc:check` | — |
 | forced.ts:450 | home | ➕ افزودن کانال | `admin:fcadd` | admin-permissions.ts:120 |
-| forced.ts:452 | home | ↩️ بازگشت | `admin:comms` | admin.ts:7690 |
-| forced.ts:453 | home | 🏠 منوی اصلی | `admin:home` | admin.ts:6341 |
+| forced.ts:452 | home | ↩️ بازگشت | `admin:comms` | admin.ts:7695 |
+| forced.ts:453 | home | 🏠 منوی اصلی | `admin:home` | admin.ts:6346 |
 | forced.ts:475 | home | 📢 کانال‌ها | `admin:fcl` | admin-permissions.ts:120 |
 | forced.ts:476 | home | ➕ افزودن کانال | `admin:fcadd` | admin-permissions.ts:120 |
 | forced.ts:479 | home | {enabled ? «⚪ غیرفعال کردن» : «🟢 فعال کردن»} | `admin:fctg` | admin-permissions.ts:120 |
 | forced.ts:480 | home | 👁 پیش‌نمایش | `admin:fcpv` | admin-permissions.ts:120 |
-| forced.ts:483 | home | ↩️ بازگشت | `admin:comms` | admin.ts:7690 |
-| forced.ts:484 | home | 🏠 منوی اصلی | `admin:home` | admin.ts:6341 |
+| forced.ts:483 | home | ↩️ بازگشت | `admin:comms` | admin.ts:7695 |
+| forced.ts:484 | home | 🏠 منوی اصلی | `admin:home` | admin.ts:6346 |
 | forced.ts:505 | toggleGlobal | 📌 عضویت اجباری | `admin:fc` | admin-permissions.ts:120 |
-| forced.ts:506 | toggleGlobal | 🏠 منوی اصلی | `admin:home` | admin.ts:6341 |
+| forced.ts:506 | toggleGlobal | 🏠 منوی اصلی | `admin:home` | admin.ts:6346 |
 | forced.ts:522 | toggleGlobal | ➕ افزودن کانال | `admin:fcadd` | admin-permissions.ts:120 |
 | forced.ts:523 | toggleGlobal | ↩️ بازگشت | `admin:fc` | admin-permissions.ts:120 |
 | forced.ts:539 | toggleGlobal | 📌 عضویت اجباری | `admin:fc` | admin-permissions.ts:120 |
-| forced.ts:540 | toggleGlobal | 🏠 منوی اصلی | `admin:home` | admin.ts:6341 |
+| forced.ts:540 | toggleGlobal | 🏠 منوی اصلی | `admin:home` | admin.ts:6346 |
 | forced.ts:550 | list | ◀️ قبلی | `admin:fcl:p:{page - 1}` | admin-permissions.ts:120 |
 | forced.ts:551 | list | بعدی ▶️ | `admin:fcl:p:{page + 1}` | admin-permissions.ts:120 |
 | forced.ts:566 | list | {!c.enabled ? "⚪" : c.botIsAdmin ? "🟢" : "⚠️"} {c.username ? "@" + c.username : c.title} | `admin:fc1:{c.id}` | admin-permissions.ts:120 |
@@ -12024,7 +12021,7 @@ Our team is available around the clock and will reply soon.
 | forced.ts:603 | channelPage | {c.enabled ? «⚪ غیرفعال کردن» : «🟢 فعال کردن»} | `admin:fcct:{c.id}` | admin-permissions.ts:120 |
 | forced.ts:604 | channelPage | 🗑 حذف | `admin:fcdel:{c.id}` | admin-permissions.ts:120 |
 | forced.ts:607 | channelPage | ↩️ بازگشت | `admin:fcl` | admin-permissions.ts:120 |
-| forced.ts:608 | channelPage | 🏠 منوی اصلی | `admin:home` | admin.ts:6341 |
+| forced.ts:608 | channelPage | 🏠 منوی اصلی | `admin:home` | admin.ts:6346 |
 | forced.ts:664 | startAdd | 📢 کانال‌ها | `admin:fcl` | admin-permissions.ts:120 |
 | forced.ts:665 | startAdd | ↩️ بازگشت | `admin:fc` | admin-permissions.ts:120 |
 | forced.ts:719 | resolveAndAdd | 📢 کانال‌ها | `admin:fcl` | admin-permissions.ts:120 |
@@ -12036,36 +12033,36 @@ Our team is available around the clock and will reply soon.
 | forced.ts:807 | insertChannel | 📢 کانال‌ها | `admin:fcl` | admin-permissions.ts:120 |
 | forced.ts:901 | forcedAdminText | 📢 صفحه‌ی کانال | `admin:fc1:{c.id}` | admin-permissions.ts:120 |
 | forced.ts:902 | forcedAdminText | 📌 عضویت اجباری | `admin:fc` | admin-permissions.ts:120 |
-| forced.ts:904 | forcedAdminText | 🏠 منوی اصلی | `admin:home` | admin.ts:6341 |
+| forced.ts:904 | forcedAdminText | 🏠 منوی اصلی | `admin:home` | admin.ts:6346 |
 | forced.ts:939 | forcedAdminRoute | ⚪ تأیید غیرفعال‌سازی | `admin:fctgoff` | admin-permissions.ts:120 |
 | forced.ts:975 | forcedAdminRoute | ↩️ بازگشت | `admin:fc` | admin-permissions.ts:120 |
 | forced.ts:979 | forcedAdminRoute | ↩️ بازگشت | `admin:fc` | admin-permissions.ts:120 |
 | forced.ts:1013 | forcedAdminRoute | 🩺 بررسی دوباره | `admin:fcchk:{ch.id}` | admin-permissions.ts:120 |
 | forced.ts:1014 | forcedAdminRoute | 📢 صفحه‌ی کانال | `admin:fc1:{ch.id}` | admin-permissions.ts:120 |
-| forced.ts:1016 | forcedAdminRoute | 🏠 منوی اصلی | `admin:home` | admin.ts:6341 |
+| forced.ts:1016 | forcedAdminRoute | 🏠 منوی اصلی | `admin:home` | admin.ts:6346 |
 | forced.ts:1053 | forcedAdminRoute | ⚪ تأیید غیرفعال‌سازی | `admin:fcctoff:{ch.id}` | admin-permissions.ts:120 |
 | forced.ts:1054 | forcedAdminRoute | ❌ انصراف | `admin:fc1:{ch.id}` | admin-permissions.ts:120 |
 | forced.ts:1067 | forcedAdminRoute | 🩺 بررسی ربات | `admin:fcchk:{ch.id}` | admin-permissions.ts:120 |
 | forced.ts:1068 | forcedAdminRoute | 📢 صفحه‌ی کانال | `admin:fc1:{ch.id}` | admin-permissions.ts:120 |
-| forced.ts:1070 | forcedAdminRoute | 🏠 منوی اصلی | `admin:home` | admin.ts:6341 |
+| forced.ts:1070 | forcedAdminRoute | 🏠 منوی اصلی | `admin:home` | admin.ts:6346 |
 | forced.ts:1088 | forcedAdminRoute | 📢 صفحه‌ی کانال | `admin:fc1:{ch.id}` | admin-permissions.ts:120 |
 | forced.ts:1089 | forcedAdminRoute | 📌 عضویت اجباری | `admin:fc` | admin-permissions.ts:120 |
-| forced.ts:1091 | forcedAdminRoute | 🏠 منوی اصلی | `admin:home` | admin.ts:6341 |
+| forced.ts:1091 | forcedAdminRoute | 🏠 منوی اصلی | `admin:home` | admin.ts:6346 |
 | forced.ts:1113 | forcedAdminRoute | 📢 صفحه‌ی کانال | `admin:fc1:{ch.id}` | admin-permissions.ts:120 |
 | forced.ts:1114 | forcedAdminRoute | 📌 عضویت اجباری | `admin:fc` | admin-permissions.ts:120 |
-| forced.ts:1116 | forcedAdminRoute | 🏠 منوی اصلی | `admin:home` | admin.ts:6341 |
+| forced.ts:1116 | forcedAdminRoute | 🏠 منوی اصلی | `admin:home` | admin.ts:6346 |
 | forced.ts:1131 | forcedAdminRoute | 🗑 بله، حذف شود | `admin:fcdelok:{ch.id}` | admin-permissions.ts:120 |
 | forced.ts:1132 | forcedAdminRoute | ❌ انصراف | `admin:fc1:{ch.id}` | admin-permissions.ts:120 |
 | forced.ts:1154 | forcedAdminRoute | 📢 کانال‌ها | `admin:fcl` | admin-permissions.ts:120 |
 | forced.ts:1155 | forcedAdminRoute | 📌 عضویت اجباری | `admin:fc` | admin-permissions.ts:120 |
-| forced.ts:1157 | forcedAdminRoute | 🏠 منوی اصلی | `admin:home` | admin.ts:6341 |
+| forced.ts:1157 | forcedAdminRoute | 🏠 منوی اصلی | `admin:home` | admin.ts:6346 |
 | handlers.ts:307 | sendTerms | ✅ قوانین را می‌پذیرم | `terms:accept` | — |
 | handlers.ts:1291 | handlePurchaseCallback | ❌ لغو / ❌ Cancel | `buy:cancel` | handlers.ts:1052 |
 | handlers.ts:1291 | handlePurchaseCallback | ↩️ بازگشت / ↩️ Back | `buy:back` | handlers.ts:1063 |
-| handlers.ts:1291 | handlePurchaseCallback | {language === "fa" ? «➕ افزایش موجودی» : «➕ Add funds»} | `wallet:add` | card-payments.ts:554 |
+| handlers.ts:1291 | handlePurchaseCallback | {language === "fa" ? «➕ افزایش موجودی» : «➕ Add funds»} | `wallet:add` | card-payments.ts:603 |
 | handlers.ts:1621 | handleRenewalCallback | ❌ لغو / ❌ Cancel | `renew:cancel` | handlers.ts:1489 |
 | handlers.ts:1621 | handleRenewalCallback | ↩️ بازگشت / ↩️ Back | `renew:back` | handlers.ts:1499 |
-| handlers.ts:1621 | handleRenewalCallback | {language === "fa" ? «➕ افزایش موجودی» : «➕ Add funds»} | `wallet:add` | card-payments.ts:554 |
+| handlers.ts:1621 | handleRenewalCallback | {language === "fa" ? «➕ افزایش موجودی» : «➕ Add funds»} | `wallet:add` | card-payments.ts:603 |
 | handlers.ts:1889 | handleAdmin | {server.flag} {server.name} · {status} | `admin:test:{server.id}` | handlers.ts:1958 |
 | handlers.ts:1890 | handleAdmin | {fa ? «🗑 حذف» : «🗑 Delete»} | `admin:delete:{server.id}` | handlers.ts:2013 |
 | handlers.ts:1890 | handleAdmin | {server.enabled ? «{fa ? «🔴 غیرفعال‌سازی» : «🔴 Disable»}» : «{fa ? «🟢 فعال‌سازی» : «🟢 Enable»}»} | `admin:toggle:{server.id}:{!server.enabled}` | admin-permissions.ts:120 |
@@ -12074,9 +12071,9 @@ Our team is available around the clock and will reply soon.
 | handlers.ts:1941 | handleAdmin | ✅ {ticket.subject} · {ticket.publicId} | `admin:ticket:resolve:{ticket.id}` | handlers.ts:2026 |
 | handlers.ts:1945 | handleAdmin | ↩️ بازگشت / ↩️ Back | `admin:dashboard` | admin-permissions.ts:120 |
 | handlers.ts:2147 | registerBotHandlers | ↩️ بازگشت / ↩️ Back | `menu:home` | handlers.ts:1738 |
-| handlers.ts:2517 | registerBotHandlers | ↩️ بازگشت / ↩️ Back | `menu:settings` | handlers.ts:1833 |
-| keyboards.ts:8 | languageKeyboard | 🇬🇧 English | `language:en` | handlers.ts:2393 |
-| keyboards.ts:8 | languageKeyboard | 🇮🇷 فارسی | `language:fa` | handlers.ts:2392 |
+| handlers.ts:2528 | registerBotHandlers | ↩️ بازگشت / ↩️ Back | `menu:settings` | handlers.ts:1833 |
+| keyboards.ts:8 | languageKeyboard | 🇬🇧 English | `language:en` | handlers.ts:2399 |
+| keyboards.ts:8 | languageKeyboard | 🇮🇷 فارسی | `language:fa` | handlers.ts:2398 |
 | keyboards.ts:14 | mainKeyboard | 👤 حساب کاربری / 👤 Account | `(reply-keyboard button — sends its label as text)` | menuActionFromLabel |
 | keyboards.ts:14 | mainKeyboard | 💬 پشتیبانی / 💬 Support | `(reply-keyboard button — sends its label as text)` | menuActionFromLabel |
 | keyboards.ts:14 | mainKeyboard | 🎁 دعوت دوستان / 🎁 Invite friends | `(reply-keyboard button — sends its label as text)` | menuActionFromLabel |
@@ -12088,7 +12085,7 @@ Our team is available around the clock and will reply soon.
 | keyboards.ts:32 | accountKeyboard | 🎁 دعوت دوستان / 🎁 Invite friends | `menu:referrals` | handlers.ts:1775 |
 | keyboards.ts:32 | accountKeyboard | {KEEP_ROW}📦 سرویس‌های من / 📦 My services | `menu:services` | handlers.ts:1744 |
 | keyboards.ts:32 | accountKeyboard | 🛒 خرید سرویس / 🛍️ Buy service | `menu:buy` | handlers.ts:1741 |
-| keyboards.ts:32 | accountKeyboard | {KEEP_ROW}{(fa ? "💳 افزایش موجودی" : "💳 Add funds")} | `wallet:add` | card-payments.ts:554 |
+| keyboards.ts:32 | accountKeyboard | {KEEP_ROW}{(fa ? "💳 افزایش موجودی" : "💳 Add funds")} | `wallet:add` | card-payments.ts:603 |
 | keyboards.ts:73 | backKeyboard | ↩️ بازگشت / ↩️ Back | `{callback}` | — |
 | keyboards.ts:79 | buyUnavailableKeyboard | {fa ? «🔙 منوی اصلی» : «🔙 Main menu»} | `menu:home` | handlers.ts:1738 |
 | keyboards.ts:79 | buyUnavailableKeyboard | {KEEP_ROW}💬 پشتیبانی / 💬 Support | `menu:support` | handlers.ts:1799 |
@@ -12106,16 +12103,16 @@ Our team is available around the clock and will reply soon.
 | keyboards.ts:136 | volumeKeyboard | ❌ لغو / ❌ Cancel | `buy:cancel` | handlers.ts:1052 |
 | keyboards.ts:136 | volumeKeyboard | ↩️ بازگشت / ↩️ Back | `buy:back` | handlers.ts:1063 |
 | keyboards.ts:143 | customVolumeKeyboard | ❌ لغو / ❌ Cancel | `buy:volume:cancel` | handlers.ts:1170 |
-| keyboards.ts:149 | durationKeyboard | {new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(days)} {language === "fa" ? "روز" : "days"} | `buy:days:{days}` | handlers.ts:2471 |
+| keyboards.ts:149 | durationKeyboard | {new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(days)} {language === "fa" ? "روز" : "days"} | `buy:days:{days}` | handlers.ts:2477 |
 | keyboards.ts:155 | durationKeyboard | ❌ لغو / ❌ Cancel | `buy:cancel` | handlers.ts:1052 |
 | keyboards.ts:155 | durationKeyboard | ↩️ بازگشت / ↩️ Back | `buy:back` | handlers.ts:1063 |
 | keyboards.ts:168 | discountButton | {hasDiscount ? «{fa ? «🗑️ حذف کد تخفیف» : «🗑️ Remove discount code»}» : «{fa ? «🏷️ اعمال کد تخفیف» : «🏷️ Apply discount code»}»} | `{hasDiscount ? «{prefix}:discount:remove» : «{prefix}:discount:apply»}` | — |
 | keyboards.ts:185 | reviewKeyboard | {KEEP_ROW}{fa ? "✅ تأیید و پرداخت" : "✅ Confirm and pay"} | `buy:confirm` | handlers.ts:1251 |
-| keyboards.ts:189 | reviewKeyboard | {KEEP_ROW}{fa ? "🎟 اعمال کد تخفیف" : "🎟 Apply discount code"} | `buy:discount:apply` | handlers.ts:2471 |
+| keyboards.ts:189 | reviewKeyboard | {KEEP_ROW}{fa ? "🎟 اعمال کد تخفیف" : "🎟 Apply discount code"} | `buy:discount:apply` | handlers.ts:2477 |
 | keyboards.ts:193 | reviewKeyboard | {fa ? «🔙 بازگشت» : «🔙 Back»} | `buy:back` | handlers.ts:1063 |
 | keyboards.ts:193 | reviewKeyboard | {KEEP_ROW}{fa ? "❌ لغو" : "❌ Cancel"} | `buy:cancel` | handlers.ts:1052 |
-| keyboards.ts:213 | servicesKeyboard | {first.status === "active" ? "🟢" : "🔴"} {first.isTrial ? "🆓 " : ""}{first.code} {first.flag} | `service:view:{first.id}` | handlers.ts:2586 |
-| keyboards.ts:218 | servicesKeyboard | {second.status === "active" ? "🟢" : "🔴"} {second.isTrial ? "🆓 " : ""}{second.code} {second.flag} | `service:view:{second.id}` | handlers.ts:2586 |
+| keyboards.ts:213 | servicesKeyboard | {first.status === "active" ? "🟢" : "🔴"} {first.isTrial ? "🆓 " : ""}{first.code} {first.flag} | `service:view:{first.id}` | handlers.ts:2597 |
+| keyboards.ts:218 | servicesKeyboard | {second.status === "active" ? "🟢" : "🔴"} {second.isTrial ? "🆓 " : ""}{second.code} {second.flag} | `service:view:{second.id}` | handlers.ts:2597 |
 | keyboards.ts:226 | servicesKeyboard | {KEEP_ROW}{(language === "fa" ? "🔙 منوی اصلی" : "🔙 Main menu")} | `menu:home` | handlers.ts:1738 |
 | keyboards.ts:226 | servicesKeyboard | 📱 راهنمای اتصال / 📲 Connection guide | `menu:guide` | handlers.ts:1793 |
 | keyboards.ts:226 | servicesKeyboard | {KEEP_ROW}🛒 خرید سرویس / 🛍️ Buy service | `menu:buy` | handlers.ts:1741 |
@@ -12123,9 +12120,9 @@ Our team is available around the clock and will reply soon.
 | keyboards.ts:232 | servicesKeyboard | 🛒 خرید سرویس / 🛍️ Buy service | `menu:buy` | handlers.ts:1741 |
 | keyboards.ts:240 | serviceKeyboard | ↩️ بازگشت / ↩️ Back | `menu:services` | handlers.ts:1744 |
 | keyboards.ts:240 | serviceKeyboard | {canRenew ? «{(fa ? "🔄 تمدید سرویس" : "🔄 Renew service")}» : «{fa ? «↩️ بازگشت» : «↩️ Back»}»} | `{canRenew ? «service:renew:{serviceId}» : «menu:services»}` | — |
-| keyboards.ts:240 | serviceKeyboard | {fa ? «📊 مصرف سرویس» : «📊 Service usage»} | `service:usage:{serviceId}` | handlers.ts:2586 |
-| keyboards.ts:240 | serviceKeyboard | {fa ? «📱 QR کد» : «📱 QR code»} | `service:qr:{serviceId}` | handlers.ts:2586 |
-| keyboards.ts:240 | serviceKeyboard | {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} | `service:config:{serviceId}` | handlers.ts:2586 |
+| keyboards.ts:240 | serviceKeyboard | {fa ? «📊 مصرف سرویس» : «📊 Service usage»} | `service:usage:{serviceId}` | handlers.ts:2597 |
+| keyboards.ts:240 | serviceKeyboard | {fa ? «📱 QR کد» : «📱 QR code»} | `service:qr:{serviceId}` | handlers.ts:2597 |
+| keyboards.ts:240 | serviceKeyboard | {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} | `service:config:{serviceId}` | handlers.ts:2597 |
 | keyboards.ts:257 | renewalDurationKeyboard | {new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(duration)} {language === "fa" ? "روز" : "days"} | `renew:days:{duration}` | handlers.ts:1485 |
 | keyboards.ts:263 | renewalDurationKeyboard | ❌ لغو / ❌ Cancel | `renew:cancel` | handlers.ts:1489 |
 | keyboards.ts:263 | renewalDurationKeyboard | ↩️ بازگشت / ↩️ Back | `renew:back` | handlers.ts:1499 |
@@ -12134,33 +12131,33 @@ Our team is available around the clock and will reply soon.
 | keyboards.ts:272 | renewalReviewKeyboard | ↩️ بازگشت / ↩️ Back | `renew:back` | handlers.ts:1499 |
 | keyboards.ts:278 | purchaseSuccessKeyboard | {fa ? «🏠 منوی اصلی» : «🏠 Main menu»} | `menu:home` | handlers.ts:1738 |
 | keyboards.ts:278 | purchaseSuccessKeyboard | {fa ? «📦 سرویس‌های من» : «📦 My services»} | `menu:services` | handlers.ts:1744 |
-| keyboards.ts:278 | purchaseSuccessKeyboard | {fa ? «📱 QR کد» : «📱 QR code»} | `service:qr:{serviceId}` | handlers.ts:2586 |
-| keyboards.ts:278 | purchaseSuccessKeyboard | {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} | `service:config:{serviceId}` | handlers.ts:2586 |
+| keyboards.ts:278 | purchaseSuccessKeyboard | {fa ? «📱 QR کد» : «📱 QR code»} | `service:qr:{serviceId}` | handlers.ts:2597 |
+| keyboards.ts:278 | purchaseSuccessKeyboard | {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} | `service:config:{serviceId}` | handlers.ts:2597 |
 | keyboards.ts:288 | walletKeyboard | {fa ? «🔙 منوی اصلی» : «🔙 Main menu»} | `menu:home` | handlers.ts:1738 |
 | keyboards.ts:288 | walletKeyboard | {KEEP_ROW}🛒 خرید سرویس / 🛍️ Buy service | `menu:buy` | handlers.ts:1741 |
-| keyboards.ts:288 | walletKeyboard | {fa ? «📜 تاریخچه تراکنش‌ها» : «📜 Transaction history»} | `wallet:transactions` | handlers.ts:2483 |
-| keyboards.ts:288 | walletKeyboard | {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} | `wallet:add` | card-payments.ts:554 |
+| keyboards.ts:288 | walletKeyboard | {fa ? «📜 تاریخچه تراکنش‌ها» : «📜 Transaction history»} | `wallet:transactions` | handlers.ts:2494 |
+| keyboards.ts:288 | walletKeyboard | {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} | `wallet:add` | card-payments.ts:603 |
 | keyboards.ts:298 | supportKeyboard | {fa ? «🏠 منوی اصلی» : «🏠 Main menu»} | `menu:home` | handlers.ts:1738 |
 | keyboards.ts:298 | supportKeyboard | {fa ? «↩️ بازگشت» : «↩️ Back»} | `menu:home` | handlers.ts:1738 |
 | keyboards.ts:298 | supportKeyboard | {(fa ? "📋 درخواست‌های من" : "📋 My requests")}{(activeTickets > 0 ? ` (${new Intl.NumberFormat(fa ? "fa-IR" : "en-US").format(activeTickets)})` : "")} | `menu:tickets` | handlers.ts:1824 |
-| keyboards.ts:298 | supportKeyboard | {fa ? «❓ سایر موارد» : «❓ Other»} | `support:subject:other` | handlers.ts:2452 |
-| keyboards.ts:298 | supportKeyboard | {fa ? «🛒 مشکل خرید» : «🛒 Purchase»} | `support:subject:purchase` | handlers.ts:2452 |
-| keyboards.ts:298 | supportKeyboard | {fa ? «💳 مشکل پرداخت» : «💳 Payment»} | `support:subject:payment` | handlers.ts:2452 |
-| keyboards.ts:298 | supportKeyboard | {fa ? «📦 مشکل سرویس» : «📦 Service»} | `support:subject:service` | handlers.ts:2452 |
-| keyboards.ts:298 | supportKeyboard | {fa ? «🔌 مشکل اتصال» : «🔌 Connection»} | `support:subject:connection` | handlers.ts:2452 |
+| keyboards.ts:298 | supportKeyboard | {fa ? «❓ سایر موارد» : «❓ Other»} | `support:subject:other` | handlers.ts:2458 |
+| keyboards.ts:298 | supportKeyboard | {fa ? «🛒 مشکل خرید» : «🛒 Purchase»} | `support:subject:purchase` | handlers.ts:2458 |
+| keyboards.ts:298 | supportKeyboard | {fa ? «💳 مشکل پرداخت» : «💳 Payment»} | `support:subject:payment` | handlers.ts:2458 |
+| keyboards.ts:298 | supportKeyboard | {fa ? «📦 مشکل سرویس» : «📦 Service»} | `support:subject:service` | handlers.ts:2458 |
+| keyboards.ts:298 | supportKeyboard | {fa ? «🔌 مشکل اتصال» : «🔌 Connection»} | `support:subject:connection` | handlers.ts:2458 |
 | keyboards.ts:320 | settingsKeyboard | ↩️ بازگشت / ↩️ Back | `menu:home` | handlers.ts:1738 |
-| keyboards.ts:320 | settingsKeyboard | {fa ? «📅 اعلان انقضا» : «📅 Expiry alerts»} | `settings:toggle:expiry` | handlers.ts:2521 |
-| keyboards.ts:320 | settingsKeyboard | {fa ? «💳 اعلان پرداخت» : «💳 Payment alerts»} | `settings:toggle:payment` | handlers.ts:2521 |
-| keyboards.ts:320 | settingsKeyboard | {fa ? «🔔 اعلان سرویس» : «🔔 Service alerts»} | `settings:toggle:service` | handlers.ts:2521 |
-| keyboards.ts:320 | settingsKeyboard | {fa ? «🌐 تغییر زبان» : «🌐 Change language»} | `settings:language` | handlers.ts:2516 |
+| keyboards.ts:320 | settingsKeyboard | {fa ? «📅 اعلان انقضا» : «📅 Expiry alerts»} | `settings:toggle:expiry` | handlers.ts:2532 |
+| keyboards.ts:320 | settingsKeyboard | {fa ? «💳 اعلان پرداخت» : «💳 Payment alerts»} | `settings:toggle:payment` | handlers.ts:2532 |
+| keyboards.ts:320 | settingsKeyboard | {fa ? «🔔 اعلان سرویس» : «🔔 Service alerts»} | `settings:toggle:service` | handlers.ts:2532 |
+| keyboards.ts:320 | settingsKeyboard | {fa ? «🌐 تغییر زبان» : «🌐 Change language»} | `settings:language` | handlers.ts:2527 |
 | keyboards.ts:333 | ticketSubjectsKeyboard | ↩️ بازگشت / ↩️ Back | `menu:support` | handlers.ts:1799 |
-| keyboards.ts:333 | ticketSubjectsKeyboard | {fa ? «❓ سایر موارد» : «❓ Other»} | `support:subject:other` | handlers.ts:2452 |
-| keyboards.ts:333 | ticketSubjectsKeyboard | {fa ? «🛒 مشکل خرید» : «🛒 Purchase issue»} | `support:subject:purchase` | handlers.ts:2452 |
-| keyboards.ts:333 | ticketSubjectsKeyboard | {fa ? «💳 مشکل پرداخت» : «💳 Payment issue»} | `support:subject:payment` | handlers.ts:2452 |
-| keyboards.ts:333 | ticketSubjectsKeyboard | {fa ? «📦 مشکل سرویس» : «📦 Service issue»} | `support:subject:service` | handlers.ts:2452 |
-| keyboards.ts:333 | ticketSubjectsKeyboard | {fa ? «🔌 مشکل اتصال» : «🔌 Connection issue»} | `support:subject:connection` | handlers.ts:2452 |
+| keyboards.ts:333 | ticketSubjectsKeyboard | {fa ? «❓ سایر موارد» : «❓ Other»} | `support:subject:other` | handlers.ts:2458 |
+| keyboards.ts:333 | ticketSubjectsKeyboard | {fa ? «🛒 مشکل خرید» : «🛒 Purchase issue»} | `support:subject:purchase` | handlers.ts:2458 |
+| keyboards.ts:333 | ticketSubjectsKeyboard | {fa ? «💳 مشکل پرداخت» : «💳 Payment issue»} | `support:subject:payment` | handlers.ts:2458 |
+| keyboards.ts:333 | ticketSubjectsKeyboard | {fa ? «📦 مشکل سرویس» : «📦 Service issue»} | `support:subject:service` | handlers.ts:2458 |
+| keyboards.ts:333 | ticketSubjectsKeyboard | {fa ? «🔌 مشکل اتصال» : «🔌 Connection issue»} | `support:subject:connection` | handlers.ts:2458 |
 | keyboards.ts:347 | discountPromptKeyboard | ❌ لغو / ❌ Cancel | `{prefix}:discount:cancel` | — |
-| keyboards.ts:356 | trialIntroKeyboard | ❌ انصراف / ❌ Cancel | `trial:cancel` | admin.ts:6359 |
+| keyboards.ts:356 | trialIntroKeyboard | ❌ انصراف / ❌ Cancel | `trial:cancel` | admin.ts:6364 |
 | keyboards.ts:356 | trialIntroKeyboard | ✅ تایید و دریافت / ✅ Confirm and claim | `trial:confirm` | — |
 | keyboards.ts:364 | trialNameKeyboard | 🔙 بازگشت / 🔙 Back | `(reply-keyboard button — sends its label as text)` | menuActionFromLabel |
 | keyboards.ts:364 | trialNameKeyboard | ⚡ ApexNet Test | `(reply-keyboard button — sends its label as text)` | menuActionFromLabel |
@@ -12182,28 +12179,28 @@ Our team is available around the clock and will reply soon.
 | referrals.ts:121 | referralList | ↩️ بازگشت | `menu:referrals` | handlers.ts:1775 |
 | referrals.ts:149 | handleReferralCallback | {language === "fa" ? «🏠 منوی اصلی» : «🏠 Main menu»} | `menu:home` | handlers.ts:1738 |
 | referrals.ts:149 | handleReferralCallback | {language === "fa" ? «🎁 دریافت پاداش» : «🎁 Claim reward»} | `{data}` | — |
-| sched-admin.ts:387 | settingsScreen | 🔐 امنیت | `admin:sec` | admin.ts:8118 |
+| sched-admin.ts:387 | settingsScreen | 🔐 امنیت | `admin:sec` | admin.ts:8123 |
 | sched-admin.ts:388 | settingsScreen | 💬 تنظیمات پشتیبانی | `admin:spc` | admin-permissions.ts:120 |
 | sched-admin.ts:389 | settingsScreen | 👥 مدیران | `admin:am` | admin-management.ts:233 |
-| sched-admin.ts:391 | settingsScreen | ↩️ بازگشت | `admin:home` | admin.ts:6341 |
-| sched-admin.ts:392 | settingsScreen | 🏠 منوی اصلی | `admin:home` | admin.ts:6341 |
+| sched-admin.ts:391 | settingsScreen | ↩️ بازگشت | `admin:home` | admin.ts:6346 |
+| sched-admin.ts:392 | settingsScreen | 🏠 منوی اصلی | `admin:home` | admin.ts:6346 |
 | sched-pure.ts:334 | userAlertKeyboard | {t.off} | `al:off:{serviceId}` | — |
-| sched-pure.ts:334 | userAlertKeyboard | {t.usage} | `al:us:{serviceId}` | admin.ts:6398 |
+| sched-pure.ts:334 | userAlertKeyboard | {t.usage} | `al:us:{serviceId}` | admin.ts:6403 |
 | sched-pure.ts:334 | userAlertKeyboard | {t.renew} | `al:rn:{serviceId}` | — |
 | sched-pure.ts:387 | trialEndMessage | 🏠 منوی اصلی | `menu:home` | handlers.ts:1738 |
 | sched-pure.ts:387 | trialEndMessage | 🛒 خرید سرویس | `menu:buy` | handlers.ts:1741 |
 | sched-pure.ts:400 | mutedMessage | {t.on} | `al:on:{serviceId}` | — |
-| sched-pure.ts:426 | serverDownMessage | 🖥 صفحه‌ی سرور | `admin:srv:{sv.id}` | admin.ts:6946 |
-| sched-pure.ts:426 | serverDownMessage | 🩺 بررسی سلامت | `admin:srvh` | admin.ts:6949 |
-| sched-pure.ts:447 | serverUpMessage | 🖥 صفحه‌ی سرور | `admin:srv:{sv.id}` | admin.ts:6946 |
-| sched-pure.ts:467 | overdueMessage | 🏠 منوی اصلی | `admin:home` | admin.ts:6341 |
-| sched-pure.ts:467 | overdueMessage | ↩️ بازگشت | `admin:fin` | admin.ts:7315 |
-| sched-pure.ts:467 | overdueMessage | 💳 پرداخت‌های در انتظار | `admin:fpay:pending:0` | admin.ts:7373 |
+| sched-pure.ts:426 | serverDownMessage | 🖥 صفحه‌ی سرور | `admin:srv:{sv.id}` | admin.ts:6951 |
+| sched-pure.ts:426 | serverDownMessage | 🩺 بررسی سلامت | `admin:srvh` | admin.ts:6954 |
+| sched-pure.ts:447 | serverUpMessage | 🖥 صفحه‌ی سرور | `admin:srv:{sv.id}` | admin.ts:6951 |
+| sched-pure.ts:467 | overdueMessage | 🏠 منوی اصلی | `admin:home` | admin.ts:6346 |
+| sched-pure.ts:467 | overdueMessage | ↩️ بازگشت | `admin:fin` | admin.ts:7320 |
+| sched-pure.ts:467 | overdueMessage | 💳 پرداخت‌های در انتظار | `admin:fpay:pending:0` | admin.ts:7378 |
 | server-settings.ts:195 | keyboard | {label} | `{data}` | — |
 | server-settings.ts:202 | editButton | {SERVER_FIELDS[f].emoji} {f === "tls" ? "رمزنگاری" : f === "panel_username" ? "نام کاربری" : SERVER_FIELDS[f].title} | `admin:sse:{s.id}:{f}` | admin-permissions.ts:120 |
-| server-settings.ts:239 | serverSettingsView | {s.enabled ? «⚪ غیرفعال کردن» : «🟢 فعال کردن»} | `admin:srvtg:{s.id}` | admin.ts:7121 |
-| server-settings.ts:242 | serverSettingsView | {KEEP_ROW}↩️ بازگشت | `admin:srv:{s.id}` | admin.ts:6946 |
-| server-settings.ts:258 | serverSettingsView | 🗑 حذف سرور | `admin:srvdel:{s.id}` | admin.ts:7273 |
+| server-settings.ts:239 | serverSettingsView | {s.enabled ? «⚪ غیرفعال کردن» : «🟢 فعال کردن»} | `admin:srvtg:{s.id}` | admin.ts:7126 |
+| server-settings.ts:242 | serverSettingsView | {KEEP_ROW}↩️ بازگشت | `admin:srv:{s.id}` | admin.ts:6951 |
+| server-settings.ts:258 | serverSettingsView | 🗑 حذف سرور | `admin:srvdel:{s.id}` | admin.ts:7278 |
 | server-settings.ts:278 | serverEditView | 🔁 تلاش دوباره | `admin:ssr:{s.id}:{f}` | admin-permissions.ts:120 |
 | server-settings.ts:279 | serverEditView | 🔁 تلاش دوباره | `admin:ssok:{s.id}:{f}` | admin-permissions.ts:120 |
 | server-settings.ts:280 | serverEditView | 🌐 همان دامنه پنل | `admin:ssd:{s.id}:{f}` | admin-permissions.ts:120 |
@@ -12212,13 +12209,13 @@ Our team is available around the clock and will reply soon.
 | server-settings.ts:283 | serverEditView | ❌ انصراف | `admin:ssx:{s.id}:{f}` | admin-permissions.ts:120 |
 | server-settings.ts:467 | accept | ✅ بله، ذخیره شود | `admin:ssok:{s.id}:{st.field}` | admin-permissions.ts:120 |
 | server-settings.ts:468 | accept | ❌ خیر | `admin:ssx:{s.id}:{st.field}` | admin-permissions.ts:120 |
-| server-settings.ts:508 | serverSettingsCallback | ↩️ بازگشت | `admin:srvl` | admin.ts:6943 |
-| server-settings.ts:594 | serverSettingsText | ↩️ بازگشت | `admin:srvl` | admin.ts:6943 |
+| server-settings.ts:508 | serverSettingsCallback | ↩️ بازگشت | `admin:srvl` | admin.ts:6948 |
+| server-settings.ts:594 | serverSettingsText | ↩️ بازگشت | `admin:srvl` | admin.ts:6948 |
 | support-contact.ts:94 | supportContactKeyboard | {KEEP_ROW}{L(language, "👨‍💻 ارتباط با پشتیبانی", "👨‍💻 Contact support")} | `URL: {supportUrl(username)}` | — |
 | support-contact.ts:99 | supportContactKeyboard | {KEEP_ROW}{L(language, "📢 کانال اطلاع‌رسانی", "📢 Announcement channel")} | `URL: {channelUrl}` | — |
 | support-contact.ts:130 | supportUnavailableKeyboard | {L(language, "🏠 منوی اصلی", "🏠 Main menu")} | `menu:home` | handlers.ts:1738 |
 | support-contact.ts:154 | supportSettingsKeyboard | ↩️ بازگشت | `admin:set` | admin-permissions.ts:120 |
-| support-contact.ts:154 | supportSettingsKeyboard | {KEEP_ROW}🏠 منوی اصلی | `admin:home` | admin.ts:6341 |
+| support-contact.ts:154 | supportSettingsKeyboard | {KEEP_ROW}🏠 منوی اصلی | `admin:home` | admin.ts:6346 |
 | support-contact.ts:154 | supportSettingsKeyboard | {KEEP_ROW}{(c.enabled ? "⚪ غیرفعال کردن" : "🟢 فعال کردن")} | `admin:spctg` | admin-permissions.ts:120 |
 | support-contact.ts:154 | supportSettingsKeyboard | {KEEP_ROW}✏️ تغییر آیدی پشتیبانی | `admin:spcedit` | admin-permissions.ts:120 |
 | support-contact.ts:169 | supportEditCancelKeyboard | ❌ انصراف | `admin:spc` | admin-permissions.ts:120 |
@@ -12229,37 +12226,37 @@ Our team is available around the clock and will reply soon.
 | support.ts:87 | supportCancel | {L(language, "❌ انصراف", "❌ Cancel")} | `menu:support` | handlers.ts:1799 |
 | support.ts:89 | supportSavedKeyboard | {L(language, "🏠 منوی اصلی", "🏠 Main menu")} | `menu:home` | handlers.ts:1738 |
 | support.ts:89 | supportSavedKeyboard | {L(language, "📋 درخواست‌های من", "📋 My requests")} | `menu:tickets` | handlers.ts:1824 |
-| support.ts:249 | supportListKeyboard | {supportStatus(ticket.status, language)[0]} {supportType(ticket.subject, language).slice(0, 40)} · {relativeTime(ticket.createdAt, language)} | `ticket:view:{ticket.id}` | handlers.ts:2457 |
+| support.ts:249 | supportListKeyboard | {supportStatus(ticket.status, language)[0]} {supportType(ticket.subject, language).slice(0, 40)} · {relativeTime(ticket.createdAt, language)} | `ticket:view:{ticket.id}` | handlers.ts:2463 |
 | support.ts:256 | supportListKeyboard | {L(language, "💬 ثبت درخواست", "💬 Submit a request")} | `menu:support` | handlers.ts:1799 |
-| support.ts:258 | supportListKeyboard | {L(language, "◀️ قبلی", "◀️ Previous")} | `ticket:list:{page.page - 1}` | handlers.ts:2457 |
-| support.ts:260 | supportListKeyboard | {L(language, "بعدی ▶️", "Next ▶️")} | `ticket:list:{page.page + 1}` | handlers.ts:2457 |
-| support.ts:295 | supportDetailKeyboard | {L(language, "✉️ ارسال پیام", "✉️ Send message")} | `ticket:followup:{ticket.id}` | handlers.ts:2457 |
-| support.ts:300 | supportDetailKeyboard | {L(language, "✅ مشکل حل شد", "✅ Problem solved")} | `ticket:resolve:{ticket.id}` | handlers.ts:2457 |
+| support.ts:258 | supportListKeyboard | {L(language, "◀️ قبلی", "◀️ Previous")} | `ticket:list:{page.page - 1}` | handlers.ts:2463 |
+| support.ts:260 | supportListKeyboard | {L(language, "بعدی ▶️", "Next ▶️")} | `ticket:list:{page.page + 1}` | handlers.ts:2463 |
+| support.ts:295 | supportDetailKeyboard | {L(language, "✉️ ارسال پیام", "✉️ Send message")} | `ticket:followup:{ticket.id}` | handlers.ts:2463 |
+| support.ts:300 | supportDetailKeyboard | {L(language, "✅ مشکل حل شد", "✅ Problem solved")} | `ticket:resolve:{ticket.id}` | handlers.ts:2463 |
 | support.ts:322 | supportReplyKeyboard | {L(language, "🏠 منوی اصلی", "🏠 Main menu")} | `menu:home` | handlers.ts:1738 |
-| support.ts:322 | supportReplyKeyboard | {L(language, "✅ مشکل حل شد", "✅ Problem solved")} | `ticket:resolve:{id}` | handlers.ts:2457 |
-| support.ts:322 | supportReplyKeyboard | {L(language, "✉️ پاسخ", "✉️ Reply")} | `ticket:followup:{id}` | handlers.ts:2457 |
+| support.ts:322 | supportReplyKeyboard | {L(language, "✅ مشکل حل شد", "✅ Problem solved")} | `ticket:resolve:{id}` | handlers.ts:2463 |
+| support.ts:322 | supportReplyKeyboard | {L(language, "✉️ پاسخ", "✉️ Reply")} | `ticket:followup:{id}` | handlers.ts:2463 |
 | thank-you.ts:62 | thankYouKeyboard | 📦 سرویس من | `menu:services` | handlers.ts:1744 |
 | thank-you.ts:62 | thankYouKeyboard | 💬 پشتیبانی | `menu:support` | handlers.ts:1799 |
 | thank-you.ts:62 | thankYouKeyboard | 🎁 دعوت دوستان | `menu:referrals` | handlers.ts:1775 |
 | usage.ts:170 | usagePage | {t.bHome} | `menu:home` | handlers.ts:1738 |
-| usage.ts:170 | usagePage | {t.bBack} | `service:view:{id}` | handlers.ts:2586 |
+| usage.ts:170 | usagePage | {t.bBack} | `service:view:{id}` | handlers.ts:2597 |
 | usage.ts:170 | usagePage | {t.bBuy} | `menu:buy` | handlers.ts:1741 |
-| usage.ts:170 | usagePage | {t.bRenew} | `service:renew:{id}` | handlers.ts:2586 |
+| usage.ts:170 | usagePage | {t.bRenew} | `service:renew:{id}` | handlers.ts:2597 |
 | usage.ts:205 | usagePage | {t.bHome} | `menu:home` | handlers.ts:1738 |
-| usage.ts:205 | usagePage | {t.bBack} | `service:view:{id}` | handlers.ts:2586 |
-| usage.ts:205 | usagePage | {t.bRefresh} | `service:refresh:{id}` | handlers.ts:2586 |
-| usage.ts:205 | usagePage | {t.bConfig} | `service:config:{id}` | handlers.ts:2586 |
-| usage.ts:205 | usagePage | {t.bRenew} | `service:renew:{id}` | handlers.ts:2586 |
+| usage.ts:205 | usagePage | {t.bBack} | `service:view:{id}` | handlers.ts:2597 |
+| usage.ts:205 | usagePage | {t.bRefresh} | `service:refresh:{id}` | handlers.ts:2597 |
+| usage.ts:205 | usagePage | {t.bConfig} | `service:config:{id}` | handlers.ts:2597 |
+| usage.ts:205 | usagePage | {t.bRenew} | `service:renew:{id}` | handlers.ts:2597 |
 | usage.ts:213 | usagePage | {t.bHome} | `menu:home` | handlers.ts:1738 |
-| usage.ts:213 | usagePage | {t.bBack} | `service:view:{id}` | handlers.ts:2586 |
-| usage.ts:213 | usagePage | {t.bRefresh} | `service:refresh:{id}` | handlers.ts:2586 |
-| usage.ts:213 | usagePage | {t.bRenew} | `service:renew:{id}` | handlers.ts:2586 |
-| usage.ts:213 | usagePage | {t.bQr} | `service:qr:{id}` | handlers.ts:2586 |
-| usage.ts:213 | usagePage | {t.bConfig} | `service:config:{id}` | handlers.ts:2586 |
+| usage.ts:213 | usagePage | {t.bBack} | `service:view:{id}` | handlers.ts:2597 |
+| usage.ts:213 | usagePage | {t.bRefresh} | `service:refresh:{id}` | handlers.ts:2597 |
+| usage.ts:213 | usagePage | {t.bRenew} | `service:renew:{id}` | handlers.ts:2597 |
+| usage.ts:213 | usagePage | {t.bQr} | `service:qr:{id}` | handlers.ts:2597 |
+| usage.ts:213 | usagePage | {t.bConfig} | `service:config:{id}` | handlers.ts:2597 |
 | usage.ts:240 | usageErrorPage | {t.bHome} | `menu:home` | handlers.ts:1738 |
-| usage.ts:240 | usageErrorPage | {t.bBack} | `service:view:{serviceId}` | handlers.ts:2586 |
+| usage.ts:240 | usageErrorPage | {t.bBack} | `service:view:{serviceId}` | handlers.ts:2597 |
 | usage.ts:240 | usageErrorPage | {t.bSupport} | `menu:support` | handlers.ts:1799 |
-| usage.ts:240 | usageErrorPage | {t.bRetry} | `service:refresh:{serviceId}` | handlers.ts:2586 |
+| usage.ts:240 | usageErrorPage | {t.bRetry} | `service:refresh:{serviceId}` | handlers.ts:2597 |
 
 Labels shown as `{t.key}` / `{messages[language].key}` resolve to the messages.ts key of the same name (Section 3).
 
@@ -12383,12 +12380,12 @@ Please try again. Contact support if the issue continues.
 ```
 ↩️ بازگشت
 ```
-**Used in:** `src/lib/bot/admin-ui.ts → BACK_LABEL()`, `src/lib/bot/admin.ts → BACK()`, `src/lib/bot/admin.ts → actionsKb()`, `src/lib/bot/admin.ts → SRV_BACK_TO_LIST()`, `src/lib/bot/admin.ts → DC_CANCELLED()`, `src/lib/bot/admin.ts → DC_TO_LIST()`, `src/lib/bot/admin.ts → discountStats()`, `src/lib/bot/admin.ts → dcSaved()`, `src/lib/bot/admin.ts → discountRoute()`, `src/lib/bot/admin.ts → route()`, `src/lib/bot/admin.ts → handleAdminText()`, `src/lib/bot/card-payments.ts → unavailable()`, `src/lib/bot/card-payments.ts → methodPicker()`, `src/lib/bot/card-payments.ts → amountScreen()`, `src/lib/bot/card-payments.ts → createPayment()`, `src/lib/bot/card-payments.ts → handleCardPayCallback()`, `src/lib/bot/card-payments.ts → handleCardPayText()`, `src/lib/bot/dashboard.ts → BACK()`, `src/lib/bot/forced.ts → NAV()`, `src/lib/bot/forced.ts → home()`, `src/lib/bot/forced.ts → toggleGlobal()`, `src/lib/bot/forced.ts → channelPage()`, `src/lib/bot/forced.ts → startAdd()`, `src/lib/bot/forced.ts → resolveAndAdd()`, `src/lib/bot/forced.ts → forcedAdminRoute()`, `src/lib/bot/keyboards.ts → serviceKeyboard()`, `src/lib/bot/keyboards.ts → supportKeyboard()`, `src/lib/bot/keyboards.ts → trialBack()`, `src/lib/bot/referrals.ts → referralList()`, `src/lib/bot/sched-admin.ts → BACK()`, `src/lib/bot/sched-admin.ts → settingsScreen()`, `src/lib/bot/sched-pure.ts → overdueMessage()`, `src/lib/bot/server-settings.ts → serverSettingsCallback()`, `src/lib/bot/server-settings.ts → serverSettingsText()`, `src/lib/bot/support-contact.ts → supportSettingsKeyboard()`, `src/lib/bot/support-contact.ts → supportSavedKeyboard()`, `src/lib/bot/support.ts → supportNav()`, `src/lib/bot/usage.ts → STR()`
+**Used in:** `src/lib/bot/admin-ui.ts → BACK_LABEL()`, `src/lib/bot/admin.ts → BACK()`, `src/lib/bot/admin.ts → actionsKb()`, `src/lib/bot/admin.ts → SRV_BACK_TO_LIST()`, `src/lib/bot/admin.ts → DC_CANCELLED()`, `src/lib/bot/admin.ts → DC_TO_LIST()`, `src/lib/bot/admin.ts → discountStats()`, `src/lib/bot/admin.ts → dcSaved()`, `src/lib/bot/admin.ts → discountRoute()`, `src/lib/bot/admin.ts → route()`, `src/lib/bot/admin.ts → handleAdminText()`, `src/lib/bot/card-payments.ts → unavailable()`, `src/lib/bot/dashboard.ts → BACK()`, `src/lib/bot/forced.ts → NAV()`, `src/lib/bot/forced.ts → home()`, `src/lib/bot/forced.ts → toggleGlobal()`, `src/lib/bot/forced.ts → channelPage()`, `src/lib/bot/forced.ts → startAdd()`, `src/lib/bot/forced.ts → resolveAndAdd()`, `src/lib/bot/forced.ts → forcedAdminRoute()`, `src/lib/bot/keyboards.ts → serviceKeyboard()`, `src/lib/bot/keyboards.ts → supportKeyboard()`, `src/lib/bot/keyboards.ts → trialBack()`, `src/lib/bot/referrals.ts → referralList()`, `src/lib/bot/sched-admin.ts → BACK()`, `src/lib/bot/sched-admin.ts → settingsScreen()`, `src/lib/bot/sched-pure.ts → overdueMessage()`, `src/lib/bot/server-settings.ts → serverSettingsCallback()`, `src/lib/bot/server-settings.ts → serverSettingsText()`, `src/lib/bot/support-contact.ts → supportSettingsKeyboard()`, `src/lib/bot/support-contact.ts → supportSavedKeyboard()`, `src/lib/bot/support.ts → supportNav()`, `src/lib/bot/usage.ts → STR()`
 
 ```
 🏠 منوی اصلی
 ```
-**Used in:** `src/lib/bot/admin-ui.ts → HOME_LABEL()`, `src/lib/bot/admin.ts → HOME()`, `src/lib/bot/admin.ts → userHomeKb()`, `src/lib/bot/card-payments.ts → HOME_ROW()`, `src/lib/bot/commands.ts → publicCommands()`, `src/lib/bot/dashboard.ts → HOME()`, `src/lib/bot/forced.ts → NAV()`, `src/lib/bot/forced.ts → home()`, `src/lib/bot/forced.ts → toggleGlobal()`, `src/lib/bot/forced.ts → channelPage()`, `src/lib/bot/forced.ts → forcedAdminText()`, `src/lib/bot/forced.ts → forcedAdminRoute()`, `src/lib/bot/handlers.ts → membershipPassed()`, `src/lib/bot/keyboards.ts → purchaseSuccessKeyboard()`, `src/lib/bot/keyboards.ts → supportKeyboard()`, `src/lib/bot/keyboards.ts → trialHome()`, `src/lib/bot/referrals.ts → referralList()`, `src/lib/bot/referrals.ts → handleReferralCallback()`, `src/lib/bot/sched-admin.ts → settingsScreen()`, `src/lib/bot/sched-pure.ts → trialEndMessage()`, `src/lib/bot/sched-pure.ts → overdueMessage()`, `src/lib/bot/support-contact.ts → supportUnavailableKeyboard()`, `src/lib/bot/support-contact.ts → supportSettingsKeyboard()`, `src/lib/bot/support.ts → supportNav()`, `src/lib/bot/support.ts → supportSavedKeyboard()`, `src/lib/bot/support.ts → supportReplyKeyboard()`, `src/lib/bot/usage.ts → STR()`
+**Used in:** `src/lib/bot/admin-ui.ts → HOME_LABEL()`, `src/lib/bot/admin.ts → HOME()`, `src/lib/bot/admin.ts → userHomeKb()`, `src/lib/bot/card-payments.ts → receivedKeyboard()`, `src/lib/bot/card-payments.ts → unavailable()`, `src/lib/bot/card-payments.ts → createPayment()`, `src/lib/bot/commands.ts → publicCommands()`, `src/lib/bot/dashboard.ts → HOME()`, `src/lib/bot/forced.ts → NAV()`, `src/lib/bot/forced.ts → home()`, `src/lib/bot/forced.ts → toggleGlobal()`, `src/lib/bot/forced.ts → channelPage()`, `src/lib/bot/forced.ts → forcedAdminText()`, `src/lib/bot/forced.ts → forcedAdminRoute()`, `src/lib/bot/handlers.ts → membershipPassed()`, `src/lib/bot/keyboards.ts → purchaseSuccessKeyboard()`, `src/lib/bot/keyboards.ts → supportKeyboard()`, `src/lib/bot/keyboards.ts → trialHome()`, `src/lib/bot/referrals.ts → referralList()`, `src/lib/bot/referrals.ts → handleReferralCallback()`, `src/lib/bot/sched-admin.ts → settingsScreen()`, `src/lib/bot/sched-pure.ts → trialEndMessage()`, `src/lib/bot/sched-pure.ts → overdueMessage()`, `src/lib/bot/support-contact.ts → supportUnavailableKeyboard()`, `src/lib/bot/support-contact.ts → supportSettingsKeyboard()`, `src/lib/bot/support.ts → supportNav()`, `src/lib/bot/support.ts → supportSavedKeyboard()`, `src/lib/bot/support.ts → supportReplyKeyboard()`, `src/lib/bot/usage.ts → STR()`
 
 ```
 {emoji} {label}: {value}
@@ -12403,7 +12400,7 @@ Please try again. Contact support if the issue continues.
 ```
 ❌ انصراف
 ```
-**Used in:** `src/lib/bot/admin.ts → CANCEL()`, `src/lib/bot/admin.ts → SRV_CANCEL()`, `src/lib/bot/admin.ts → approveConfirm()`, `src/lib/bot/admin.ts → cardRoute()`, `src/lib/bot/admin.ts → DC_CANCEL()`, `src/lib/bot/admin.ts → dcFieldPrompt()`, `src/lib/bot/admin.ts → discountRoute()`, `src/lib/bot/admin.ts → route()`, `src/lib/bot/admin.ts → handleAdminText()`, `src/lib/bot/card-payments.ts → cardInfo()`, `src/lib/bot/card-payments.ts → askReceipt()`, `src/lib/bot/card-payments.ts → handleCardPayCallback()`, `src/lib/bot/card-payments.ts → handleCardPayText()`, `src/lib/bot/forced.ts → CANCEL()`, `src/lib/bot/forced.ts → forcedAdminRoute()`, `src/lib/bot/sched-admin.ts → thresholdInputView()`, `src/lib/bot/server-settings.ts → serverEditView()`, `src/lib/bot/support-contact.ts → supportEditCancelKeyboard()`, `src/lib/bot/support.ts → supportCancel()`
+**Used in:** `src/lib/bot/admin.ts → CANCEL()`, `src/lib/bot/admin.ts → SRV_CANCEL()`, `src/lib/bot/admin.ts → approveConfirm()`, `src/lib/bot/admin.ts → cardRoute()`, `src/lib/bot/admin.ts → DC_CANCEL()`, `src/lib/bot/admin.ts → dcFieldPrompt()`, `src/lib/bot/admin.ts → discountRoute()`, `src/lib/bot/admin.ts → route()`, `src/lib/bot/admin.ts → handleAdminText()`, `src/lib/bot/card-payments.ts → methodKeyboard()`, `src/lib/bot/card-payments.ts → cardKeyboard()`, `src/lib/bot/card-payments.ts → askReceipt()`, `src/lib/bot/forced.ts → CANCEL()`, `src/lib/bot/forced.ts → forcedAdminRoute()`, `src/lib/bot/sched-admin.ts → thresholdInputView()`, `src/lib/bot/server-settings.ts → serverEditView()`, `src/lib/bot/support-contact.ts → supportEditCancelKeyboard()`, `src/lib/bot/support.ts → supportCancel()`
 
 ```
 🔄 بروزرسانی
@@ -12653,12 +12650,12 @@ Please try again. Contact support if the issue continues.
 ```
 وضعیت
 ```
-**Used in:** `src/lib/bot/admin.ts → userDetail()`, `src/lib/bot/admin.ts → userActions()`, `src/lib/bot/admin.ts → serviceDetailText()`, `src/lib/bot/admin.ts → serviceOperationsText()`, `src/lib/bot/admin.ts → transactionsCsv()`, `src/lib/bot/admin.ts → paymentDetail()`, `src/lib/bot/admin.ts → payConfig()`, `src/lib/bot/admin.ts → cardDetail()`, `src/lib/bot/admin.ts → thankYouHome()`, `src/lib/bot/admin.ts → referralConfig()`, `src/lib/bot/admin.ts → route()`, `src/lib/bot/card-payments.ts → handleCardPayPhoto()`, `src/lib/bot/forced.ts → status()`, `src/lib/bot/forced.ts → home()`, `src/lib/bot/forced.ts → insertChannel()`, `src/lib/bot/sched-admin.ts → mainView()`, `src/lib/bot/usage.ts → STR()`
+**Used in:** `src/lib/bot/admin.ts → userDetail()`, `src/lib/bot/admin.ts → userActions()`, `src/lib/bot/admin.ts → serviceDetailText()`, `src/lib/bot/admin.ts → serviceOperationsText()`, `src/lib/bot/admin.ts → transactionsCsv()`, `src/lib/bot/admin.ts → paymentDetail()`, `src/lib/bot/admin.ts → payConfig()`, `src/lib/bot/admin.ts → cardDetail()`, `src/lib/bot/admin.ts → thankYouHome()`, `src/lib/bot/admin.ts → referralConfig()`, `src/lib/bot/admin.ts → route()`, `src/lib/bot/card-payments.ts → receivedText()`, `src/lib/bot/forced.ts → status()`, `src/lib/bot/forced.ts → home()`, `src/lib/bot/forced.ts → insertChannel()`, `src/lib/bot/sched-admin.ts → mainView()`, `src/lib/bot/usage.ts → STR()`
 
 ```
 👛 کیف پول
 ```
-**Used in:** `src/lib/bot/admin.ts → userDetail()`, `src/lib/bot/card-payments.ts → askReceipt()`, `src/lib/bot/card-payments.ts → handleCardPayCallback()`, `src/lib/bot/card-payments.ts → handleCardPayText()`, `src/lib/bot/card-payments.ts → handleCardPayPhoto()`
+**Used in:** `src/lib/bot/admin.ts → userDetail()`, `src/lib/bot/card-payments.ts → receivedKeyboard()`
 
 ```
 🧾 تراکنش‌ها
@@ -12698,7 +12695,7 @@ Please try again. Contact support if the issue continues.
 ```
 موجودی فعلی
 ```
-**Used in:** `src/lib/bot/admin.ts → userWallet()`, `src/lib/bot/admin.ts → handleAdminText()`, `src/lib/bot/card-payments.ts → userApprovedText()`, `src/lib/bot/card-payments.ts → methodPicker()`, `src/lib/bot/card-payments.ts → amountScreen()`
+**Used in:** `src/lib/bot/admin.ts → userWallet()`, `src/lib/bot/admin.ts → handleAdminText()`, `src/lib/bot/card-payments.ts → userApprovedText()`, `src/lib/bot/card-payments.ts → amountText()`, `src/lib/bot/card-payments.ts → methodText()`
 
 ```
 خرید
@@ -12738,7 +12735,7 @@ Please try again. Contact support if the issue continues.
 ```
 مبلغ
 ```
-**Used in:** `src/lib/bot/admin.ts → txDetail()`, `src/lib/bot/admin.ts → paymentDetail()`, `src/lib/bot/admin.ts → approveConfirm()`, `src/lib/bot/admin.ts → approvePayment()`, `src/lib/bot/admin.ts → rejectPayment()`, `src/lib/bot/admin.ts → cardRoute()`, `src/lib/bot/admin.ts → cardText()`, `src/lib/bot/admin.ts → orderDetailText()`, `src/lib/bot/admin.ts → route()`, `src/lib/bot/admin.ts → handleAdminText()`, `src/lib/bot/card-payments.ts → adminAlertCaption()`, `src/lib/bot/card-payments.ts → userApprovedText()`, `src/lib/bot/card-payments.ts → cardInfo()`, `src/lib/bot/card-payments.ts → askReceipt()`, `src/lib/bot/card-payments.ts → handleCardPayPhoto()`
+**Used in:** `src/lib/bot/admin.ts → txDetail()`, `src/lib/bot/admin.ts → paymentDetail()`, `src/lib/bot/admin.ts → approveConfirm()`, `src/lib/bot/admin.ts → approvePayment()`, `src/lib/bot/admin.ts → rejectPayment()`, `src/lib/bot/admin.ts → cardRoute()`, `src/lib/bot/admin.ts → cardText()`, `src/lib/bot/admin.ts → orderDetailText()`, `src/lib/bot/admin.ts → route()`, `src/lib/bot/admin.ts → handleAdminText()`, `src/lib/bot/card-payments.ts → adminAlertCaption()`, `src/lib/bot/card-payments.ts → userApprovedText()`, `src/lib/bot/card-payments.ts → cardText()`, `src/lib/bot/card-payments.ts → receiptText()`, `src/lib/bot/card-payments.ts → receivedText()`
 
 ```
 👤 اطلاعات کاربر
@@ -13168,7 +13165,7 @@ Please try again. Contact support if the issue continues.
 ```
 🔙 بازگشت
 ```
-**Used in:** `src/lib/bot/admin.ts → renewalNoticeKb()`, `src/lib/bot/keyboards.ts → appsKeyboard()`, `src/lib/bot/keyboards.ts → reviewKeyboard()`
+**Used in:** `src/lib/bot/admin.ts → renewalNoticeKb()`, `src/lib/bot/card-payments.ts → amountKeyboard()`, `src/lib/bot/card-payments.ts → restartKeyboard()`, `src/lib/bot/keyboards.ts → appsKeyboard()`, `src/lib/bot/keyboards.ts → reviewKeyboard()`
 
 ```
 تأییدشده
@@ -13233,7 +13230,7 @@ Please try again. Contact support if the issue continues.
 ```
 کد پیگیری
 ```
-**Used in:** `src/lib/bot/admin.ts → approveConfirm()`, `src/lib/bot/card-payments.ts → adminAlertCaption()`, `src/lib/bot/card-payments.ts → cardInfo()`, `src/lib/bot/card-payments.ts → expiredView()`, `src/lib/bot/card-payments.ts → askReceipt()`, `src/lib/bot/card-payments.ts → handleCardPayPhoto()`
+**Used in:** `src/lib/bot/admin.ts → approveConfirm()`, `src/lib/bot/card-payments.ts → adminAlertCaption()`, `src/lib/bot/card-payments.ts → cardText()`, `src/lib/bot/card-payments.ts → receiptText()`, `src/lib/bot/card-payments.ts → receivedText()`, `src/lib/bot/card-payments.ts → askReceipt()`
 
 ```
 زمان
@@ -13273,7 +13270,7 @@ Please try again. Contact support if the issue continues.
 ```
 شماره کارت
 ```
-**Used in:** `src/lib/bot/admin.ts → payConfig()`, `src/lib/bot/admin.ts → cardDetail()`, `src/lib/bot/admin.ts → cardConfirmText()`, `src/lib/bot/card-payments.ts → cardInfo()`
+**Used in:** `src/lib/bot/admin.ts → payConfig()`, `src/lib/bot/admin.ts → cardDetail()`, `src/lib/bot/admin.ts → cardConfirmText()`, `src/lib/bot/card-payments.ts → cardText()`
 
 ```
 صاحب کارت
@@ -13288,7 +13285,7 @@ Please try again. Contact support if the issue continues.
 ```
 مهلت پرداخت
 ```
-**Used in:** `src/lib/bot/admin.ts → payConfig()`, `src/lib/bot/card-payments.ts → cardInfo()`
+**Used in:** `src/lib/bot/admin.ts → payConfig()`, `src/lib/bot/card-payments.ts → cardText()`
 
 ```
 ⚪ غیرفعال کردن
@@ -13308,7 +13305,7 @@ Please try again. Contact support if the issue continues.
 ```
 بانک
 ```
-**Used in:** `src/lib/bot/admin.ts → cardConfirmText()`, `src/lib/bot/admin.ts → cardRoute()`, `src/lib/bot/card-payments.ts → cardInfo()`
+**Used in:** `src/lib/bot/admin.ts → cardConfirmText()`, `src/lib/bot/admin.ts → cardRoute()`, `src/lib/bot/card-payments.ts → cardText()`
 
 ```
 ⚠️ تأیید رد پرداخت
@@ -13348,7 +13345,7 @@ Please try again. Contact support if the issue continues.
 ```
 ⌛ زمان عملیات تمام شد
 ```
-**Used in:** `src/lib/bot/admin.ts → cardRoute()`, `src/lib/bot/admin.ts → handleAdminText()`, `src/lib/bot/card-payments.ts → handleCardPayText()`
+**Used in:** `src/lib/bot/admin.ts → cardRoute()`, `src/lib/bot/admin.ts → handleAdminText()`
 
 ```
 دوباره از ثبت کارت شروع کنید.
@@ -13556,11 +13553,6 @@ Please try again. Contact support if the issue continues.
 **Used in:** `src/lib/bot/admin.ts → AUD()`, `src/lib/bot/admin.ts → route()`
 
 ```
-⚠️ مبلغ نامعتبر
-```
-**Used in:** `src/lib/bot/admin.ts → refAmountPrompt()`, `src/lib/bot/card-payments.ts → createPayment()`, `src/lib/bot/card-payments.ts → handleCardPayText()`
-
-```
 👤 دعوت‌کنندگان
 ```
 **Used in:** `src/lib/bot/admin.ts → referralsHome()`, `src/lib/bot/admin.ts → route()`
@@ -13656,11 +13648,6 @@ Please try again. Contact support if the issue continues.
 **Used in:** `src/lib/bot/admin.ts → route()`, `src/lib/bot/admin.ts → handleAdminText()`
 
 ```
-مهلت ورود اطلاعات به پایان رسید.
-```
-**Used in:** `src/lib/bot/admin.ts → handleAdminText()`, `src/lib/bot/card-payments.ts → handleCardPayText()`
-
-```
 <b>{title}</b>
 ```
 **Used in:** `src/lib/bot/card-payments.ts → T()`, `src/lib/bot/server-settings.ts → markTitleStr()`
@@ -13668,7 +13655,7 @@ Please try again. Contact support if the issue continues.
 ```
 در انتظار تأیید
 ```
-**Used in:** `src/lib/bot/card-payments.ts → STATUS_FA()`, `src/lib/bot/card-payments.ts → handleCardPayPhoto()`
+**Used in:** `src/lib/bot/card-payments.ts → STATUS_FA()`, `src/lib/bot/card-payments.ts → receivedText()`
 
 ```
 🛍️ خرید سرویس
@@ -13686,29 +13673,24 @@ Please try again. Contact support if the issue continues.
 **Used in:** `src/lib/bot/card-payments.ts → userRejectedKb()`, `src/lib/bot/keyboards.ts → menuActionFromLabel()`
 
 ```
-✏️ مبلغ دلخواه
+💳 کارت به کارت
 ```
-**Used in:** `src/lib/bot/card-payments.ts → amountScreen()`, `src/lib/bot/card-payments.ts → handleCardPayCallback()`
+**Used in:** `src/lib/bot/card-payments.ts → methodKeyboard()`, `src/lib/bot/card-payments.ts → cardText()`
 
 ```
-مبلغ باید بین {cpMoney(s.minAmount)} تا {cpMoney(s.maxAmount)} باشد.
+{cpFa(minutes)} دقیقه
 ```
-**Used in:** `src/lib/bot/card-payments.ts → createPayment()`, `src/lib/bot/card-payments.ts → handleCardPayText()`
-
-```
-💡 فقط عدد بفرستید.
-```
-**Used in:** `src/lib/bot/card-payments.ts → createPayment()`, `src/lib/bot/card-payments.ts → handleCardPayCallback()`, `src/lib/bot/card-payments.ts → handleCardPayText()`
+**Used in:** `src/lib/bot/card-payments.ts → cardText()`, `src/lib/bot/card-payments.ts → receiptText()`
 
 ```
 📤 ارسال رسید
 ```
-**Used in:** `src/lib/bot/card-payments.ts → cardInfo()`, `src/lib/bot/card-payments.ts → askReceipt()`
+**Used in:** `src/lib/bot/card-payments.ts → cardKeyboard()`, `src/lib/bot/card-payments.ts → receiptText()`
 
 ```
 cpay:x:{p.id}
 ```
-**Used in:** `src/lib/bot/card-payments.ts → cardInfo()`, `src/lib/bot/card-payments.ts → askReceipt()`
+**Used in:** `src/lib/bot/card-payments.ts → cardKeyboard()`, `src/lib/bot/card-payments.ts → askReceipt()`
 
 ```
 🛒 خرید سرویس
@@ -14056,8 +14038,8 @@ Waiting for you
 - `bot.command("language")` — src/lib/bot/handlers.ts:2143
 - `bot.on("message:photo")` — src/lib/bot/handlers.ts:2151
 - `bot.on(["message:document", "message:video", "message:sticker", "message:voice", "message:animation"])` — src/lib/bot/handlers.ts:2198
-- `bot.on("message:text")` — src/lib/bot/handlers.ts:2216
-- `bot.on("callback_query:data")` — src/lib/bot/handlers.ts:2379
+- `bot.on("message:text")` — src/lib/bot/handlers.ts:2222
+- `bot.on("callback_query:data")` — src/lib/bot/handlers.ts:2385
 
 Chat states (text input steps) recognised in `bot.on("message:text")` and `handleAdminText()`:
 
@@ -14089,7 +14071,7 @@ Chat states (text input steps) recognised in `bot.on("message:text")` and `handl
 
 ## 8. Coverage Check
 
-Second pass: 512 message-sending calls (`ctx.reply`, `editMessageText`, `sendMessage`, `sendPhoto`, `show`, `edit`, `answerCallbackQuery`, …) were found. Every literal they send is either a messages.ts key (Section 3) or a literal inside the enclosing function (Section 4). messages.ts keys: 104. Buttons: 683. Functions with inline text: 541.
+Second pass: 511 message-sending calls (`ctx.reply`, `editMessageText`, `sendMessage`, `sendPhoto`, `show`, `edit`, `answerCallbackQuery`, …) were found. Every literal they send is either a messages.ts key (Section 3) or a literal inside the enclosing function (Section 4). messages.ts keys: 104. Buttons: 676. Functions with inline text: 547.
 
 <details><summary>All message-sending call sites</summary>
 
@@ -14180,212 +14162,211 @@ src/lib/bot/admin.ts:3281 edit() in payConfig()
 src/lib/bot/admin.ts:3294 edit() in payConfig()
 src/lib/bot/admin.ts:3329 edit() in cardsList()
 src/lib/bot/admin.ts:3348 edit() in cardDetail()
-src/lib/bot/admin.ts:3414 replyWithPhoto() in cardRoute()
-src/lib/bot/admin.ts:3432 edit() in cardRoute()
+src/lib/bot/admin.ts:3422 replyWithPhoto() in cardRoute()
 src/lib/bot/admin.ts:3437 edit() in cardRoute()
-src/lib/bot/admin.ts:3460 edit() in cardRoute()
-src/lib/bot/admin.ts:3466 edit() in cardRoute()
-src/lib/bot/admin.ts:3520 edit() in cardRoute()
-src/lib/bot/admin.ts:3608 edit() in cardRoute()
-src/lib/bot/admin.ts:3651 edit() in cardRoute()
-src/lib/bot/admin.ts:3671 edit() in cardRoute()
-src/lib/bot/admin.ts:3683 edit() in cardRoute()
-src/lib/bot/admin.ts:3705 edit() in cardRoute()
-src/lib/bot/admin.ts:3722 edit() in cardRoute()
-src/lib/bot/admin.ts:3739 edit() in cardRoute()
-src/lib/bot/admin.ts:3757 edit() in cardRoute()
-src/lib/bot/admin.ts:3799 edit() in cardRoute()
-src/lib/bot/admin.ts:4056 edit() in ordersHome()
-src/lib/bot/admin.ts:4109 edit() in ordersList()
-src/lib/bot/admin.ts:4134 edit() in orderDetail()
-src/lib/bot/admin.ts:4140 edit() in orderDetail()
-src/lib/bot/admin.ts:4254 edit() in supportHome()
-src/lib/bot/admin.ts:4282 edit() in ticketsList()
-src/lib/bot/admin.ts:4289 edit() in ticketsList()
-src/lib/bot/admin.ts:4332 edit() in ticketDetail()
-src/lib/bot/admin.ts:4345 edit() in ticketDetail()
-src/lib/bot/admin.ts:4381 sendMessage() in notifyAdminsNewTicket()
-src/lib/bot/admin.ts:4401 edit() in handleTicketUserCallback()
-src/lib/bot/admin.ts:4414 edit() in handleTicketUserCallback()
-src/lib/bot/admin.ts:4418 edit() in handleTicketUserCallback()
-src/lib/bot/admin.ts:4433 edit() in handleTicketUserCallback()
-src/lib/bot/admin.ts:4446 edit() in handleTicketUserCallback()
-src/lib/bot/admin.ts:4532 edit() in trialHome()
-src/lib/bot/admin.ts:4540 edit() in trialServerPick()
-src/lib/bot/admin.ts:4541 edit() in trialServerPick()
-src/lib/bot/admin.ts:4992 editMessageText() in dcShow()
-src/lib/bot/admin.ts:5126 edit() in discountHome()
-src/lib/bot/admin.ts:5154 edit() in discountList()
-src/lib/bot/admin.ts:5204 edit() in discountDetail()
-src/lib/bot/admin.ts:5207 edit() in discountDetail()
-src/lib/bot/admin.ts:5214 edit() in discountStats()
-src/lib/bot/admin.ts:5417 edit() in no()
-src/lib/bot/admin.ts:5423 edit() in gone()
-src/lib/bot/admin.ts:5431 edit() in onStep()
-src/lib/bot/admin.ts:5433 edit() in onStep()
-src/lib/bot/admin.ts:5463 edit() in discountRoute()
-src/lib/bot/admin.ts:5471 edit() in discountRoute()
-src/lib/bot/admin.ts:5515 edit() in discountRoute()
-src/lib/bot/admin.ts:5528 edit() in discountRoute()
-src/lib/bot/admin.ts:5539 edit() in discountRoute()
-src/lib/bot/admin.ts:5561 edit() in discountRoute()
-src/lib/bot/admin.ts:5575 edit() in discountRoute()
-src/lib/bot/admin.ts:5589 edit() in discountRoute()
-src/lib/bot/admin.ts:5599 edit() in discountRoute()
-src/lib/bot/admin.ts:5602 edit() in discountRoute()
-src/lib/bot/admin.ts:5610 edit() in discountRoute()
-src/lib/bot/admin.ts:5614 edit() in discountRoute()
-src/lib/bot/admin.ts:5624 edit() in discountRoute()
-src/lib/bot/admin.ts:5634 edit() in discountRoute()
+src/lib/bot/admin.ts:3442 edit() in cardRoute()
+src/lib/bot/admin.ts:3465 edit() in cardRoute()
+src/lib/bot/admin.ts:3471 edit() in cardRoute()
+src/lib/bot/admin.ts:3525 edit() in cardRoute()
+src/lib/bot/admin.ts:3613 edit() in cardRoute()
+src/lib/bot/admin.ts:3656 edit() in cardRoute()
+src/lib/bot/admin.ts:3676 edit() in cardRoute()
+src/lib/bot/admin.ts:3688 edit() in cardRoute()
+src/lib/bot/admin.ts:3710 edit() in cardRoute()
+src/lib/bot/admin.ts:3727 edit() in cardRoute()
+src/lib/bot/admin.ts:3744 edit() in cardRoute()
+src/lib/bot/admin.ts:3762 edit() in cardRoute()
+src/lib/bot/admin.ts:3804 edit() in cardRoute()
+src/lib/bot/admin.ts:4061 edit() in ordersHome()
+src/lib/bot/admin.ts:4114 edit() in ordersList()
+src/lib/bot/admin.ts:4139 edit() in orderDetail()
+src/lib/bot/admin.ts:4145 edit() in orderDetail()
+src/lib/bot/admin.ts:4259 edit() in supportHome()
+src/lib/bot/admin.ts:4287 edit() in ticketsList()
+src/lib/bot/admin.ts:4294 edit() in ticketsList()
+src/lib/bot/admin.ts:4337 edit() in ticketDetail()
+src/lib/bot/admin.ts:4350 edit() in ticketDetail()
+src/lib/bot/admin.ts:4386 sendMessage() in notifyAdminsNewTicket()
+src/lib/bot/admin.ts:4406 edit() in handleTicketUserCallback()
+src/lib/bot/admin.ts:4419 edit() in handleTicketUserCallback()
+src/lib/bot/admin.ts:4423 edit() in handleTicketUserCallback()
+src/lib/bot/admin.ts:4438 edit() in handleTicketUserCallback()
+src/lib/bot/admin.ts:4451 edit() in handleTicketUserCallback()
+src/lib/bot/admin.ts:4537 edit() in trialHome()
+src/lib/bot/admin.ts:4545 edit() in trialServerPick()
+src/lib/bot/admin.ts:4546 edit() in trialServerPick()
+src/lib/bot/admin.ts:4997 editMessageText() in dcShow()
+src/lib/bot/admin.ts:5131 edit() in discountHome()
+src/lib/bot/admin.ts:5159 edit() in discountList()
+src/lib/bot/admin.ts:5209 edit() in discountDetail()
+src/lib/bot/admin.ts:5212 edit() in discountDetail()
+src/lib/bot/admin.ts:5219 edit() in discountStats()
+src/lib/bot/admin.ts:5422 edit() in no()
+src/lib/bot/admin.ts:5428 edit() in gone()
+src/lib/bot/admin.ts:5436 edit() in onStep()
+src/lib/bot/admin.ts:5438 edit() in onStep()
+src/lib/bot/admin.ts:5468 edit() in discountRoute()
+src/lib/bot/admin.ts:5476 edit() in discountRoute()
+src/lib/bot/admin.ts:5520 edit() in discountRoute()
+src/lib/bot/admin.ts:5533 edit() in discountRoute()
+src/lib/bot/admin.ts:5544 edit() in discountRoute()
+src/lib/bot/admin.ts:5566 edit() in discountRoute()
+src/lib/bot/admin.ts:5580 edit() in discountRoute()
+src/lib/bot/admin.ts:5594 edit() in discountRoute()
+src/lib/bot/admin.ts:5604 edit() in discountRoute()
+src/lib/bot/admin.ts:5607 edit() in discountRoute()
+src/lib/bot/admin.ts:5615 edit() in discountRoute()
+src/lib/bot/admin.ts:5619 edit() in discountRoute()
+src/lib/bot/admin.ts:5629 edit() in discountRoute()
 src/lib/bot/admin.ts:5639 edit() in discountRoute()
-src/lib/bot/admin.ts:5646 edit() in discountRoute()
-src/lib/bot/admin.ts:5650 edit() in discountRoute()
-src/lib/bot/admin.ts:5665 edit() in discountRoute()
-src/lib/bot/admin.ts:5682 edit() in discountRoute()
-src/lib/bot/admin.ts:5689 edit() in discountRoute()
+src/lib/bot/admin.ts:5644 edit() in discountRoute()
+src/lib/bot/admin.ts:5651 edit() in discountRoute()
+src/lib/bot/admin.ts:5655 edit() in discountRoute()
+src/lib/bot/admin.ts:5670 edit() in discountRoute()
+src/lib/bot/admin.ts:5687 edit() in discountRoute()
 src/lib/bot/admin.ts:5694 edit() in discountRoute()
-src/lib/bot/admin.ts:5701 edit() in discountRoute()
-src/lib/bot/admin.ts:5704 edit() in discountRoute()
-src/lib/bot/admin.ts:5726 edit() in discountRoute()
-src/lib/bot/admin.ts:5846 edit() in thankYouHome()
-src/lib/bot/admin.ts:5944 edit() in growthHome()
-src/lib/bot/admin.ts:5975 edit() in commsHome()
-src/lib/bot/admin.ts:6004 edit() in broadcastHome()
-src/lib/bot/admin.ts:6051 edit() in referralsHome()
-src/lib/bot/admin.ts:6081 edit() in referralConfig()
-src/lib/bot/admin.ts:6119 edit() in securityHome()
-src/lib/bot/admin.ts:6155 edit() in securityCheck()
-src/lib/bot/admin.ts:6185 edit() in auditPage()
-src/lib/bot/admin.ts:6218 edit() in handleAdminPanelCallback()
-src/lib/bot/admin.ts:6219 edit() in handleAdminPanelCallback()
-src/lib/bot/admin.ts:6240 edit() in ask()
-src/lib/bot/admin.ts:6244 edit() in ask()
-src/lib/bot/admin.ts:6298 edit() in route()
-src/lib/bot/admin.ts:6314 edit() in route()
-src/lib/bot/admin.ts:6329 edit() in route()
-src/lib/bot/admin.ts:6336 edit() in route()
-src/lib/bot/admin.ts:6346 edit() in route()
-src/lib/bot/admin.ts:6360 edit() in route()
-src/lib/bot/admin.ts:6406 edit() in route()
-src/lib/bot/admin.ts:6423 edit() in route()
-src/lib/bot/admin.ts:6433 edit() in route()
-src/lib/bot/admin.ts:6444 edit() in route()
-src/lib/bot/admin.ts:6459 edit() in route()
-src/lib/bot/admin.ts:6461 edit() in route()
-src/lib/bot/admin.ts:6474 edit() in route()
-src/lib/bot/admin.ts:6485 edit() in route()
-src/lib/bot/admin.ts:6500 edit() in route()
-src/lib/bot/admin.ts:6502 edit() in route()
-src/lib/bot/admin.ts:6537 edit() in route()
-src/lib/bot/admin.ts:6555 edit() in route()
-src/lib/bot/admin.ts:6581 edit() in route()
-src/lib/bot/admin.ts:6587 edit() in route()
-src/lib/bot/admin.ts:6597 edit() in route()
-src/lib/bot/admin.ts:6620 edit() in route()
-src/lib/bot/admin.ts:6660 edit() in route()
-src/lib/bot/admin.ts:6667 edit() in route()
-src/lib/bot/admin.ts:6669 edit() in route()
-src/lib/bot/admin.ts:6677 edit() in route()
-src/lib/bot/admin.ts:6680 edit() in route()
+src/lib/bot/admin.ts:5699 edit() in discountRoute()
+src/lib/bot/admin.ts:5706 edit() in discountRoute()
+src/lib/bot/admin.ts:5709 edit() in discountRoute()
+src/lib/bot/admin.ts:5731 edit() in discountRoute()
+src/lib/bot/admin.ts:5851 edit() in thankYouHome()
+src/lib/bot/admin.ts:5949 edit() in growthHome()
+src/lib/bot/admin.ts:5980 edit() in commsHome()
+src/lib/bot/admin.ts:6009 edit() in broadcastHome()
+src/lib/bot/admin.ts:6056 edit() in referralsHome()
+src/lib/bot/admin.ts:6086 edit() in referralConfig()
+src/lib/bot/admin.ts:6124 edit() in securityHome()
+src/lib/bot/admin.ts:6160 edit() in securityCheck()
+src/lib/bot/admin.ts:6190 edit() in auditPage()
+src/lib/bot/admin.ts:6223 edit() in handleAdminPanelCallback()
+src/lib/bot/admin.ts:6224 edit() in handleAdminPanelCallback()
+src/lib/bot/admin.ts:6245 edit() in ask()
+src/lib/bot/admin.ts:6249 edit() in ask()
+src/lib/bot/admin.ts:6303 edit() in route()
+src/lib/bot/admin.ts:6319 edit() in route()
+src/lib/bot/admin.ts:6334 edit() in route()
+src/lib/bot/admin.ts:6341 edit() in route()
+src/lib/bot/admin.ts:6351 edit() in route()
+src/lib/bot/admin.ts:6365 edit() in route()
+src/lib/bot/admin.ts:6411 edit() in route()
+src/lib/bot/admin.ts:6428 edit() in route()
+src/lib/bot/admin.ts:6438 edit() in route()
+src/lib/bot/admin.ts:6449 edit() in route()
+src/lib/bot/admin.ts:6464 edit() in route()
+src/lib/bot/admin.ts:6466 edit() in route()
+src/lib/bot/admin.ts:6479 edit() in route()
+src/lib/bot/admin.ts:6490 edit() in route()
+src/lib/bot/admin.ts:6505 edit() in route()
+src/lib/bot/admin.ts:6507 edit() in route()
+src/lib/bot/admin.ts:6542 edit() in route()
+src/lib/bot/admin.ts:6560 edit() in route()
+src/lib/bot/admin.ts:6586 edit() in route()
+src/lib/bot/admin.ts:6592 edit() in route()
+src/lib/bot/admin.ts:6602 edit() in route()
+src/lib/bot/admin.ts:6625 edit() in route()
+src/lib/bot/admin.ts:6665 edit() in route()
+src/lib/bot/admin.ts:6672 edit() in route()
+src/lib/bot/admin.ts:6674 edit() in route()
 src/lib/bot/admin.ts:6682 edit() in route()
-src/lib/bot/admin.ts:6686 edit() in route()
-src/lib/bot/admin.ts:6709 edit() in route()
-src/lib/bot/admin.ts:6715 edit() in route()
-src/lib/bot/admin.ts:6718 edit() in route()
-src/lib/bot/admin.ts:6737 edit() in route()
-src/lib/bot/admin.ts:6744 edit() in route()
-src/lib/bot/admin.ts:6745 edit() in route()
-src/lib/bot/admin.ts:6770 edit() in route()
-src/lib/bot/admin.ts:6771 edit() in route()
-src/lib/bot/admin.ts:6792 edit() in route()
-src/lib/bot/admin.ts:6794 edit() in fail()
-src/lib/bot/admin.ts:6800 edit() in route()
-src/lib/bot/admin.ts:6839 edit() in route()
-src/lib/bot/admin.ts:6856 edit() in route()
-src/lib/bot/admin.ts:6858 edit() in route()
-src/lib/bot/admin.ts:6869 edit() in route()
-src/lib/bot/admin.ts:6885 edit() in route()
-src/lib/bot/admin.ts:6886 edit() in route()
-src/lib/bot/admin.ts:6893 edit() in route()
-src/lib/bot/admin.ts:6905 edit() in route()
-src/lib/bot/admin.ts:6930 edit() in route()
-src/lib/bot/admin.ts:6954 edit() in route()
-src/lib/bot/admin.ts:6958 edit() in route()
-src/lib/bot/admin.ts:6980 edit() in route()
-src/lib/bot/admin.ts:7010 edit() in route()
-src/lib/bot/admin.ts:7031 edit() in route()
-src/lib/bot/admin.ts:7059 edit() in route()
-src/lib/bot/admin.ts:7060 edit() in route()
-src/lib/bot/admin.ts:7090 edit() in route()
-src/lib/bot/admin.ts:7091 edit() in route()
+src/lib/bot/admin.ts:6685 edit() in route()
+src/lib/bot/admin.ts:6687 edit() in route()
+src/lib/bot/admin.ts:6691 edit() in route()
+src/lib/bot/admin.ts:6714 edit() in route()
+src/lib/bot/admin.ts:6720 edit() in route()
+src/lib/bot/admin.ts:6723 edit() in route()
+src/lib/bot/admin.ts:6742 edit() in route()
+src/lib/bot/admin.ts:6749 edit() in route()
+src/lib/bot/admin.ts:6750 edit() in route()
+src/lib/bot/admin.ts:6775 edit() in route()
+src/lib/bot/admin.ts:6776 edit() in route()
+src/lib/bot/admin.ts:6797 edit() in route()
+src/lib/bot/admin.ts:6799 edit() in fail()
+src/lib/bot/admin.ts:6805 edit() in route()
+src/lib/bot/admin.ts:6844 edit() in route()
+src/lib/bot/admin.ts:6861 edit() in route()
+src/lib/bot/admin.ts:6863 edit() in route()
+src/lib/bot/admin.ts:6874 edit() in route()
+src/lib/bot/admin.ts:6890 edit() in route()
+src/lib/bot/admin.ts:6891 edit() in route()
+src/lib/bot/admin.ts:6898 edit() in route()
+src/lib/bot/admin.ts:6910 edit() in route()
+src/lib/bot/admin.ts:6935 edit() in route()
+src/lib/bot/admin.ts:6959 edit() in route()
+src/lib/bot/admin.ts:6963 edit() in route()
+src/lib/bot/admin.ts:6985 edit() in route()
+src/lib/bot/admin.ts:7015 edit() in route()
+src/lib/bot/admin.ts:7036 edit() in route()
+src/lib/bot/admin.ts:7064 edit() in route()
+src/lib/bot/admin.ts:7065 edit() in route()
 src/lib/bot/admin.ts:7095 edit() in route()
-src/lib/bot/admin.ts:7106 edit() in route()
-src/lib/bot/admin.ts:7124 edit() in route()
-src/lib/bot/admin.ts:7128 edit() in route()
-src/lib/bot/admin.ts:7161 edit() in route()
-src/lib/bot/admin.ts:7191 edit() in route()
-src/lib/bot/admin.ts:7200 edit() in route()
-src/lib/bot/admin.ts:7219 edit() in route()
-src/lib/bot/admin.ts:7222 edit() in route()
-src/lib/bot/admin.ts:7230 sendMessage() in route()
-src/lib/bot/admin.ts:7235 sendPhoto() in route()
-src/lib/bot/admin.ts:7241 edit() in route()
-src/lib/bot/admin.ts:7247 edit() in route()
-src/lib/bot/admin.ts:7277 edit() in route()
-src/lib/bot/admin.ts:7280 edit() in route()
-src/lib/bot/admin.ts:7288 edit() in route()
-src/lib/bot/admin.ts:7310 edit() in route()
-src/lib/bot/admin.ts:7316 answerCallbackQuery() in route()
-src/lib/bot/admin.ts:7336 edit() in route()
-src/lib/bot/admin.ts:7399 edit() in route()
-src/lib/bot/admin.ts:7420 edit() in route()
-src/lib/bot/admin.ts:7426 edit() in route()
-src/lib/bot/admin.ts:7440 edit() in route()
-src/lib/bot/admin.ts:7460 edit() in route()
-src/lib/bot/admin.ts:7479 edit() in route()
-src/lib/bot/admin.ts:7505 edit() in route()
-src/lib/bot/admin.ts:7509 edit() in route()
-src/lib/bot/admin.ts:7519 edit() in route()
-src/lib/bot/admin.ts:7523 edit() in route()
-src/lib/bot/admin.ts:7538 edit() in route()
-src/lib/bot/admin.ts:7542 edit() in route()
-src/lib/bot/admin.ts:7546 edit() in route()
-src/lib/bot/admin.ts:7568 edit() in route()
-src/lib/bot/admin.ts:7572 edit() in route()
-src/lib/bot/admin.ts:7579 edit() in route()
-src/lib/bot/admin.ts:7596 edit() in route()
-src/lib/bot/admin.ts:7608 edit() in route()
-src/lib/bot/admin.ts:7647 edit() in route()
-src/lib/bot/admin.ts:7656 edit() in route()
-src/lib/bot/admin.ts:7668 edit() in route()
-src/lib/bot/admin.ts:7670 edit() in route()
-src/lib/bot/admin.ts:7727 edit() in route()
-src/lib/bot/admin.ts:7792 edit() in route()
-src/lib/bot/admin.ts:7812 edit() in route()
-src/lib/bot/admin.ts:7828 edit() in route()
-src/lib/bot/admin.ts:7857 edit() in route()
-src/lib/bot/admin.ts:7894 edit() in route()
-src/lib/bot/admin.ts:7904 edit() in progress()
-src/lib/bot/admin.ts:7920 sendMessage() in route()
-src/lib/bot/admin.ts:7934 edit() in route()
-src/lib/bot/admin.ts:7952 edit() in route()
-src/lib/bot/admin.ts:7957 answerCallbackQuery() in route()
-src/lib/bot/admin.ts:7970 edit() in route()
-src/lib/bot/admin.ts:8005 edit() in route()
-src/lib/bot/admin.ts:8047 edit() in route()
-src/lib/bot/admin.ts:8089 edit() in route()
-src/lib/bot/admin.ts:8148 editMessageText() in handleAdminText()
+src/lib/bot/admin.ts:7096 edit() in route()
+src/lib/bot/admin.ts:7100 edit() in route()
+src/lib/bot/admin.ts:7111 edit() in route()
+src/lib/bot/admin.ts:7129 edit() in route()
+src/lib/bot/admin.ts:7133 edit() in route()
+src/lib/bot/admin.ts:7166 edit() in route()
+src/lib/bot/admin.ts:7196 edit() in route()
+src/lib/bot/admin.ts:7205 edit() in route()
+src/lib/bot/admin.ts:7224 edit() in route()
+src/lib/bot/admin.ts:7227 edit() in route()
+src/lib/bot/admin.ts:7235 sendMessage() in route()
+src/lib/bot/admin.ts:7240 sendPhoto() in route()
+src/lib/bot/admin.ts:7246 edit() in route()
+src/lib/bot/admin.ts:7252 edit() in route()
+src/lib/bot/admin.ts:7282 edit() in route()
+src/lib/bot/admin.ts:7285 edit() in route()
+src/lib/bot/admin.ts:7293 edit() in route()
+src/lib/bot/admin.ts:7315 edit() in route()
+src/lib/bot/admin.ts:7321 answerCallbackQuery() in route()
+src/lib/bot/admin.ts:7341 edit() in route()
+src/lib/bot/admin.ts:7404 edit() in route()
+src/lib/bot/admin.ts:7425 edit() in route()
+src/lib/bot/admin.ts:7431 edit() in route()
+src/lib/bot/admin.ts:7445 edit() in route()
+src/lib/bot/admin.ts:7465 edit() in route()
+src/lib/bot/admin.ts:7484 edit() in route()
+src/lib/bot/admin.ts:7510 edit() in route()
+src/lib/bot/admin.ts:7514 edit() in route()
+src/lib/bot/admin.ts:7524 edit() in route()
+src/lib/bot/admin.ts:7528 edit() in route()
+src/lib/bot/admin.ts:7543 edit() in route()
+src/lib/bot/admin.ts:7547 edit() in route()
+src/lib/bot/admin.ts:7551 edit() in route()
+src/lib/bot/admin.ts:7573 edit() in route()
+src/lib/bot/admin.ts:7577 edit() in route()
+src/lib/bot/admin.ts:7584 edit() in route()
+src/lib/bot/admin.ts:7601 edit() in route()
+src/lib/bot/admin.ts:7613 edit() in route()
+src/lib/bot/admin.ts:7652 edit() in route()
+src/lib/bot/admin.ts:7661 edit() in route()
+src/lib/bot/admin.ts:7673 edit() in route()
+src/lib/bot/admin.ts:7675 edit() in route()
+src/lib/bot/admin.ts:7732 edit() in route()
+src/lib/bot/admin.ts:7797 edit() in route()
+src/lib/bot/admin.ts:7817 edit() in route()
+src/lib/bot/admin.ts:7833 edit() in route()
+src/lib/bot/admin.ts:7862 edit() in route()
+src/lib/bot/admin.ts:7899 edit() in route()
+src/lib/bot/admin.ts:7909 edit() in progress()
+src/lib/bot/admin.ts:7925 sendMessage() in route()
+src/lib/bot/admin.ts:7939 edit() in route()
+src/lib/bot/admin.ts:7957 edit() in route()
+src/lib/bot/admin.ts:7962 answerCallbackQuery() in route()
+src/lib/bot/admin.ts:7975 edit() in route()
+src/lib/bot/admin.ts:8010 edit() in route()
+src/lib/bot/admin.ts:8052 edit() in route()
+src/lib/bot/admin.ts:8094 edit() in route()
+src/lib/bot/admin.ts:8153 editMessageText() in handleAdminText()
 src/lib/bot/callback-ack.ts:74 answerCallbackQuery() in ackAfterPermission()
 src/lib/bot/callback-ack.ts:77 answerCallbackQuery() in ackAfterPermission()
-src/lib/bot/card-payments.ts:307 editMessageText() in view()
-src/lib/bot/card-payments.ts:313 reply() in view()
-src/lib/bot/card-payments.ts:619 reply() in handleCardPayText()
-src/lib/bot/card-payments.ts:633 reply() in handleCardPayText()
-src/lib/bot/card-payments.ts:657 reply() in handleCardPayText()
+src/lib/bot/card-payments.ts:424 editMessageText() in view()
+src/lib/bot/card-payments.ts:430 reply() in view()
 src/lib/bot/card-payments.ts:660 reply() in handleCardPayText()
-src/lib/bot/card-payments.ts:683 reply() in handleCardPayPhoto()
-src/lib/bot/card-payments.ts:700 reply() in handleCardPayPhoto()
-src/lib/bot/card-payments.ts:719 sendPhoto() in handleCardPayPhoto()
+src/lib/bot/card-payments.ts:673 reply() in handleCardPayText()
+src/lib/bot/card-payments.ts:676 reply() in handleCardPayText()
+src/lib/bot/card-payments.ts:697 reply() in handleCardPayPhoto()
+src/lib/bot/card-payments.ts:714 reply() in handleCardPayPhoto()
+src/lib/bot/card-payments.ts:727 sendPhoto() in handleCardPayPhoto()
 src/lib/bot/dashboard.ts:963 editMessageText() in edit()
 src/lib/bot/dashboard.ts:967 answerCallbackQuery() in edit()
 src/lib/bot/dashboard.ts:971 answerCallbackQuery() in edit()
@@ -14528,50 +14509,50 @@ src/lib/bot/handlers.ts:2136 reply() in registerBotHandlers()
 src/lib/bot/handlers.ts:2148 reply() in registerBotHandlers()
 src/lib/bot/handlers.ts:2162 reply() in registerBotHandlers()
 src/lib/bot/handlers.ts:2194 reply() in registerBotHandlers()
-src/lib/bot/handlers.ts:2223 reply() in registerBotHandlers()
-src/lib/bot/handlers.ts:2227 reply() in registerBotHandlers()
-src/lib/bot/handlers.ts:2254 reply() in registerBotHandlers()
-src/lib/bot/handlers.ts:2268 reply() in registerBotHandlers()
-src/lib/bot/handlers.ts:2281 reply() in registerBotHandlers()
-src/lib/bot/handlers.ts:2292 reply() in registerBotHandlers()
-src/lib/bot/handlers.ts:2305 reply() in registerBotHandlers()
-src/lib/bot/handlers.ts:2318 reply() in registerBotHandlers()
-src/lib/bot/handlers.ts:2331 reply() in registerBotHandlers()
-src/lib/bot/handlers.ts:2336 reply() in registerBotHandlers()
-src/lib/bot/handlers.ts:2350 reply() in registerBotHandlers()
-src/lib/bot/handlers.ts:2355 reply() in registerBotHandlers()
-src/lib/bot/handlers.ts:2365 reply() in registerBotHandlers()
-src/lib/bot/handlers.ts:2375 reply() in registerBotHandlers()
-src/lib/bot/handlers.ts:2385 answerCallbackQuery() in registerBotHandlers()
-src/lib/bot/handlers.ts:2397 answerCallbackQuery() in registerBotHandlers()
-src/lib/bot/handlers.ts:2400 show() in registerBotHandlers()
-src/lib/bot/handlers.ts:2408 reply() in registerBotHandlers()
-src/lib/bot/handlers.ts:2419 answerCallbackQuery() in registerBotHandlers()
-src/lib/bot/handlers.ts:2424 show() in registerBotHandlers()
-src/lib/bot/handlers.ts:2432 show() in registerBotHandlers()
-src/lib/bot/handlers.ts:2437 show() in registerBotHandlers()
-src/lib/bot/handlers.ts:2441 reply() in registerBotHandlers()
-src/lib/bot/handlers.ts:2447 show() in registerBotHandlers()
-src/lib/bot/handlers.ts:2499 show() in registerBotHandlers()
-src/lib/bot/handlers.ts:2518 show() in registerBotHandlers()
-src/lib/bot/handlers.ts:2549 answerCallbackQuery() in registerBotHandlers()
-src/lib/bot/handlers.ts:2559 answerCallbackQuery() in registerBotHandlers()
-src/lib/bot/handlers.ts:2566 answerCallbackQuery() in registerBotHandlers()
-src/lib/bot/handlers.ts:2572 editMessageText() in registerBotHandlers()
-src/lib/bot/handlers.ts:2576 editMessageText() in registerBotHandlers()
-src/lib/bot/handlers.ts:2581 answerCallbackQuery() in registerBotHandlers()
-src/lib/bot/handlers.ts:2592 show() in registerBotHandlers()
-src/lib/bot/handlers.ts:2613 show() in registerBotHandlers()
-src/lib/bot/handlers.ts:2629 show() in registerBotHandlers()
-src/lib/bot/handlers.ts:2642 show() in registerBotHandlers()
-src/lib/bot/handlers.ts:2691 editMessageText() in registerBotHandlers()
-src/lib/bot/handlers.ts:2695 answerCallbackQuery() in registerBotHandlers()
-src/lib/bot/handlers.ts:2701 answerCallbackQuery() in registerBotHandlers()
-src/lib/bot/handlers.ts:2705 answerCallbackQuery() in registerBotHandlers()
-src/lib/bot/handlers.ts:2710 answerCallbackQuery() in registerBotHandlers()
-src/lib/bot/handlers.ts:2717 show() in registerBotHandlers()
-src/lib/bot/handlers.ts:2729 show() in registerBotHandlers()
-src/lib/bot/handlers.ts:2736 answerCallbackQuery() in registerBotHandlers()
+src/lib/bot/handlers.ts:2229 reply() in registerBotHandlers()
+src/lib/bot/handlers.ts:2233 reply() in registerBotHandlers()
+src/lib/bot/handlers.ts:2260 reply() in registerBotHandlers()
+src/lib/bot/handlers.ts:2274 reply() in registerBotHandlers()
+src/lib/bot/handlers.ts:2287 reply() in registerBotHandlers()
+src/lib/bot/handlers.ts:2298 reply() in registerBotHandlers()
+src/lib/bot/handlers.ts:2311 reply() in registerBotHandlers()
+src/lib/bot/handlers.ts:2324 reply() in registerBotHandlers()
+src/lib/bot/handlers.ts:2337 reply() in registerBotHandlers()
+src/lib/bot/handlers.ts:2342 reply() in registerBotHandlers()
+src/lib/bot/handlers.ts:2356 reply() in registerBotHandlers()
+src/lib/bot/handlers.ts:2361 reply() in registerBotHandlers()
+src/lib/bot/handlers.ts:2371 reply() in registerBotHandlers()
+src/lib/bot/handlers.ts:2381 reply() in registerBotHandlers()
+src/lib/bot/handlers.ts:2391 answerCallbackQuery() in registerBotHandlers()
+src/lib/bot/handlers.ts:2403 answerCallbackQuery() in registerBotHandlers()
+src/lib/bot/handlers.ts:2406 show() in registerBotHandlers()
+src/lib/bot/handlers.ts:2414 reply() in registerBotHandlers()
+src/lib/bot/handlers.ts:2425 answerCallbackQuery() in registerBotHandlers()
+src/lib/bot/handlers.ts:2430 show() in registerBotHandlers()
+src/lib/bot/handlers.ts:2438 show() in registerBotHandlers()
+src/lib/bot/handlers.ts:2443 show() in registerBotHandlers()
+src/lib/bot/handlers.ts:2447 reply() in registerBotHandlers()
+src/lib/bot/handlers.ts:2453 show() in registerBotHandlers()
+src/lib/bot/handlers.ts:2510 show() in registerBotHandlers()
+src/lib/bot/handlers.ts:2529 show() in registerBotHandlers()
+src/lib/bot/handlers.ts:2560 answerCallbackQuery() in registerBotHandlers()
+src/lib/bot/handlers.ts:2570 answerCallbackQuery() in registerBotHandlers()
+src/lib/bot/handlers.ts:2577 answerCallbackQuery() in registerBotHandlers()
+src/lib/bot/handlers.ts:2583 editMessageText() in registerBotHandlers()
+src/lib/bot/handlers.ts:2587 editMessageText() in registerBotHandlers()
+src/lib/bot/handlers.ts:2592 answerCallbackQuery() in registerBotHandlers()
+src/lib/bot/handlers.ts:2603 show() in registerBotHandlers()
+src/lib/bot/handlers.ts:2624 show() in registerBotHandlers()
+src/lib/bot/handlers.ts:2640 show() in registerBotHandlers()
+src/lib/bot/handlers.ts:2653 show() in registerBotHandlers()
+src/lib/bot/handlers.ts:2702 editMessageText() in registerBotHandlers()
+src/lib/bot/handlers.ts:2706 answerCallbackQuery() in registerBotHandlers()
+src/lib/bot/handlers.ts:2712 answerCallbackQuery() in registerBotHandlers()
+src/lib/bot/handlers.ts:2716 answerCallbackQuery() in registerBotHandlers()
+src/lib/bot/handlers.ts:2721 answerCallbackQuery() in registerBotHandlers()
+src/lib/bot/handlers.ts:2728 show() in registerBotHandlers()
+src/lib/bot/handlers.ts:2740 show() in registerBotHandlers()
+src/lib/bot/handlers.ts:2747 answerCallbackQuery() in registerBotHandlers()
 src/lib/bot/referrals.ts:157 editMessageText() in handleReferralCallback()
 src/lib/bot/referrals.ts:166 reply() in handleReferralCallback()
 src/lib/bot/referrals.ts:176 editMessageText() in handleReferralCallback()

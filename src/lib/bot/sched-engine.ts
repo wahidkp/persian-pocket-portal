@@ -7,7 +7,7 @@ import { adminDb, mapServer, unwrap } from "./db.server";
 import { ThreeXUIClient } from "./three-x-ui";
 import { activeAdminIds } from "./admin-permissions";
 import { markExpiredServices } from "./repository";
-import { HTML, expiredView, mapPayment } from "./card-payments";
+import { HTML, expiredView } from "./card-payments";
 import { logger } from "./logger";
 import { botDeadline } from "./bot-deadline";
 import { useTwoColumnKeyboards } from "./keyboard-layout";
@@ -599,7 +599,7 @@ async function expirePayments(ctx: TickCtx): Promise<void> {
     ) as any[]) ?? [];
   for (const r of rows) {
     if (Date.now() >= ctx.deadline) break;
-    const [text, k] = expiredView(mapPayment(r));
+    const [text, k] = expiredView();
     if (r.user?.telegram_id)
       await ctx.api
         .sendMessage(
