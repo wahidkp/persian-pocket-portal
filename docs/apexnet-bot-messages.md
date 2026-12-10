@@ -21,7 +21,7 @@ Entry: `/start` → language picker (`language:fa` / `language:en`) for new user
 ```
 Main Menu (کیبورد اصلی — mainKeyboard)
 ├─ 👤 حساب کاربری / 👤 Account (menu:account) — handled in handlers.ts:1753
-│  ├─ {KEEP_ROW}{(fa ? "💳 افزایش موجودی" : "💳 Add funds")} (wallet:add) — handled in card-payments.ts:603
+│  ├─ {KEEP_ROW}{(fa ? "💳 افزایش موجودی" : "💳 Add funds")} (wallet:add) — handled in card-payments.ts:605
 │  │  ├─ 💬 پشتیبانی (menu:support) — handled in handlers.ts:1799
 │  │  │  ├─ {fa ? «🔌 مشکل اتصال» : «🔌 Connection»} (support:subject:connection) — handled in handlers.ts:2458
 │  │  │  ├─ {fa ? «📦 مشکل سرویس» : «📦 Service»} (support:subject:service) — handled in handlers.ts:2458
@@ -56,9 +56,9 @@ Main Menu (کیبورد اصلی — mainKeyboard)
 │  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (menu:home) — handled in handlers.ts:1738
 │  │  │  │  │  ├─ ✅ تایید و دریافت / ✅ Confirm and claim (trial:confirm)
 │  │  │  │  │  ├─ ❌ انصراف / ❌ Cancel (trial:cancel) — handled in admin.ts:6364
-│  │  │  │  │  ├─ {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} (wallet:add) — handled in card-payments.ts:603 ↺
+│  │  │  │  │  ├─ {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} (wallet:add) — handled in card-payments.ts:605 ↺
 │  │  │  │  │  ├─ {fa ? «📜 تاریخچه تراکنش‌ها» : «📜 Transaction history»} (wallet:transactions) — handled in handlers.ts:2494
-│  │  │  │  │  ├─ {KEEP_ROW}{(fa ? "💳 افزایش موجودی" : "💳 Add funds")} (wallet:add) — handled in card-payments.ts:603 ↺
+│  │  │  │  │  ├─ {KEEP_ROW}{(fa ? "💳 افزایش موجودی" : "💳 Add funds")} (wallet:add) — handled in card-payments.ts:605 ↺
 │  │  │  │  │  ├─ {KEEP_ROW}📦 سرویس‌های من / 📦 My services (menu:services) — handled in handlers.ts:1744
 │  │  │  │  │  ├─ 🎁 دعوت دوستان / 🎁 Invite friends (menu:referrals) — handled in handlers.ts:1775
 │  │  │  │  │  ├─ {KEEP_ROW}🔙 منوی اصلی (menu:home) — handled in handlers.ts:1738
@@ -103,9 +103,9 @@ Main Menu (کیبورد اصلی — mainKeyboard)
 │  │  │  │  │  ├─ ↩️ بازگشت / ↩️ Back (menu:home) — handled in handlers.ts:1738
 │  │  │  │  │  ├─ ✅ تایید و دریافت / ✅ Confirm and claim (trial:confirm)
 │  │  │  │  │  ├─ ❌ انصراف / ❌ Cancel (trial:cancel) — handled in admin.ts:6364
-│  │  │  │  │  ├─ {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} (wallet:add) — handled in card-payments.ts:603 ↺
+│  │  │  │  │  ├─ {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} (wallet:add) — handled in card-payments.ts:605 ↺
 │  │  │  │  │  ├─ {fa ? «📜 تاریخچه تراکنش‌ها» : «📜 Transaction history»} (wallet:transactions) — handled in handlers.ts:2494
-│  │  │  │  │  ├─ {KEEP_ROW}{(fa ? "💳 افزایش موجودی" : "💳 Add funds")} (wallet:add) — handled in card-payments.ts:603 ↺
+│  │  │  │  │  ├─ {KEEP_ROW}{(fa ? "💳 افزایش موجودی" : "💳 Add funds")} (wallet:add) — handled in card-payments.ts:605 ↺
 │  │  │  │  │  ├─ {KEEP_ROW}📦 سرویس‌های من / 📦 My services (menu:services) — handled in handlers.ts:1744
 │  │  │  │  │  ├─ 🎁 دعوت دوستان / 🎁 Invite friends (menu:referrals) — handled in handlers.ts:1775
 │  │  │  │  │  ├─ {KEEP_ROW}🔙 منوی اصلی (menu:home) — handled in handlers.ts:1738
@@ -152,7 +152,7 @@ Main Menu (کیبورد اصلی — mainKeyboard)
 │  │  │  │  │  ├─ 🇮🇷 فارسی (language:fa) — handled in handlers.ts:2398
 │  │  │  │  │  ├─ 🇬🇧 English (language:en) — handled in handlers.ts:2399
 │  │  │  │  │  ├─ ✅ قوانین را می‌پذیرم (terms:accept)
-│  │  │  │  │  ├─ {language === "fa" ? «➕ افزایش موجودی» : «➕ Add funds»} (wallet:add) — handled in card-payments.ts:603 ↺
+│  │  │  │  │  ├─ {language === "fa" ? «➕ افزایش موجودی» : «➕ Add funds»} (wallet:add) — handled in card-payments.ts:605 ↺
 │  │  │  │  │  ├─ {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} (service:config:<serviceId>) — handled in handlers.ts:2597
 │  │  │  │  │  ├─ {fa ? «📱 QR کد» : «📱 QR code»} (service:qr:<serviceId>) — handled in handlers.ts:2597
 │  │  │  │  │  ├─ {fa ? «📦 سرویس‌های من» : «📦 My services»} (menu:services) — handled in handlers.ts:1744
@@ -340,7 +340,7 @@ Main Menu (کیبورد اصلی — mainKeyboard)
 ├─ 🎁 دعوت دوستان / 🎁 Invite friends (menu:referrals) — handled in handlers.ts:1775 ↺
 ├─ 📱 راهنمای اتصال / 📲 Connection guide (menu:guide) — handled in handlers.ts:1793 ↺
 ├─ 💳 کیف پول / 💳 Wallet (menu:wallet) — handled in handlers.ts:1750
-│  ├─ {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} (wallet:add) — handled in card-payments.ts:603 ↺
+│  ├─ {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} (wallet:add) — handled in card-payments.ts:605 ↺
 │  ├─ {fa ? «📜 تاریخچه تراکنش‌ها» : «📜 Transaction history»} (wallet:transactions) — handled in handlers.ts:2494
 │  ├─ {KEEP_ROW}🛒 خرید سرویس / 🛍️ Buy service (menu:buy) — handled in handlers.ts:1741 ↺
 │  └─ {fa ? «🔙 منوی اصلی» : «🔙 Main menu»} (menu:home) — handled in handlers.ts:1738
@@ -363,9 +363,9 @@ Main Menu (کیبورد اصلی — mainKeyboard)
 │  ├─ ↩️ بازگشت / ↩️ Back (menu:home) — handled in handlers.ts:1738
 │  ├─ ✅ تایید و دریافت / ✅ Confirm and claim (trial:confirm)
 │  ├─ ❌ انصراف / ❌ Cancel (trial:cancel) — handled in admin.ts:6364
-│  ├─ {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} (wallet:add) — handled in card-payments.ts:603 ↺
+│  ├─ {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} (wallet:add) — handled in card-payments.ts:605 ↺
 │  ├─ {fa ? «📜 تاریخچه تراکنش‌ها» : «📜 Transaction history»} (wallet:transactions) — handled in handlers.ts:2494 ↺
-│  ├─ {KEEP_ROW}{(fa ? "💳 افزایش موجودی" : "💳 Add funds")} (wallet:add) — handled in card-payments.ts:603 ↺
+│  ├─ {KEEP_ROW}{(fa ? "💳 افزایش موجودی" : "💳 Add funds")} (wallet:add) — handled in card-payments.ts:605 ↺
 │  ├─ {KEEP_ROW}📦 سرویس‌های من / 📦 My services (menu:services) — handled in handlers.ts:1744 ↺
 │  ├─ 🎁 دعوت دوستان / 🎁 Invite friends (menu:referrals) — handled in handlers.ts:1775 ↺
 │  ├─ {KEEP_ROW}🔙 منوی اصلی (menu:home) — handled in handlers.ts:1738
@@ -8746,10 +8746,10 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 
 ```
 [L375] 📋 کپی شماره کارت
-[L376] 📤 ارسال رسید
-[L376] cpay:rcpt:{p.id}
-[L376] ❌ انصراف
-[L376] cpay:x:{p.id}
+[L377] 📤 ارسال رسید
+[L377] cpay:rcpt:{p.id}
+[L378] ❌ انصراف
+[L378] cpay:x:{p.id}
 ```
 
 **Buttons:**
@@ -8762,40 +8762,40 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L382] 📤 ارسال رسید
-[L383] عکس رسید پرداخت را ارسال کنید 👇
-[L385] 🧾
-[L385] کد پیگیری
-[L386] 💵
-[L386] مبلغ
-[L387] ⏳
-[L387] مهلت ارسال
-[L387] {cpFa(minutes)} دقیقه
-[L389] 💡 رسید باید مبلغ و زمان واریز را نشان دهد.
+[L384] 📤 ارسال رسید
+[L385] عکس رسید پرداخت را ارسال کنید 👇
+[L387] 🧾
+[L387] کد پیگیری
+[L388] 💵
+[L388] مبلغ
+[L389] ⏳
+[L389] مهلت ارسال
+[L389] {cpFa(minutes)} دقیقه
+[L391] 💡 رسید باید مبلغ و زمان واریز را نشان دهد.
 ```
 
 #### receivedText()
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L400] ✅ رسید دریافت شد
-[L401] پس از بررسی، نتیجه همین‌جا اطلاع داده می‌شود.
-[L403] 🧾
-[L403] کد پیگیری
-[L404] 💵
-[L404] مبلغ
-[L405] 📌
-[L405] وضعیت
-[L405] در انتظار تأیید
-[L407] 💡 بررسی رسید معمولاً چند دقیقه طول می‌کشد.
+[L402] ✅ رسید دریافت شد
+[L403] پس از بررسی، نتیجه همین‌جا اطلاع داده می‌شود.
+[L405] 🧾
+[L405] کد پیگیری
+[L406] 💵
+[L406] مبلغ
+[L407] 📌
+[L407] وضعیت
+[L407] در انتظار تأیید
+[L409] 💡 بررسی رسید معمولاً چند دقیقه طول می‌کشد.
 ```
 
 #### receivedKeyboard()
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L410] 👛 کیف پول
-[L410] 🏠 منوی اصلی
+[L412] 👛 کیف پول
+[L412] 🏠 منوی اصلی
 ```
 
 **Buttons:**
@@ -8808,8 +8808,8 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L415] ⏰ مهلت پرداخت تمام شد.
-[L416] 🔁 شروع دوباره
+[L417] ⏰ مهلت پرداخت تمام شد.
+[L418] 🔁 شروع دوباره
 ```
 
 **Buttons:**
@@ -8821,7 +8821,7 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L433] 🔙 بازگشت
+[L435] 🔙 بازگشت
 ```
 
 **Buttons:**
@@ -8833,11 +8833,11 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L438] ⚠️ این روش پرداخت فعلاً در دسترس نیست
-[L439] لطفاً بعداً دوباره تلاش کنید یا با پشتیبانی در تماس باشید.
-[L442] 💬 پشتیبانی
-[L443] ↩️ بازگشت
-[L444] 🏠 منوی اصلی
+[L440] ⚠️ این روش پرداخت فعلاً در دسترس نیست
+[L441] لطفاً بعداً دوباره تلاش کنید یا با پشتیبانی در تماس باشید.
+[L444] 💬 پشتیبانی
+[L445] ↩️ بازگشت
+[L446] 🏠 منوی اصلی
 ```
 
 **Buttons:**
@@ -8851,11 +8851,11 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L502] ⚠️ درخواست باز زیاد است
-[L503] شما ۳ درخواست شارژ باز دارید.
-[L504] 💡 ابتدا رسید درخواست‌های قبلی را ارسال کنید یا منتظر بررسی بمانید.
-[L506] 💬 پشتیبانی
-[L506] 🏠 منوی اصلی
+[L504] ⚠️ درخواست باز زیاد است
+[L505] شما ۳ درخواست شارژ باز دارید.
+[L506] 💡 ابتدا رسید درخواست‌های قبلی را ارسال کنید یا منتظر بررسی بمانید.
+[L508] 💬 پشتیبانی
+[L508] 🏠 منوی اصلی
 ```
 
 **Buttons:**
@@ -8868,13 +8868,13 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/card-payments.ts`
 
 ```
-[L560] ℹ️ رسید قبلاً ارسال شده
-[L561] این پرداخت در حال بررسی یا رسیدگی‌شده است.
-[L562] 🧾
-[L562] کد پیگیری
-[L568] cpay:receipt:{p.id}
-[L572] ❌ انصراف
-[L572] cpay:x:{p.id}
+[L562] ℹ️ رسید قبلاً ارسال شده
+[L563] این پرداخت در حال بررسی یا رسیدگی‌شده است.
+[L564] 🧾
+[L564] کد پیگیری
+[L570] cpay:receipt:{p.id}
+[L574] ❌ انصراف
+[L574] cpay:x:{p.id}
 ```
 
 **Buttons:**
@@ -11950,16 +11950,16 @@ Our team is available around the clock and will reply soon.
 | card-payments.ts:351 | methodKeyboard | {KEEP_ROW}💳 کارت به کارت | `cpay:card:{amount}` | — |
 | card-payments.ts:376 | cardKeyboard | ❌ انصراف | `cpay:x:{p.id}` | admin.ts:7061 |
 | card-payments.ts:376 | cardKeyboard | {KEEP_ROW}📤 ارسال رسید | `cpay:rcpt:{p.id}` | — |
-| card-payments.ts:410 | receivedKeyboard | 🏠 منوی اصلی | `menu:home` | handlers.ts:1738 |
-| card-payments.ts:410 | receivedKeyboard | 👛 کیف پول | `menu:wallet` | handlers.ts:1750 |
-| card-payments.ts:416 | expiredView | 🔁 شروع دوباره | `wallet:add` | card-payments.ts:603 |
-| card-payments.ts:433 | restartKeyboard | 🔙 بازگشت | `wallet:add` | card-payments.ts:603 |
-| card-payments.ts:441 | unavailable | 🏠 منوی اصلی | `menu:home` | handlers.ts:1738 |
-| card-payments.ts:441 | unavailable | ↩️ بازگشت | `menu:wallet` | handlers.ts:1750 |
-| card-payments.ts:441 | unavailable | 💬 پشتیبانی | `menu:support` | handlers.ts:1799 |
-| card-payments.ts:506 | createPayment | 🏠 منوی اصلی | `menu:home` | handlers.ts:1738 |
-| card-payments.ts:506 | createPayment | 💬 پشتیبانی | `menu:support` | handlers.ts:1799 |
-| card-payments.ts:572 | askReceipt | ❌ انصراف | `cpay:x:{p.id}` | admin.ts:7061 |
+| card-payments.ts:412 | receivedKeyboard | 🏠 منوی اصلی | `menu:home` | handlers.ts:1738 |
+| card-payments.ts:412 | receivedKeyboard | 👛 کیف پول | `menu:wallet` | handlers.ts:1750 |
+| card-payments.ts:418 | expiredView | 🔁 شروع دوباره | `wallet:add` | card-payments.ts:605 |
+| card-payments.ts:435 | restartKeyboard | 🔙 بازگشت | `wallet:add` | card-payments.ts:605 |
+| card-payments.ts:443 | unavailable | 🏠 منوی اصلی | `menu:home` | handlers.ts:1738 |
+| card-payments.ts:443 | unavailable | ↩️ بازگشت | `menu:wallet` | handlers.ts:1750 |
+| card-payments.ts:443 | unavailable | 💬 پشتیبانی | `menu:support` | handlers.ts:1799 |
+| card-payments.ts:508 | createPayment | 🏠 منوی اصلی | `menu:home` | handlers.ts:1738 |
+| card-payments.ts:508 | createPayment | 💬 پشتیبانی | `menu:support` | handlers.ts:1799 |
+| card-payments.ts:574 | askReceipt | ❌ انصراف | `cpay:x:{p.id}` | admin.ts:7061 |
 | dashboard.ts:97 | K | {i === 0 ? «{KEEP_ROW}{label}» : «{label}»} | `{data}` | — |
 | dashboard.ts:102 | HOME | 🏠 منوی اصلی | `admin:console` | admin-permissions.ts:120 |
 | dashboard.ts:560 | dashboardScreen | 💳 پرداخت‌ها ({fa(s.pendingPayments ?? 0)}) | `admin:fpay:pending:0:dash` | admin.ts:7378 |
@@ -12059,10 +12059,10 @@ Our team is available around the clock and will reply soon.
 | handlers.ts:307 | sendTerms | ✅ قوانین را می‌پذیرم | `terms:accept` | — |
 | handlers.ts:1291 | handlePurchaseCallback | ❌ لغو / ❌ Cancel | `buy:cancel` | handlers.ts:1052 |
 | handlers.ts:1291 | handlePurchaseCallback | ↩️ بازگشت / ↩️ Back | `buy:back` | handlers.ts:1063 |
-| handlers.ts:1291 | handlePurchaseCallback | {language === "fa" ? «➕ افزایش موجودی» : «➕ Add funds»} | `wallet:add` | card-payments.ts:603 |
+| handlers.ts:1291 | handlePurchaseCallback | {language === "fa" ? «➕ افزایش موجودی» : «➕ Add funds»} | `wallet:add` | card-payments.ts:605 |
 | handlers.ts:1621 | handleRenewalCallback | ❌ لغو / ❌ Cancel | `renew:cancel` | handlers.ts:1489 |
 | handlers.ts:1621 | handleRenewalCallback | ↩️ بازگشت / ↩️ Back | `renew:back` | handlers.ts:1499 |
-| handlers.ts:1621 | handleRenewalCallback | {language === "fa" ? «➕ افزایش موجودی» : «➕ Add funds»} | `wallet:add` | card-payments.ts:603 |
+| handlers.ts:1621 | handleRenewalCallback | {language === "fa" ? «➕ افزایش موجودی» : «➕ Add funds»} | `wallet:add` | card-payments.ts:605 |
 | handlers.ts:1889 | handleAdmin | {server.flag} {server.name} · {status} | `admin:test:{server.id}` | handlers.ts:1958 |
 | handlers.ts:1890 | handleAdmin | {fa ? «🗑 حذف» : «🗑 Delete»} | `admin:delete:{server.id}` | handlers.ts:2013 |
 | handlers.ts:1890 | handleAdmin | {server.enabled ? «{fa ? «🔴 غیرفعال‌سازی» : «🔴 Disable»}» : «{fa ? «🟢 فعال‌سازی» : «🟢 Enable»}»} | `admin:toggle:{server.id}:{!server.enabled}` | admin-permissions.ts:120 |
@@ -12085,7 +12085,7 @@ Our team is available around the clock and will reply soon.
 | keyboards.ts:32 | accountKeyboard | 🎁 دعوت دوستان / 🎁 Invite friends | `menu:referrals` | handlers.ts:1775 |
 | keyboards.ts:32 | accountKeyboard | {KEEP_ROW}📦 سرویس‌های من / 📦 My services | `menu:services` | handlers.ts:1744 |
 | keyboards.ts:32 | accountKeyboard | 🛒 خرید سرویس / 🛍️ Buy service | `menu:buy` | handlers.ts:1741 |
-| keyboards.ts:32 | accountKeyboard | {KEEP_ROW}{(fa ? "💳 افزایش موجودی" : "💳 Add funds")} | `wallet:add` | card-payments.ts:603 |
+| keyboards.ts:32 | accountKeyboard | {KEEP_ROW}{(fa ? "💳 افزایش موجودی" : "💳 Add funds")} | `wallet:add` | card-payments.ts:605 |
 | keyboards.ts:73 | backKeyboard | ↩️ بازگشت / ↩️ Back | `{callback}` | — |
 | keyboards.ts:79 | buyUnavailableKeyboard | {fa ? «🔙 منوی اصلی» : «🔙 Main menu»} | `menu:home` | handlers.ts:1738 |
 | keyboards.ts:79 | buyUnavailableKeyboard | {KEEP_ROW}💬 پشتیبانی / 💬 Support | `menu:support` | handlers.ts:1799 |
@@ -12136,7 +12136,7 @@ Our team is available around the clock and will reply soon.
 | keyboards.ts:288 | walletKeyboard | {fa ? «🔙 منوی اصلی» : «🔙 Main menu»} | `menu:home` | handlers.ts:1738 |
 | keyboards.ts:288 | walletKeyboard | {KEEP_ROW}🛒 خرید سرویس / 🛍️ Buy service | `menu:buy` | handlers.ts:1741 |
 | keyboards.ts:288 | walletKeyboard | {fa ? «📜 تاریخچه تراکنش‌ها» : «📜 Transaction history»} | `wallet:transactions` | handlers.ts:2494 |
-| keyboards.ts:288 | walletKeyboard | {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} | `wallet:add` | card-payments.ts:603 |
+| keyboards.ts:288 | walletKeyboard | {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} | `wallet:add` | card-payments.ts:605 |
 | keyboards.ts:298 | supportKeyboard | {fa ? «🏠 منوی اصلی» : «🏠 Main menu»} | `menu:home` | handlers.ts:1738 |
 | keyboards.ts:298 | supportKeyboard | {fa ? «↩️ بازگشت» : «↩️ Back»} | `menu:home` | handlers.ts:1738 |
 | keyboards.ts:298 | supportKeyboard | {(fa ? "📋 درخواست‌های من" : "📋 My requests")}{(activeTickets > 0 ? ` (${new Intl.NumberFormat(fa ? "fa-IR" : "en-US").format(activeTickets)})` : "")} | `menu:tickets` | handlers.ts:1824 |
@@ -14359,14 +14359,14 @@ src/lib/bot/admin.ts:8094 edit() in route()
 src/lib/bot/admin.ts:8153 editMessageText() in handleAdminText()
 src/lib/bot/callback-ack.ts:74 answerCallbackQuery() in ackAfterPermission()
 src/lib/bot/callback-ack.ts:77 answerCallbackQuery() in ackAfterPermission()
-src/lib/bot/card-payments.ts:424 editMessageText() in view()
-src/lib/bot/card-payments.ts:430 reply() in view()
-src/lib/bot/card-payments.ts:660 reply() in handleCardPayText()
-src/lib/bot/card-payments.ts:673 reply() in handleCardPayText()
-src/lib/bot/card-payments.ts:676 reply() in handleCardPayText()
-src/lib/bot/card-payments.ts:697 reply() in handleCardPayPhoto()
-src/lib/bot/card-payments.ts:714 reply() in handleCardPayPhoto()
-src/lib/bot/card-payments.ts:727 sendPhoto() in handleCardPayPhoto()
+src/lib/bot/card-payments.ts:426 editMessageText() in view()
+src/lib/bot/card-payments.ts:432 reply() in view()
+src/lib/bot/card-payments.ts:662 reply() in handleCardPayText()
+src/lib/bot/card-payments.ts:675 reply() in handleCardPayText()
+src/lib/bot/card-payments.ts:678 reply() in handleCardPayText()
+src/lib/bot/card-payments.ts:699 reply() in handleCardPayPhoto()
+src/lib/bot/card-payments.ts:716 reply() in handleCardPayPhoto()
+src/lib/bot/card-payments.ts:729 sendPhoto() in handleCardPayPhoto()
 src/lib/bot/dashboard.ts:963 editMessageText() in edit()
 src/lib/bot/dashboard.ts:967 answerCallbackQuery() in edit()
 src/lib/bot/dashboard.ts:971 answerCallbackQuery() in edit()

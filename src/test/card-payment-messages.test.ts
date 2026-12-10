@@ -72,7 +72,10 @@ describe("requested card-payment messages", () => {
   const R = "\u200F";
   const rows = (k: { inline_keyboard: any[][] }) =>
     layoutInlineKeyboard(k.inline_keyboard).map((row) =>
-      row.map((b) => [b.text, b.callback_data ?? b.copy_text?.text]),
+      row.map((b) => [
+        b.text,
+        "callback_data" in b ? b.callback_data : "copy_text" in b ? b.copy_text.text : undefined,
+      ]),
     );
   const pay = {
     id: "11111111-1111-4111-8111-111111111111",

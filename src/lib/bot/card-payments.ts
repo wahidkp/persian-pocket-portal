@@ -373,7 +373,9 @@ export function cardKeyboard(p: CardPayment, card: Card | null): InlineKeyboard 
   const k = new InlineKeyboard();
   const digits = toLatinDigits(card?.cardNumber ?? "").replace(/\D/g, "");
   if (digits) k.copyText(KEEP_ROW + "📋 کپی شماره کارت", digits).row();
-  return k.text(KEEP_ROW + "📤 ارسال رسید", `cpay:rcpt:${p.id}`).text("❌ انصراف", `cpay:x:${p.id}`);
+  return k
+    .text(KEEP_ROW + "📤 ارسال رسید", `cpay:rcpt:${p.id}`)
+    .text("❌ انصراف", `cpay:x:${p.id}`);
 }
 
 /* Step 4: receipt upload */
