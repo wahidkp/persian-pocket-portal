@@ -3063,12 +3063,19 @@ async function alreadyHandled(ctx: Context, p: CardPayment) {
 async function editAlerts(ctx: Context, p: CardPayment, caption: string) {
   for (const a of p.adminAlerts) {
     await ctx.api
-      .editMessageCaption(a.chat_id, a.message_id, {
-        caption,
+      .editMessageText(a.chat_id, a.message_id, caption, {
         parse_mode: "HTML",
         reply_markup: { inline_keyboard: [] },
       })
-      .catch(() => undefined);
+      .catch(() =>
+        ctx.api
+          .editMessageCaption(a.chat_id, a.message_id, {
+            caption,
+            parse_mode: "HTML",
+            reply_markup: { inline_keyboard: [] },
+          })
+          .catch(() => undefined),
+      );
   }
 }
 async function paymentDetail(ctx: Context, id: string) {
@@ -3408,20 +3415,22 @@ async function cardRoute(
       if (isUuid(b)) await paymentDetail(ctx, b!);
       return true;
     case "payimg": {
-      if (!isUuid(b)) return false;
-      const p = await getCardPayment(b!);
-      if (p?.receiptFileId) {
+      if (b === undefined || !isUuid(b)) return false;
+      const p = await getCardPayment(b);
+      const fileId = p?.receiptFileId;
+      if (p !== null && fileId !== null && fileId !== undefined) {
+        const messageId = ctx.callbackQuery?.message?.message_id;
         const options = {
           caption: M("🖼️ رسید پرداخت", undefined, [
             [R("🆔", "پرداخت", cpCode(p.publicId)), R("💰", "مبلغ", money(p.amount))],
           ]),
           parse_mode: "HTML" as const,
-          reply_markup: kb([back(`admin:pay:${p.id}`)]),
+          ...(messageId === undefined ? {} : { reply_parameters: { message_id: messageId } }),
         };
         // A receipt sent as an image file cannot be shown as a photo; send it as a file instead.
         await ctx
-          .replyWithPhoto(p.receiptFileId, options)
-          .catch(() => ctx.replyWithDocument(p.receiptFileId!, options));
+          .replyWithPhoto(fileId, options)
+          .catch(() => ctx.replyWithDocument(fileId, options));
       }
       return true;
     }
@@ -3437,6 +3446,17 @@ async function cardRoute(
       if (!p) return edit(ctx, GENERIC_ERROR, homeOnly()).then(() => true);
       if (p.status !== "pending") {
         await alreadyHandled(ctx, p);
+        return true;
+      }
+      const message = ctx.callbackQuery?.message;
+      if (
+        message !== undefined &&
+        p.adminAlerts.some(
+          (alert) =>
+            alert.message_id === message.message_id && alert.chat_id === String(message.chat.id),
+        )
+      ) {
+        await rejectPayment(ctx, p.id, adminId, "رسید توسط مدیر رد شد.");
         return true;
       }
       await edit(

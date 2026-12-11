@@ -2,6 +2,7 @@ import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { Bot } from "grammy";
 import { Response } from "node-fetch";
 import type { User } from "@/lib/bot/db.server";
+import { handleAdminPanelCallback } from "@/lib/bot/admin";
 import {
   handleCardPayCallback,
   handleCardPayPhoto,
@@ -17,12 +18,16 @@ const store = vi.hoisted(
     amount: number;
     notifications: number;
     failSave: boolean;
+    balance: number;
+    calls: { method: string; payload: Record<string, unknown> }[];
   } => ({
     state: null,
     payment: null,
     amount: 0,
     notifications: 0,
     failSave: false,
+    balance: 75000,
+    calls: [],
   }),
 );
 
@@ -31,10 +36,26 @@ vi.mock("@/lib/bot/repository", () => ({
     store.state = state;
   },
 }));
-vi.mock("@/lib/bot/db.server", () => ({
+vi.mock("@/lib/bot/admin-permissions", async (original) => ({
+  ...(await original<typeof import("@/lib/bot/admin-permissions")>()),
+  requireAdmin: vi.fn().mockResolvedValue({ telegram_id: "99", level: "owner", status: "active" }),
+  getAdminRecord: vi
+    .fn()
+    .mockResolvedValue({ telegram_id: "99", level: "owner", status: "active" }),
+}));
+vi.mock("@/lib/bot/db.server", async (original) => ({
+  ...(await original<typeof import("@/lib/bot/db.server")>()),
   unwrap: (result: { data: unknown }): unknown => result.data,
   adminDb: () => ({
-    rpc: async (_name: string, args: { p_user_id: number; p_amount: number }) => {
+    rpc: async (name: string, args: { p_user_id: number; p_amount: number }) => {
+      if (name === "apexnet_approve_card_payment") {
+        if (store.payment?.["status"] !== "pending") {
+          return { data: { error: "already_handled" }, error: null };
+        }
+        store.balance += Number(store.payment["amount_toman"]);
+        store.payment["status"] = "approved";
+        return { data: { after: store.balance }, error: null };
+      }
       store.amount = args.p_amount;
       store.payment = {
         id: "11111111-1111-4111-8111-111111111111",
@@ -55,6 +76,15 @@ vi.mock("@/lib/bot/db.server", () => ({
       let deadline: string | null = null;
       let expiredBefore: string | null = null;
       const result = () => {
+        if (table === "apexnet_users") {
+          return {
+            data: { id: 2, telegram_id: "2", first_name: "Ali", balance_toman: store.balance },
+            error: null,
+          };
+        }
+        if (table === "apexnet_admin_audit_log") {
+          return { data: null, error: null };
+        }
         if (table === "apexnet_payment_settings") {
           return {
             data: {
@@ -98,6 +128,7 @@ vi.mock("@/lib/bot/db.server", () => ({
       };
       const query = {
         select: () => query,
+        insert: () => query,
         eq: (column: string, value: string | boolean) => {
           if (column === "status" && typeof value === "string") {
             status = value;
@@ -155,11 +186,7 @@ function user(): User {
 function flow() {
   const bot = new Bot("123456:test", {
     client: {
-      fetch: async (input): Promise<Response> => {
-        const url = String(input);
-        if (url.endsWith("/sendPhoto") || url.endsWith("/sendDocument")) {
-          store.notifications += 1;
-        }
+      fetch: async (): Promise<Response> => {
         return new Response(
           JSON.stringify({
             ok: true,
@@ -188,8 +215,19 @@ function flow() {
       supports_join_request_queries: false,
     },
   });
+  bot.api.config.use(async (previous, method, payload, signal) => {
+    store.calls.push({ method, payload: { ...payload } });
+    if (method === "sendMessage" && "chat_id" in payload && String(payload.chat_id) === "99") {
+      store.notifications += 1;
+    }
+    return previous(method, payload, signal);
+  });
   bot.on("callback_query:data", async (ctx) => {
-    await handleCardPayCallback(ctx, ctx.callbackQuery.data, user());
+    if (ctx.callbackQuery.data.startsWith("admin:")) {
+      await handleAdminPanelCallback(ctx, ctx.callbackQuery.data, null);
+    } else {
+      await handleCardPayCallback(ctx, ctx.callbackQuery.data, user());
+    }
   });
   bot.on("message:photo", async (ctx) => {
     const photo = ctx.message.photo[0];
@@ -225,9 +263,14 @@ function flow() {
         callback_query: {
           id: String(id),
           data,
-          from,
+          from: data.startsWith("admin:") ? { ...from, id: 99 } : from,
           chat_instance: "c",
-          message: { message_id: 1, date: 1, chat, text: "x" },
+          message: {
+            message_id: 1,
+            date: 1,
+            chat: data.startsWith("admin:") ? { ...chat, id: 99 } : chat,
+            text: "x",
+          },
         },
       }),
     say: async (text: string): Promise<void> =>
@@ -281,6 +324,8 @@ describe("wallet top-up rules", () => {
     store.amount = 0;
     store.notifications = 0;
     store.failSave = false;
+    store.balance = 75000;
+    store.calls = [];
   });
   afterEach(() => {
     vi.useRealTimers();
@@ -396,5 +441,57 @@ describe("wallet top-up rules", () => {
     store.failSave = true;
     await expect(bot.photo()).rejects.toThrow("save failed");
     expect(store.state).toBe("cpay:receipt:11111111-1111-4111-8111-111111111111");
+  });
+  it("sends the uploaded receipt to the admin as a reply to its text notification", async () => {
+    const bot = flow();
+    await bot.tap("cpay:card:100000");
+    await bot.tap("cpay:rcpt:11111111-1111-4111-8111-111111111111");
+    await bot.photo();
+    expect(store.calls.filter((call) => call.method === "sendPhoto")).toHaveLength(0);
+    await bot.tap("admin:payimg:11111111-1111-4111-8111-111111111111");
+    expect(store.calls.find((call) => call.method === "sendPhoto")?.payload).toMatchObject({
+      chat_id: 99,
+      photo: "receipt",
+      reply_parameters: { message_id: 1 },
+    });
+    expect(store.payment?.["status"]).toBe("pending");
+  });
+  it("approval credits 100,000 toman once, updates the alert and notifies the user", async () => {
+    const bot = flow();
+    await bot.tap("cpay:card:100000");
+    await bot.tap("cpay:rcpt:11111111-1111-4111-8111-111111111111");
+    await bot.photo();
+    store.calls = [];
+    await bot.tap("admin:payokc:11111111-1111-4111-8111-111111111111");
+    expect(store.balance).toBe(175000);
+    expect(store.payment?.["status"]).toBe("approved");
+    expect(store.calls.find((call) => call.method === "sendMessage")?.payload["chat_id"]).toBe("2");
+    expect(store.calls.find((call) => call.method === "editMessageText")?.payload).toMatchObject({
+      chat_id: "99",
+      message_id: 1,
+      reply_markup: { inline_keyboard: [] },
+    });
+    await bot.tap("admin:payokc:11111111-1111-4111-8111-111111111111");
+    expect(store.balance).toBe(175000);
+    expect(store.calls.filter((call) => call.method === "sendMessage")).toHaveLength(1);
+  });
+  it("rejection updates the alert and notifies the user without crediting the wallet", async () => {
+    const bot = flow();
+    await bot.tap("cpay:card:100000");
+    await bot.tap("cpay:rcpt:11111111-1111-4111-8111-111111111111");
+    await bot.photo();
+    store.calls = [];
+    await bot.tap("admin:payno:11111111-1111-4111-8111-111111111111");
+    expect(store.payment?.["status"]).toBe("rejected");
+    expect(store.balance).toBe(75000);
+    expect(store.calls.find((call) => call.method === "sendMessage")?.payload["chat_id"]).toBe("2");
+    expect(store.calls.find((call) => call.method === "editMessageText")?.payload).toMatchObject({
+      chat_id: "99",
+      message_id: 1,
+      reply_markup: { inline_keyboard: [] },
+    });
+    await bot.tap("admin:payokc:11111111-1111-4111-8111-111111111111");
+    expect(store.balance).toBe(75000);
+    expect(store.payment?.["status"]).toBe("rejected");
   });
 });

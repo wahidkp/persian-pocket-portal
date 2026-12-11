@@ -250,29 +250,24 @@ export const STATUS_FA: Record<string, [string, string]> = {
 
 /* ============ shared templates ============ */
 
-export function adminAlertCaption(p: CardPayment, user: User, card: Card | null): string {
-  // Admin-only alert: rows use the admin "label: value" style; user templates keep L.
-  const A = (emoji: string, label: string, value: string) => `${emoji} ${label}: ${value}`;
+export function adminAlertCaption(p: CardPayment, user: User, _card: Card | null): string {
   return T(
     "💳 رسید جدید",
-    "یک رسید کارت‌به‌کارت برای بررسی رسیده است.",
-    [
-      A("👤", "کاربر", cpEsc(`${user.firstName} ${user.lastName ?? ""}`.trim())),
-      A("🆔", "شناسه", cpCode(user.telegramId)),
-      A("💰", "مبلغ", cpMoney(p.amount)),
-      A("💳", "کارت مقصد", card ? `${cpEsc(card.bank)} · ${last4(card.cardNumber)}` : "—"),
-      A("🧾", "کد پیگیری", cpCode(p.publicId)),
-      A("🕒", "زمان ارسال", cpWhen(new Date())),
-    ],
-    "💡 رسید را با مبلغ و کارت مقصد مقایسه کنید.",
+    "رسید پرداخت جدیدی ثبت شده و در انتظار بررسی است :",
+    L("👤", "کاربر", cpEsc(`${user.firstName} ${user.lastName ?? ""}`.trim())),
+    L("🆔", "شناسه", cpCode(user.telegramId)),
+    L("💰", "مبلغ", cpMoney(p.amount)),
+    L("🧾", "کد پیگیری", cpCode(p.publicId)),
+    L("🕒", "زمان ارسال", cpWhen(p.updatedAt)),
+    "💡 لطفاً پیش از تأیید، مبلغ واریزی را با تصویر رسید بررسی کنید.",
   );
 }
 export function adminAlertKeyboard(p: CardPayment) {
   return new InlineKeyboard()
-    .text("✅ تأیید", `admin:payok:${p.id}`)
+    .text(KEEP_ROW + "✅ تأیید", `admin:payokc:${p.id}`)
     .text("❌ رد", `admin:payno:${p.id}`)
     .row()
-    .text("👤 پروفایل کاربر", `admin:u:${p.userId}`);
+    .text(KEEP_ROW + "🖼 مشاهده رسید", `admin:payimg:${p.id}`);
 }
 
 export const userApprovedText = (p: CardPayment, balance: number | null | undefined) =>
@@ -708,7 +703,7 @@ export async function handleCardPayPhoto(
   user: User,
   fileId: string,
   adminIds: Iterable<string>,
-  asDocument = false,
+  _asDocument = false,
 ): Promise<boolean> {
   const state = user.chatState;
   if (!state?.startsWith("cpay:receipt:")) return false;
@@ -743,18 +738,14 @@ export async function handleCardPayPhoto(
   const updated = mapPayment(r.data);
   await ctx.reply(receivedText(updated), { ...HTML, reply_markup: receivedKeyboard() });
 
-  const card = updated.cardId ? await getCard(updated.cardId) : null;
   const options = {
-    caption: adminAlertCaption(updated, user, card),
-    parse_mode: "HTML" as const,
+    ...HTML,
     reply_markup: adminAlertKeyboard(updated),
   };
   const alerts: { chat_id: string; message_id: number }[] = [];
   for (const id of adminIds) {
     try {
-      const m = asDocument
-        ? await ctx.api.sendDocument(id, fileId, options)
-        : await ctx.api.sendPhoto(id, fileId, options);
+      const m = await ctx.api.sendMessage(id, adminAlertCaption(updated, user, null), options);
       alerts.push({ chat_id: id, message_id: m.message_id });
     } catch (error) {
       logger.warn({ err: error, operation: "card_alert" }, "Admin receipt alert failed");

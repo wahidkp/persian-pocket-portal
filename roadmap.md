@@ -1,5 +1,9 @@
 # Roadmap
 
+## New top-up receipt alert (Dec 11, 2026)
+- [x] Apply exact alert text and two-row keyboard, with receipt viewing as a reply
+- [x] Verify approval, rejection, wallet safety and customer notifications (64 targeted checks; live Telegram not exercised)
+
 ## Uploaded wallet top-up flow (Dec 11, 2026)
 - [x] Separate preset selection from custom amount input and apply the supplied messages and button rows
 - [x] Verify custom-input navigation, limits, receipt deadline and administrator notification (31 targeted checks; live Telegram not exercised)
