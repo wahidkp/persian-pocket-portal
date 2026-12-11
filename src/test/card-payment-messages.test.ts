@@ -88,32 +88,33 @@ describe("requested card-payment messages", () => {
     cardNumber: "6037991234567890",
   } as Card;
 
-  it("step 1 shows balance, limits and the four preset amounts", async () => {
+  it("step 1 shows balance and the four preset amounts", async () => {
     const [text, options] = await amountView();
     expect(text).toBe(
       [
         `<b>💰 ${R}شارژ کیف پول</b>`,
-        `${R}مبلغ موردنظر را انتخاب کنید\n${R}یا عدد دلخواه را بفرستید ✍️`,
-        `${R}👛 موجودی فعلی : ۷۵٬۰۰۰ تومان\n${R}📉 حداقل مبلغ : ۵۰٬۰۰۰ تومان\n${R}📈 حداکثر مبلغ : ۱۰٬۰۰۰٬۰۰۰ تومان`,
-        `${R}💡 به تومان و با اعداد فارسی یا انگلیسی بنویسید.`,
+        `${R}مبلغ موردنظر خود را انتخاب کنید :`,
+        `${R}👛 موجودی فعلی : ۷۵٬۰۰۰ تومان`,
+        `${R}💡 برای وارد کردن مبلغ دیگر، روی «مبلغ دلخواه» بزنید.`,
       ].join("\n\n"),
     );
     expect(rows(options.reply_markup)).toEqual([
       [
-        ["۵۰٬۰۰۰", "cpay:amt:50000"],
-        ["۱۰۰٬۰۰۰", "cpay:amt:100000"],
+        ["۵۰٬۰۰۰ تومان", "cpay:amt:50000"],
+        ["۱۰۰٬۰۰۰ تومان", "cpay:amt:100000"],
       ],
       [
-        ["۲۰۰٬۰۰۰", "cpay:amt:200000"],
-        ["۵۰۰٬۰۰۰", "cpay:amt:500000"],
+        ["۲۰۰٬۰۰۰ تومان", "cpay:amt:200000"],
+        ["۵۰۰٬۰۰۰ تومان", "cpay:amt:500000"],
       ],
+      [["✍️ مبلغ دلخواه", "cpay:custom"]],
       [["🔙 بازگشت", "cpay:back"]],
     ]);
   });
 
-  it("step 1 waits for a typed amount and back leaves to the wallet", async () => {
+  it("step 1 clears previous input and back leaves to the wallet", async () => {
     await amountView();
-    expect(setChatState).toHaveBeenLastCalledWith(undefined, "cpay:amount");
+    expect(setChatState).toHaveBeenLastCalledWith(undefined, null);
     const reply = vi.fn();
     const result = await handleCardPayCallback({ reply } as unknown as Context, "cpay:back", {
       chatState: "cpay:amount",
@@ -142,8 +143,8 @@ describe("requested card-payment messages", () => {
   it("step 2 adds the amount to the current balance", () => {
     expect(methodText(200000, 75000)).toBe(
       [
-        `<b>💳 ${R}روش پرداخت</b>`,
-        `${R}روش پرداخت موردنظر را انتخاب کنید 👇`,
+        `<b>💸 ${R}روش پرداخت</b>`,
+        `${R}روش پرداخت دلخواه خود را انتخاب کنید :`,
         `${R}💵 مبلغ شارژ : ۲۰۰٬۰۰۰ تومان\n${R}👛 موجودی فعلی : ۷۵٬۰۰۰ تومان\n${R}💰 موجودی پس از شارژ : ۲۷۵٬۰۰۰ تومان`,
         `${R}💡 پس از پرداخت، رسید را برای تأیید ارسال کنید.`,
       ].join("\n\n"),
@@ -161,7 +162,7 @@ describe("requested card-payment messages", () => {
     expect(cardText(pay, card, 30)).toBe(
       [
         `<b>💳 ${R}کارت به کارت</b>`,
-        `${R}مبلغ را به کارت زیر واریز کنید 👇`,
+        `${R}مبلغ را به کارت زیر واریز کنید :`,
         `${R}💵 مبلغ : ۲۰۰٬۰۰۰ تومان\n${R}🏦 بانک : ملی\n${R}👤 به نام : احمدی\n${R}💳 شماره کارت : <code>6037991234567890</code>\n${R}🧾 کد پیگیری : <code>AX-123456</code>`,
         `${R}⏳ مهلت پرداخت : ۳۰ دقیقه`,
         `${R}💡 پس از واریز، روی «ارسال رسید» بزنید.`,
@@ -180,7 +181,7 @@ describe("requested card-payment messages", () => {
     expect(receiptText(pay, 30)).toBe(
       [
         `<b>📤 ${R}ارسال رسید</b>`,
-        `${R}عکس رسید پرداخت را ارسال کنید 👇`,
+        `${R}عکس رسید پرداخت را ارسال کنید :`,
         `${R}🧾 کد پیگیری : <code>AX-123456</code>\n${R}💵 مبلغ : ۲۰۰٬۰۰۰ تومان\n${R}⏳ مهلت ارسال : ۳۰ دقیقه`,
         `${R}💡 رسید باید مبلغ و زمان واریز را نشان دهد.`,
       ].join("\n\n"),

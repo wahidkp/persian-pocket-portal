@@ -29,6 +29,8 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
+- Wallet top-ups use card-payments.ts with separate preset selection and custom-input screens; only custom input sets cpay:amount, its back action restarts selection, and receipt acceptance checks the payment expires_at both before and during the conditional update. Why: navigation must not consume unrelated messages and late receipts must never enter review.
+
 ## Linting
 
 The `lint` script runs ESLint, then Oxlint with the strict rule set in

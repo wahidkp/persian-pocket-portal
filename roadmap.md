@@ -1,5 +1,9 @@
 # Roadmap
 
+## Uploaded wallet top-up flow (Dec 11, 2026)
+- [x] Separate preset selection from custom amount input and apply the supplied messages and button rows
+- [x] Verify custom-input navigation, limits, receipt deadline and administrator notification (31 targeted checks; live Telegram not exercised)
+
 ## Transactions home message and menu (Dec 3, 2026)
 - [x] Apply the requested text, live period counts and exact keyboard rows
 - [x] Connect date ranges, existing filters/search and CSV export without changing financial mutations

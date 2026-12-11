@@ -85,7 +85,7 @@ export function toLatinDigits(s: string): string {
 }
 /** Parses an amount in Persian/English digits with any separators. */
 export function parseAmount(text: string): number | null {
-  const digits = toLatinDigits(text).replace(/[\s,٬،._'-]/g, "");
+  const digits = toLatinDigits(text).replace(/[\s,٬،]/g, "");
   if (!/^\d{1,12}$/.test(digits)) return null;
   return Number(digits);
 }
@@ -313,33 +313,43 @@ export function amountError(amount: number | null, limits: Limits): string | nul
 }
 
 /* Step 1: amount */
-export const amountText = (balance: number | null | undefined, limits: Limits) =>
+export const amountText = (balance: number | null | undefined, _limits: Limits) =>
   T(
     "💰 شارژ کیف پول",
-    "مبلغ موردنظر را انتخاب کنید\nیا عدد دلخواه را بفرستید ✍️",
+    "مبلغ موردنظر خود را انتخاب کنید :",
+    L("👛", "موجودی فعلی", cpMoney(balance)),
+    "💡 برای وارد کردن مبلغ دیگر، روی «مبلغ دلخواه» بزنید.",
+  );
+export const customAmountText = (balance: number | null | undefined, limits: Limits): string =>
+  T(
+    "✍️ مبلغ دلخواه",
+    "مبلغ موردنظر خود را به تومان ارسال کنید :",
     [
       L("👛", "موجودی فعلی", cpMoney(balance)),
       L("📉", "حداقل مبلغ", cpMoney(limits.minAmount)),
       L("📈", "حداکثر مبلغ", cpMoney(limits.maxAmount)),
     ],
-    "💡 به تومان و با اعداد فارسی یا انگلیسی بنویسید.",
+    "💡 مبلغ را با اعداد فارسی یا انگلیسی بنویسید.",
   );
 export function amountKeyboard(limits: Limits): InlineKeyboard {
   const k = new InlineKeyboard();
   const presets = TOPUP_PRESETS.filter((v) => v >= limits.minAmount && v <= limits.maxAmount);
   presets.forEach((v, i) => {
-    k.text(cpFa(v), `cpay:amt:${v}`);
+    k.text(cpMoney(v), `cpay:amt:${v}`);
     if (i % 2 === 1) k.row();
   });
   if (presets.length % 2 === 1) k.row();
-  return k.text(KEEP_ROW + "🔙 بازگشت", "cpay:back");
+  return k
+    .text(KEEP_ROW + "✍️ مبلغ دلخواه", "cpay:custom")
+    .row()
+    .text(KEEP_ROW + "🔙 بازگشت", "cpay:back");
 }
 
 /* Step 2: payment method */
 export const methodText = (amount: number, balance: number | null | undefined) =>
   T(
-    "💳 روش پرداخت",
-    "روش پرداخت موردنظر را انتخاب کنید 👇",
+    "💸 روش پرداخت",
+    "روش پرداخت دلخواه خود را انتخاب کنید :",
     [
       L("💵", "مبلغ شارژ", cpMoney(amount)),
       L("👛", "موجودی فعلی", cpMoney(balance)),
@@ -358,7 +368,7 @@ export const methodKeyboard = (amount: number) =>
 export const cardText = (p: CardPayment, card: Card | null, minutes: number) =>
   T(
     "💳 کارت به کارت",
-    "مبلغ را به کارت زیر واریز کنید 👇",
+    "مبلغ را به کارت زیر واریز کنید :",
     [
       L("💵", "مبلغ", cpMoney(p.amount)),
       L("🏦", "بانک", cpEsc(card?.bank) || "—"),
@@ -382,7 +392,7 @@ export function cardKeyboard(p: CardPayment, card: Card | null): InlineKeyboard 
 export const receiptText = (p: CardPayment, minutes: number) =>
   T(
     "📤 ارسال رسید",
-    "عکس رسید پرداخت را ارسال کنید 👇",
+    "عکس رسید پرداخت را ارسال کنید :",
     [
       L("🧾", "کد پیگیری", cpCode(p.publicId)),
       L("💵", "مبلغ", cpMoney(p.amount)),
@@ -479,8 +489,19 @@ async function amountScreen(ctx: Context, user: User) {
     await view(ctx, t, k);
     return;
   }
-  await setChatState(user.id, "cpay:amount");
+  await setChatState(user.id, null);
   await view(ctx, amountText(user.balanceToman, s), amountKeyboard(s));
+}
+
+async function customAmountScreen(ctx: Context, user: User): Promise<void> {
+  const s = await cardAvailable();
+  if (s === null) {
+    const [t, k] = unavailable();
+    await view(ctx, t, k);
+    return;
+  }
+  await setChatState(user.id, "cpay:amount");
+  await view(ctx, customAmountText(user.balanceToman, s), restartKeyboard());
 }
 
 async function methodScreen(ctx: Context, user: User, amount: number) {
@@ -524,7 +545,15 @@ async function ownedOpen(user: User, id: string | undefined): Promise<CardPaymen
   if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return null;
   await expireStaleCardPayments();
   const p = await getCardPayment(id);
-  return p && p.userId === user.id ? p : null;
+  if (p === null || p.userId !== user.id) return null;
+  if (
+    p.status === "pending_receipt" &&
+    p.expiresAt !== null &&
+    p.expiresAt.getTime() <= Date.now()
+  ) {
+    return { ...p, status: "expired" };
+  }
+  return p;
 }
 
 async function askReceipt(ctx: Context, user: User, p: CardPayment) {
@@ -616,6 +645,8 @@ export async function handleCardPayCallback(
       return true;
     }
     case "custom":
+      await customAmountScreen(ctx, user);
+      return true;
     case "edit":
       await amountScreen(ctx, user);
       return true;
@@ -692,9 +723,9 @@ export async function handleCardPayPhoto(
   const state = user.chatState;
   if (!state?.startsWith("cpay:receipt:")) return false;
   const p = await ownedOpen(user, state.split(":")[2]);
-  await setChatState(user.id, null);
   if (!p) return true;
   if (p.status === "expired") {
+    await setChatState(user.id, null);
     const [t, k] = expiredView();
     await ctx.reply(t, { ...HTML, reply_markup: k });
     return true;
@@ -708,10 +739,17 @@ export async function handleCardPayPhoto(
     } as any)
     .eq("id", p.id)
     .eq("status", "pending_receipt" as any)
+    .gt("expires_at", new Date().toISOString())
     .select("*")
     .maybeSingle();
   if (r.error) throw new Error(r.error.message);
-  if (!r.data) return true;
+  if (!r.data) {
+    await setChatState(user.id, null);
+    const [t, k] = expiredView();
+    await ctx.reply(t, { ...HTML, reply_markup: k });
+    return true;
+  }
+  await setChatState(user.id, null);
   const updated = mapPayment(r.data);
   await ctx.reply(receivedText(updated), { ...HTML, reply_markup: receivedKeyboard() });
 

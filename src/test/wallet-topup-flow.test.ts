@@ -1,0 +1,400 @@
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { Bot } from "grammy";
+import { Response } from "node-fetch";
+import type { User } from "@/lib/bot/db.server";
+import {
+  handleCardPayCallback,
+  handleCardPayPhoto,
+  handleCardPayText,
+  parseAmount,
+  amountError,
+} from "@/lib/bot/card-payments";
+
+const store = vi.hoisted(
+  (): {
+    state: string | null;
+    payment: Record<string, unknown> | null;
+    amount: number;
+    notifications: number;
+    failSave: boolean;
+  } => ({
+    state: null,
+    payment: null,
+    amount: 0,
+    notifications: 0,
+    failSave: false,
+  }),
+);
+
+vi.mock("@/lib/bot/repository", () => ({
+  setChatState: async (_id: number, state: string | null): Promise<void> => {
+    store.state = state;
+  },
+}));
+vi.mock("@/lib/bot/db.server", () => ({
+  unwrap: (result: { data: unknown }): unknown => result.data,
+  adminDb: () => ({
+    rpc: async (_name: string, args: { p_user_id: number; p_amount: number }) => {
+      store.amount = args.p_amount;
+      store.payment = {
+        id: "11111111-1111-4111-8111-111111111111",
+        user_id: args.p_user_id,
+        amount_toman: args.p_amount,
+        public_id: "AX-123456",
+        status: "pending_receipt",
+        card_id: "card",
+        expires_at: new Date(Date.now() + 30 * 60_000).toISOString(),
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+      return { data: { id: store.payment["id"] }, error: null };
+    },
+    from: (table: string) => {
+      let patch: Record<string, unknown> | null = null;
+      let status: string | null = null;
+      let deadline: string | null = null;
+      let expiredBefore: string | null = null;
+      const result = () => {
+        if (table === "apexnet_payment_settings") {
+          return {
+            data: {
+              card_enabled: true,
+              min_amount_toman: 50000,
+              max_amount_toman: 10000000,
+              pay_window_minutes: 30,
+            },
+            error: null,
+          };
+        }
+        if (table === "apexnet_payment_cards") {
+          return {
+            data: {
+              id: "card",
+              bank: "ملی",
+              owner_name: "احمدی",
+              card_number: "6037991234567890",
+              enabled: true,
+            },
+            error: null,
+          };
+        }
+        if (patch !== null && store.failSave) {
+          return { data: null, error: { message: "save failed" } };
+        }
+        if (status !== null && store.payment?.["status"] !== status) {
+          return { data: null, error: null };
+        }
+        const expiry = store.payment?.["expires_at"];
+        if (expiredBefore !== null && typeof expiry === "string" && expiry >= expiredBefore) {
+          return { data: null, error: null };
+        }
+        if (deadline !== null && typeof expiry === "string" && expiry <= deadline) {
+          return { data: null, error: null };
+        }
+        if (patch !== null && store.payment !== null) {
+          Object.assign(store.payment, patch);
+        }
+        return { data: store.payment, error: null };
+      };
+      const query = {
+        select: () => query,
+        eq: (column: string, value: string | boolean) => {
+          if (column === "status" && typeof value === "string") {
+            status = value;
+          }
+          return query;
+        },
+        update: (value: Record<string, unknown>) => {
+          patch = value;
+          return query;
+        },
+        lt: (_column: string, value: string) => {
+          expiredBefore = value;
+          return query;
+        },
+        gt: (_column: string, value: string) => {
+          deadline = value;
+          return query;
+        },
+        maybeSingle: async () => result(),
+        then: (
+          resolve: (value: {
+            data: unknown;
+            error: { message: string } | null;
+            count: number;
+          }) => void,
+        ) => resolve({ ...result(), count: 1 }),
+      };
+      return query;
+    },
+  }),
+}));
+
+function user(): User {
+  return {
+    id: 2,
+    telegramId: "2",
+    username: null,
+    firstName: "Ali",
+    lastName: null,
+    language: "fa",
+    balanceToman: 75000,
+    referralCode: "ref",
+    referredById: null,
+    serviceNotifications: true,
+    paymentNotifications: true,
+    expiryNotifications: true,
+    status: "active",
+    chatState: store.state,
+    chatStateExpiresAt: new Date(Date.now() + 60_000),
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+}
+
+function flow() {
+  const bot = new Bot("123456:test", {
+    client: {
+      fetch: async (input): Promise<Response> => {
+        const url = String(input);
+        if (url.endsWith("/sendPhoto") || url.endsWith("/sendDocument")) {
+          store.notifications += 1;
+        }
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            result: { message_id: 1, chat: { id: 2, type: "private" }, date: 1 },
+          }),
+          { headers: { "content-type": "application/json" } },
+        );
+      },
+    },
+    botInfo: {
+      id: 123456,
+      is_bot: true,
+      first_name: "Test",
+      username: "test_bot",
+      can_join_groups: false,
+      can_read_all_group_messages: false,
+      supports_inline_queries: false,
+      can_connect_to_business: false,
+      has_main_web_app: false,
+      has_topics_enabled: false,
+      allows_users_to_create_topics: false,
+      can_manage_bots: false,
+      supports_guest_queries: false,
+      needs_inline_query_location: false,
+      has_topic_sidebar: false,
+      supports_join_request_queries: false,
+    },
+  });
+  bot.on("callback_query:data", async (ctx) => {
+    await handleCardPayCallback(ctx, ctx.callbackQuery.data, user());
+  });
+  bot.on("message:photo", async (ctx) => {
+    const photo = ctx.message.photo[0];
+    if (photo !== undefined) {
+      await handleCardPayPhoto(ctx, user(), photo.file_id, ["99"]);
+    }
+  });
+  bot.on("message:text", async (ctx) => {
+    await handleCardPayText(ctx, user(), ctx.message.text);
+  });
+  bot.on("message:document", async (ctx) => {
+    const document = ctx.message.document;
+    if (document.mime_type?.startsWith("image/") === true) {
+      await handleCardPayPhoto(ctx, user(), document.file_id, ["99"], true);
+    } else {
+      await handleCardPayText(ctx, user(), "");
+    }
+  });
+  bot.on("message", async (ctx) => {
+    await handleCardPayText(ctx, user(), "");
+  });
+  const from = { id: 2, is_bot: false, first_name: "Ali" };
+  const chat: { id: number; type: "private"; first_name: string } = {
+    id: 2,
+    type: "private",
+    first_name: "Ali",
+  };
+  let id = 0;
+  return {
+    tap: async (data: string): Promise<void> =>
+      bot.handleUpdate({
+        update_id: ++id,
+        callback_query: {
+          id: String(id),
+          data,
+          from,
+          chat_instance: "c",
+          message: { message_id: 1, date: 1, chat, text: "x" },
+        },
+      }),
+    say: async (text: string): Promise<void> =>
+      bot.handleUpdate({ update_id: ++id, message: { message_id: id, date: 1, chat, from, text } }),
+    document: async (mimeType: string): Promise<void> =>
+      bot.handleUpdate({
+        update_id: ++id,
+        message: {
+          message_id: id,
+          date: 1,
+          chat,
+          from,
+          document: {
+            file_id: "receipt-document",
+            file_unique_id: "document",
+            mime_type: mimeType,
+          },
+        },
+      }),
+    contact: async (): Promise<void> =>
+      bot.handleUpdate({
+        update_id: ++id,
+        message: {
+          message_id: id,
+          date: 1,
+          chat,
+          from,
+          contact: { first_name: "Ali", phone_number: "test" },
+        },
+      }),
+    photo: async (): Promise<void> =>
+      bot.handleUpdate({
+        update_id: ++id,
+        message: {
+          message_id: id,
+          date: 1,
+          chat,
+          from,
+          photo: [{ file_id: "receipt", file_unique_id: "receipt", width: 100, height: 100 }],
+        },
+      }),
+  };
+}
+
+describe("wallet top-up rules", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-11T17:00:00Z"));
+    store.state = null;
+    store.payment = null;
+    store.amount = 0;
+    store.notifications = 0;
+    store.failSave = false;
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("starts with no input state and custom back clears input without creating a payment", async () => {
+    const bot = flow();
+    store.state = "cpay:receipt:old";
+    await bot.tap("wallet:add");
+    expect(store.state).toBeNull();
+    await bot.tap("cpay:custom");
+    expect(store.state).toBe("cpay:amount");
+    await bot.tap("wallet:add");
+    expect(store.state).toBeNull();
+    expect(store.payment).toBeNull();
+  });
+  it("custom input stays retryable until a valid amount is sent and method selection creates no payment", async () => {
+    const bot = flow();
+    await bot.tap("cpay:custom");
+    await bot.say("not a number");
+    expect(store.state).toBe("cpay:amount");
+    await bot.say("۴۹٬۹۹۹");
+    expect(store.state).toBe("cpay:amount");
+    await bot.say("۱۰٬۰۰۰٬۰۰۱");
+    expect(store.state).toBe("cpay:amount");
+    await bot.say("٢٠٠٬٠٠٠");
+    expect(store.state).toBeNull();
+    expect(store.payment).toBeNull();
+  });
+  it("accepts Persian, Arabic and English digits with commas and spaces", () => {
+    expect(parseAmount("۵۰٬۰۰۰")).toBe(50000);
+    expect(parseAmount("١٠٠,٠٠٠")).toBe(100000);
+    expect(parseAmount("200 000")).toBe(200000);
+  });
+  it("does not turn negative or fractional input into positive whole amounts", () => {
+    expect(parseAmount("-50000")).toBeNull();
+    expect(parseAmount("50000.5")).toBeNull();
+  });
+  it("enforces the minimum of 50,000 toman", () => {
+    const limits = { minAmount: 50000, maxAmount: 10000000 };
+    expect(amountError(49999, limits)).not.toBeNull();
+    expect(amountError(50000, limits)).toBeNull();
+  });
+  it("enforces the maximum of 10,000,000 toman", () => {
+    const limits = { minAmount: 50000, maxAmount: 10000000 };
+    expect(amountError(10000001, limits)).not.toBeNull();
+    expect(amountError(10000000, limits)).toBeNull();
+  });
+  it("completes preset → method → card → receipt → review and notifies an administrator", async () => {
+    const bot = flow();
+    await bot.tap("wallet:add");
+    await bot.tap("cpay:amt:100000");
+    expect(store.payment).toBeNull();
+    await bot.tap("cpay:card:100000");
+    expect(store.amount).toBe(100000);
+    expect(store.payment?.["expires_at"]).toBe("2026-12-11T17:30:00.000Z");
+    await bot.tap("cpay:rcpt:11111111-1111-4111-8111-111111111111");
+    expect(store.state).toBe("cpay:receipt:11111111-1111-4111-8111-111111111111");
+    await bot.say("text is not a receipt");
+    expect(store.payment?.["status"]).toBe("pending_receipt");
+    await bot.photo();
+    expect(store.payment?.["status"]).toBe("pending");
+    expect(store.payment?.["receipt_file_id"]).toBe("receipt");
+    expect(store.notifications).toBe(1);
+    expect(store.state).toBeNull();
+  });
+  it("rejects receipt-button clicks at exactly 30 minutes", async () => {
+    const bot = flow();
+    await bot.tap("cpay:card:50000");
+    vi.setSystemTime(new Date("2026-12-11T17:30:00Z"));
+    await bot.tap("cpay:rcpt:11111111-1111-4111-8111-111111111111");
+    expect(store.state).toBeNull();
+    expect(store.notifications).toBe(0);
+  });
+  it("accepts an image document as a receipt and notifies the administrator", async () => {
+    const bot = flow();
+    await bot.tap("cpay:card:50000");
+    await bot.tap("cpay:rcpt:11111111-1111-4111-8111-111111111111");
+    await bot.document("image/jpeg");
+    expect(store.payment?.["status"]).toBe("pending");
+    expect(store.payment?.["receipt_file_id"]).toBe("receipt-document");
+    expect(store.notifications).toBe(1);
+    expect(store.state).toBeNull();
+  });
+  it("does not accept non-image files or other message types as receipts", async () => {
+    const bot = flow();
+    await bot.tap("cpay:card:50000");
+    await bot.tap("cpay:rcpt:11111111-1111-4111-8111-111111111111");
+    await bot.document("application/pdf");
+    await bot.contact();
+    expect(store.payment?.["status"]).toBe("pending_receipt");
+    expect(store.notifications).toBe(0);
+    expect(store.state).toBe("cpay:receipt:11111111-1111-4111-8111-111111111111");
+    vi.setSystemTime(new Date("2026-12-11T17:30:00Z"));
+    await bot.contact();
+    expect(store.state).toBeNull();
+    expect(store.notifications).toBe(0);
+  });
+  it("rejects photos sent after the original deadline", async () => {
+    const bot = flow();
+    await bot.tap("cpay:card:50000");
+    await bot.tap("cpay:rcpt:11111111-1111-4111-8111-111111111111");
+    vi.setSystemTime(new Date("2026-12-11T17:30:01Z"));
+    await bot.photo();
+    expect(store.payment?.["status"]).toBe("expired");
+    expect(store.notifications).toBe(0);
+    expect(store.state).toBeNull();
+  });
+  it("retains receipt state when saving fails so the customer can retry", async () => {
+    const bot = flow();
+    await bot.tap("cpay:card:50000");
+    await bot.tap("cpay:rcpt:11111111-1111-4111-8111-111111111111");
+    store.failSave = true;
+    await expect(bot.photo()).rejects.toThrow("save failed");
+    expect(store.state).toBe("cpay:receipt:11111111-1111-4111-8111-111111111111");
+  });
+});

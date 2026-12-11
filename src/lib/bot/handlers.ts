@@ -2382,6 +2382,19 @@ export function registerBotHandlers(bot: Bot): void {
     }
   });
 
+  // Other message types (audio, contacts, locations, video notes, etc.) must
+  // receive the same photo-only rejection while a receipt is expected.
+  bot.on("message", async (ctx) => {
+    if (ctx.chat.type !== "private" || ctx.from === undefined) return;
+    const user = await getUser(String(ctx.from.id));
+    if (user?.chatState?.startsWith("cpay:receipt:") !== true) return;
+    try {
+      await handleCardPayText(ctx, user, "");
+    } catch (error) {
+      logger.error({ err: error, operation: "card_receipt_other" }, "Card receipt input failed");
+    }
+  });
+
   bot.on("callback_query:data", async (ctx) => {
     // Central acknowledgement: one answer per callback; later answers are no-ops.
     installAnswerOnce(ctx);
