@@ -254,11 +254,13 @@ export function adminAlertCaption(p: CardPayment, user: User, _card: Card | null
   return T(
     "💳 رسید جدید",
     "رسید پرداخت جدیدی ثبت شده و در انتظار بررسی است :",
-    L("👤", "کاربر", cpEsc(`${user.firstName} ${user.lastName ?? ""}`.trim())),
-    L("🆔", "شناسه", cpCode(user.telegramId)),
-    L("💰", "مبلغ", cpMoney(p.amount)),
-    L("🧾", "کد پیگیری", cpCode(p.publicId)),
-    L("🕒", "زمان ارسال", cpWhen(p.updatedAt)),
+    [
+      L("👤", "کاربر", cpEsc(`${user.firstName} ${user.lastName ?? ""}`.trim())),
+      L("🆔", "شناسه", cpCode(user.telegramId)),
+      L("💰", "مبلغ", cpMoney(p.amount)),
+      L("🧾", "کد پیگیری", cpCode(p.publicId)),
+      L("🕒", "زمان ارسال", cpWhen(p.updatedAt)),
+    ],
     "💡 لطفاً پیش از تأیید، مبلغ واریزی را با تصویر رسید بررسی کنید.",
   );
 }
@@ -396,11 +398,15 @@ export function minutesLeft(expiresAt: Date | null, fallback: number, now = Date
 export const receivedText = (p: CardPayment) =>
   T(
     "✅ رسید پرداخت ثبت شد",
-    "از اعتماد شما سپاسگزاریم 💙",
-    "رسید شما با موفقیت ثبت شد و پس از بررسی، نتیجه همین‌جا اعلام می‌شود.",
-    L("🧾", "کد پیگیری", cpCode(p.publicId)),
-    L("💵", "مبلغ واریزی", cpMoney(p.amount)),
-    L("⏳", "وضعیت", "در انتظار تأیید"),
+    [
+      "از اعتماد شما سپاسگزاریم 💙",
+      "رسید شما با موفقیت ثبت شد و پس از بررسی، نتیجه همین‌جا اعلام می‌شود.",
+    ],
+    [
+      L("🧾", "کد پیگیری", cpCode(p.publicId)),
+      L("💵", "مبلغ واریزی", cpMoney(p.amount)),
+      L("⏳", "وضعیت", "در انتظار تأیید"),
+    ],
     "💡 فرآیند بررسی معمولاً چند دقیقه زمان می‌برد.",
   );
 export const receivedKeyboard = () =>

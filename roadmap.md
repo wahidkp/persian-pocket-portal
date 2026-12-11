@@ -1,5 +1,9 @@
 # Roadmap
 
+## Receipt message spacing (Dec 11, 2026)
+- [x] Collapse the user confirmation and admin receipt alert to single newlines inside blocks, one blank line between the four sections
+- [x] Verify both layouts with exact-string tests (29 targeted checks; live Telegram not exercised)
+
 ## New top-up receipt alert (Dec 11, 2026)
 - [x] Apply exact alert text and two-row keyboard, with receipt viewing as a reply
 - [x] Verify approval, rejection, wallet safety and customer notifications (64 targeted checks; live Telegram not exercised)

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Context } from "grammy";
 import type { User } from "@/lib/bot/db.server";
 import {
+  adminAlertCaption,
   ERR_RECEIPT_ONLY_PHOTO,
   amountError,
   cardKeyboard,
@@ -210,11 +211,8 @@ describe("requested card-payment messages", () => {
     expect(receivedText(pay)).toBe(
       [
         `<b>✅ ${R}رسید پرداخت ثبت شد</b>`,
-        `${R}از اعتماد شما سپاسگزاریم 💙`,
-        `${R}رسید شما با موفقیت ثبت شد و پس از بررسی، نتیجه همین‌جا اعلام می‌شود.`,
-        `${R}🧾 کد پیگیری : <code>AX-123456</code>`,
-        `${R}💵 مبلغ واریزی : ۲۰۰٬۰۰۰ تومان`,
-        `${R}⏳ وضعیت : در انتظار تأیید`,
+        `${R}از اعتماد شما سپاسگزاریم 💙\n${R}رسید شما با موفقیت ثبت شد و پس از بررسی، نتیجه همین‌جا اعلام می‌شود.`,
+        `${R}🧾 کد پیگیری : <code>AX-123456</code>\n${R}💵 مبلغ واریزی : ۲۰۰٬۰۰۰ تومان\n${R}⏳ وضعیت : در انتظار تأیید`,
         `${R}💡 فرآیند بررسی معمولاً چند دقیقه زمان می‌برد.`,
       ].join("\n\n"),
     );
@@ -224,6 +222,25 @@ describe("requested card-payment messages", () => {
         ["🏠 منوی اصلی", "menu:home"],
       ],
     ]);
+  });
+
+  it("spaces the admin receipt alert as title, description, stats and tip", () => {
+    const alertPay = { ...pay, updatedAt: new Date("2026-12-11T18:03:00Z") } as CardPayment;
+    const user = { firstName: "سارا", lastName: "احمدی", telegramId: 123456789 } as unknown as User;
+    expect(adminAlertCaption(alertPay, user, null)).toBe(
+      [
+        `<b>💳 ${R}رسید جدید</b>`,
+        `${R}رسید پرداخت جدیدی ثبت شده و در انتظار بررسی است :`,
+        [
+          `${R}👤 کاربر : سارا احمدی`,
+          `${R}🆔 شناسه : <code>123456789</code>`,
+          `${R}💰 مبلغ : ۲۰۰٬۰۰۰ تومان`,
+          `${R}🧾 کد پیگیری : <code>AX-123456</code>`,
+          `${R}🕒 زمان ارسال : ${cpWhen(alertPay.updatedAt)}`,
+        ].join("\n"),
+        `${R}💡 لطفاً پیش از تأیید، مبلغ واریزی را با تصویر رسید بررسی کنید.`,
+      ].join("\n\n"),
+    );
   });
 
   it("renders approval with stored Jalali Tehran time and plain tracking text", () => {
