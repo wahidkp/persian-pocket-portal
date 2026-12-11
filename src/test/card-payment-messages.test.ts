@@ -7,6 +7,7 @@ import {
   cardKeyboard,
   cardText,
   cpWhen,
+  customAmountText,
   expiredView,
   handleCardPayCallback,
   methodKeyboard,
@@ -124,6 +125,12 @@ describe("requested card-payment messages", () => {
     expect(reply).not.toHaveBeenCalled();
   });
 
+  it("step 1B asks only for the custom amount", () => {
+    expect(customAmountText()).toBe(
+      [`<b>✍️ ${R}مبلغ دلخواه</b>`, `${R}مبلغ موردنظر را به تومان بفرستید :`].join("\n\n"),
+    );
+  });
+
   it("reads Persian, Arabic and separated amounts", () => {
     expect(parseAmount("۲۰۰٬۰۰۰")).toBe(200000);
     expect(parseAmount("٢٠٠,٠٠٠")).toBe(200000);
@@ -202,10 +209,13 @@ describe("requested card-payment messages", () => {
   it("step 5 confirms the receipt as waiting for approval", () => {
     expect(receivedText(pay)).toBe(
       [
-        `<b>✅ ${R}رسید دریافت شد</b>`,
-        `${R}پس از بررسی، نتیجه همین‌جا اطلاع داده می‌شود.`,
-        `${R}🧾 کد پیگیری : <code>AX-123456</code>\n${R}💵 مبلغ : ۲۰۰٬۰۰۰ تومان\n${R}📌 وضعیت : در انتظار تأیید`,
-        `${R}💡 بررسی رسید معمولاً چند دقیقه طول می‌کشد.`,
+        `<b>✅ ${R}رسید پرداخت ثبت شد</b>`,
+        `${R}از اعتماد شما سپاسگزاریم 💙`,
+        `${R}رسید شما با موفقیت ثبت شد و پس از بررسی، نتیجه همین‌جا اعلام می‌شود.`,
+        `${R}🧾 کد پیگیری : <code>AX-123456</code>`,
+        `${R}💵 مبلغ واریزی : ۲۰۰٬۰۰۰ تومان`,
+        `${R}⏳ وضعیت : در انتظار تأیید`,
+        `${R}💡 فرآیند بررسی معمولاً چند دقیقه زمان می‌برد.`,
       ].join("\n\n"),
     );
     expect(rows(receivedKeyboard())).toEqual([

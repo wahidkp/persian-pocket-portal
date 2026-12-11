@@ -320,17 +320,8 @@ export const amountText = (balance: number | null | undefined, _limits: Limits) 
     L("👛", "موجودی فعلی", cpMoney(balance)),
     "💡 برای وارد کردن مبلغ دیگر، روی «مبلغ دلخواه» بزنید.",
   );
-export const customAmountText = (balance: number | null | undefined, limits: Limits): string =>
-  T(
-    "✍️ مبلغ دلخواه",
-    "مبلغ موردنظر خود را به تومان ارسال کنید :",
-    [
-      L("👛", "موجودی فعلی", cpMoney(balance)),
-      L("📉", "حداقل مبلغ", cpMoney(limits.minAmount)),
-      L("📈", "حداکثر مبلغ", cpMoney(limits.maxAmount)),
-    ],
-    "💡 مبلغ را با اعداد فارسی یا انگلیسی بنویسید.",
-  );
+export const customAmountText = (): string =>
+  T("✍️ مبلغ دلخواه", "مبلغ موردنظر را به تومان بفرستید :");
 export function amountKeyboard(limits: Limits): InlineKeyboard {
   const k = new InlineKeyboard();
   const presets = TOPUP_PRESETS.filter((v) => v >= limits.minAmount && v <= limits.maxAmount);
@@ -409,14 +400,13 @@ export function minutesLeft(expiresAt: Date | null, fallback: number, now = Date
 /* Step 5: receipt received */
 export const receivedText = (p: CardPayment) =>
   T(
-    "✅ رسید دریافت شد",
-    "پس از بررسی، نتیجه همین‌جا اطلاع داده می‌شود.",
-    [
-      L("🧾", "کد پیگیری", cpCode(p.publicId)),
-      L("💵", "مبلغ", cpMoney(p.amount)),
-      L("📌", "وضعیت", "در انتظار تأیید"),
-    ],
-    "💡 بررسی رسید معمولاً چند دقیقه طول می‌کشد.",
+    "✅ رسید پرداخت ثبت شد",
+    "از اعتماد شما سپاسگزاریم 💙",
+    "رسید شما با موفقیت ثبت شد و پس از بررسی، نتیجه همین‌جا اعلام می‌شود.",
+    L("🧾", "کد پیگیری", cpCode(p.publicId)),
+    L("💵", "مبلغ واریزی", cpMoney(p.amount)),
+    L("⏳", "وضعیت", "در انتظار تأیید"),
+    "💡 فرآیند بررسی معمولاً چند دقیقه زمان می‌برد.",
   );
 export const receivedKeyboard = () =>
   new InlineKeyboard().text("👛 کیف پول", "menu:wallet").text("🏠 منوی اصلی", "menu:home");
@@ -501,7 +491,7 @@ async function customAmountScreen(ctx: Context, user: User): Promise<void> {
     return;
   }
   await setChatState(user.id, "cpay:amount");
-  await view(ctx, customAmountText(user.balanceToman, s), restartKeyboard());
+  await view(ctx, customAmountText(), restartKeyboard());
 }
 
 async function methodScreen(ctx: Context, user: User, amount: number) {
