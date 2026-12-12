@@ -1,5 +1,9 @@
 # Roadmap
 
+## Purchase creation failure (Dec 12, 2026)
+- [x] Reproduced missing gen_random_bytes in the service trigger; applied schema-qualified extension fix
+- [x] Live rollback check passed: service identity, wallet debit, paid order and duplicate prevention; 11 targeted tests and lint passed. Full panel creation/delivery in Telegram remains unverified.
+
 ## Customer Main Menu buttons (Dec 12, 2026)
 - [x] Apply the requested trial-unavailable, guide, support and account rows using the existing menu:home action
 - [x] Verify all four buttons clear active input and show the welcome menu (38 targeted checks and lint pass; live Telegram not exercised)
