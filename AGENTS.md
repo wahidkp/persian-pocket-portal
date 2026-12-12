@@ -31,6 +31,7 @@ use the editor.
 
 - Wallet top-ups use card-payments.ts with separate preset selection and custom-input screens; only custom input sets cpay:amount, its back action restarts selection, and receipt acceptance checks the payment expires_at both before and during the conditional update. Why: navigation must not consume unrelated messages and late receipts must never enter review.
 - Receipt alerts are text notifications using the existing finance-gated approval/rejection paths; receipt viewing replies to the originating message, and review updates support both text alerts and legacy photo captions. Why: inspection stays attached to its alert without changing atomic wallet crediting.
+- Customer inline Main Menu buttons reuse menu:home, which clears chat state before rendering the existing welcome screen and reply keyboard. Why: all return buttons must exit active input flows consistently.
 
 ## Linting
 

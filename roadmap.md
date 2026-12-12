@@ -1,5 +1,9 @@
 # Roadmap
 
+## Customer Main Menu buttons (Dec 12, 2026)
+- [x] Apply the requested trial-unavailable, guide, support and account rows using the existing menu:home action
+- [x] Verify all four buttons clear active input and show the welcome menu (38 targeted checks and lint pass; live Telegram not exercised)
+
 ## Receipt message spacing (Dec 11, 2026)
 - [x] Collapse the user confirmation and admin receipt alert to single newlines inside blocks, one blank line between the four sections
 - [x] Verify both layouts with exact-string tests (29 targeted checks; live Telegram not exercised)

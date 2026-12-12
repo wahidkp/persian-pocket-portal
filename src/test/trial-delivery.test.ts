@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Bot } from "grammy";
 import { cleanTrialServiceName, registerBotHandlers } from "@/lib/bot/handlers";
 import { useTwoColumnKeyboards } from "@/lib/bot/keyboard-layout";
+import { accountKeyboard, guideKeyboard, trialUnavailableKeyboard } from "@/lib/bot/keyboards";
+import { supportContactKeyboard } from "@/lib/bot/support-contact";
+import { messages } from "@/lib/bot/messages";
 
 const LINK = "https://sub.example.com/sub/verified-id";
 const state = vi.hoisted(() => ({
@@ -38,12 +41,17 @@ vi.mock("@/lib/bot/repository", async (original) => ({
   ...(await original<typeof import("@/lib/bot/repository")>()),
   getUser: async () => ({
     id: 2,
+    telegramId: "2",
+    firstName: "Ali",
+    lastName: null,
+    balanceToman: 100_000,
     language: "fa",
     status: "active",
     chatState: state.chatState,
     chatStateExpiresAt: new Date(Date.now() + 60_000),
   }),
   userAcceptedTerms: async () => true,
+  listUserServices: async () => [],
   setChatState: async (_id: number, value: string | null) => {
     state.chatState = value;
   },
@@ -177,13 +185,41 @@ describe("free test flow", () => {
     expect(cleanTrialServiceName("  سرویس من ")).toBe("سرویس من");
   });
 
+  it.each([
+    ["trial", trialUnavailableKeyboard("fa"), "trial:name"],
+    ["guide", guideKeyboard("fa"), "buy:volume"],
+    ["support", supportContactKeyboard("fa", "apexnet_admin"), "support:followup:1"],
+    ["account", accountKeyboard("fa"), "cpay:amount"],
+  ])(
+    "%s main menu button clears active state and renders the welcome menu",
+    async (_screen, keyboard, activeState) => {
+      state.chatState = activeState;
+      const button = keyboard.inline_keyboard.at(-1)?.[0];
+      if (button === undefined || !("callback_data" in button)) {
+        throw new Error("Missing main menu callback");
+      }
+      expect(button.callback_data).toBe("menu:home");
+      const bot = makeBot();
+      await bot.tap(button.callback_data);
+      expect(state.chatState).toBeNull();
+      const last = shown(bot.sent).at(-1);
+      expect(last?.text).toContain(messages.fa.welcomeTitle);
+      expect(labels(last?.keyboard)).toEqual([
+        ["🛒 خرید سرویس", "📦 سرویس‌های من"],
+        ["🧪 تست رایگان", "💳 کیف پول"],
+        ["📱 راهنمای اتصال", "🎁 دعوت دوستان"],
+        ["💬 پشتیبانی", "👤 حساب کاربری"],
+      ]);
+    },
+  );
+
   it("shows the disabled notice with buy and support side by side", async () => {
     state.enabled = false;
     const bot = makeBot();
     await bot.say("🧪 تست رایگان");
     const last = shown(bot.sent).at(-1);
     expect(last?.text).toContain("❌ سرویس آزمایشی در حال حاضر غیرفعال است.");
-    expect(labels(last?.inline)).toEqual([["🛒 خرید سرویس", "💬 پشتیبانی"]]);
+    expect(labels(last?.inline)).toEqual([["🛒 خرید سرویس", "💬 پشتیبانی"], ["🔙 منوی اصلی"]]);
   });
 
   it("tells a user who already claimed that the test was used", async () => {
@@ -192,7 +228,7 @@ describe("free test flow", () => {
     await bot.say("🧪 تست رایگان");
     const last = shown(bot.sent).at(-1);
     expect(last?.text).toContain("⚠️ شما قبلاً از تست رایگان استفاده کرده‌اید.");
-    expect(labels(last?.inline)).toEqual([["🛒 خرید سرویس", "💬 پشتیبانی"]]);
+    expect(labels(last?.inline)).toEqual([["🛒 خرید سرویس", "💬 پشتیبانی"], ["🔙 منوی اصلی"]]);
   });
 
   it("asks for confirmation without any server choice", async () => {

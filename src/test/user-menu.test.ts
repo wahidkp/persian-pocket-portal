@@ -47,8 +47,9 @@ describe("user reply menu", () => {
     const labels = (kb: InlineKeyboard) =>
       layoutInlineKeyboard(kb.inline_keyboard).map((row) => row.map((b) => b.text));
     expect(labels(accountKeyboard("fa"))).toEqual([
-      ["💳 افزایش موجودی", "🛒 خرید سرویس"],
-      ["📦 سرویس‌های من", "🎁 دعوت دوستان"],
+      ["🛒 خرید سرویس", "💳 افزایش موجودی"],
+      ["🎁 دعوت دوستان", "📦 سرویس‌های من"],
+      ["🔙 منوی اصلی"],
     ]);
     expect(labels(walletKeyboard("fa"))).toEqual([
       ["➕ افزایش موجودی", "📜 تاریخچه تراکنش‌ها"],

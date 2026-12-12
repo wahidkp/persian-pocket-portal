@@ -30,18 +30,16 @@ describe("support username", () => {
 });
 
 describe("support screens", () => {
-  it("customer gets the support chat link, then the channel link", () => {
+  it("customer keeps the support chat link, then returns home even when a channel exists", () => {
     const k = supportContactKeyboard("fa", "apexnet_admin", "https://t.me/apexnet_news");
     expect(k.inline_keyboard[0]?.[0]).toMatchObject({ url: "https://t.me/apexnet_admin" });
-    expect(k.inline_keyboard[1]?.[0]).toMatchObject({ url: "https://t.me/apexnet_news" });
-    expect(labels(k.inline_keyboard)).toEqual([
-      ["👨‍💻 ارتباط با پشتیبانی"],
-      ["📢 کانال اطلاع‌رسانی"],
-    ]);
+    expect(k.inline_keyboard[1]?.[0]).toMatchObject({ callback_data: "menu:home" });
+    expect(labels(k.inline_keyboard)).toEqual([["👨‍💻 ارتباط با پشتیبانی"], ["🔙 منوی اصلی"]]);
   });
-  it("channel row is left out when no channel is known", () => {
+  it("main menu is also available when no channel is known", () => {
     expect(labels(supportContactKeyboard("fa", "apexnet_admin").inline_keyboard)).toEqual([
       ["👨‍💻 ارتباط با پشتیبانی"],
+      ["🔙 منوی اصلی"],
     ]);
   });
   it("buy with nothing for sale offers support | main menu", () => {
@@ -49,10 +47,11 @@ describe("support screens", () => {
       ["💬 پشتیبانی", "🔙 منوی اصلی"],
     ]);
   });
-  it("connection guide offers my services | download apps, then support", () => {
+  it("connection guide offers download apps | services, support, then main menu", () => {
     expect(labels(guideKeyboard("fa").inline_keyboard)).toEqual([
-      ["📦 سرویس‌های من", "📥 دانلود برنامه‌ها"],
+      ["📥 دانلود برنامه‌ها", "📦 سرویس‌های من"],
       ["💬 پشتیبانی"],
+      ["🔙 منوی اصلی"],
     ]);
   });
   it("download apps shows short platform labels with their links, then back", () => {
@@ -70,12 +69,12 @@ describe("support screens", () => {
     expect(directSupportActive({ username: null, enabled: true })).toBe(false);
   });
   it("switched off shows only the main menu button", () => {
-    expect(labels(supportUnavailableKeyboard("fa").inline_keyboard)).toEqual([["🏠 منوی اصلی"]]);
+    expect(labels(supportUnavailableKeyboard("fa").inline_keyboard)).toEqual([["🔙 منوی اصلی"]]);
   });
   it("admin settings offer change, toggle and home | back", () => {
     expect(
       labels(supportSettingsKeyboard({ username: "apexnet_admin", enabled: true }).inline_keyboard),
-    ).toEqual([["✏️ تغییر آیدی پشتیبانی"], ["🔴 غیرفعال کردن"], ["🏠 منوی اصلی", "🔙 بازگشت"]]);
+    ).toEqual([["✏️ تغییر آیدی پشتیبانی"], ["⚪ غیرفعال کردن"], ["🏠 منوی اصلی", "↩️ بازگشت"]]);
     expect(
       labels(
         supportSettingsKeyboard({ username: "apexnet_admin", enabled: false }).inline_keyboard,

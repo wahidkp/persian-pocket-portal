@@ -26,15 +26,17 @@ export function mainKeyboard(language: Language) {
     .resized();
 }
 
-/** Profile screen: add funds | buy service, then my services | invite friends. */
+/** Profile screen: buy | add funds, invite | services, then main menu. */
 export function accountKeyboard(language: Language) {
   const fa = language === "fa";
   return new InlineKeyboard()
-    .text(KEEP_ROW + (fa ? "💳 افزایش موجودی" : "💳 Add funds"), "wallet:add")
-    .text(messages[language].menuBuy, "menu:buy")
+    .text(KEEP_ROW + messages[language].menuBuy, "menu:buy")
+    .text(fa ? "💳 افزایش موجودی" : "💳 Add funds", "wallet:add")
     .row()
-    .text(KEEP_ROW + messages[language].menuServices, "menu:services")
-    .text(messages[language].menuReferrals, "menu:referrals");
+    .text(KEEP_ROW + messages[language].menuReferrals, "menu:referrals")
+    .text(messages[language].menuServices, "menu:services")
+    .row()
+    .text(KEEP_ROW + (fa ? "🔙 منوی اصلی" : "🔙 Main menu"), "menu:home");
 }
 
 /** Maps a bottom-menu label (any language) to its existing menu action. */
@@ -81,14 +83,16 @@ export function buyUnavailableKeyboard(language: Language) {
     .text(fa ? "🔙 منوی اصلی" : "🔙 Main menu", "menu:home");
 }
 
-/** Connection guide: my services | download apps, then support. */
+/** Connection guide: download apps | services, support, then main menu. */
 export function guideKeyboard(language: Language) {
   const fa = language === "fa";
   return new InlineKeyboard()
-    .text(KEEP_ROW + messages[language].menuServices, "menu:services")
-    .text(fa ? "📥 دانلود برنامه‌ها" : "📥 Download apps", "menu:apps")
+    .text(KEEP_ROW + (fa ? "📥 دانلود برنامه‌ها" : "📥 Download apps"), "menu:apps")
+    .text(messages[language].menuServices, "menu:services")
     .row()
-    .text(KEEP_ROW + messages[language].menuSupport, "menu:support");
+    .text(KEEP_ROW + messages[language].menuSupport, "menu:support")
+    .row()
+    .text(KEEP_ROW + (fa ? "🔙 منوی اصلی" : "🔙 Main menu"), "menu:home");
 }
 
 /** Client apps per operating system, opened from the connection guide. */
@@ -378,12 +382,14 @@ export function trialSuccessKeyboard(language: Language) {
     .text(messages[language].menuGuide, "menu:guide");
 }
 
-/** Free test disabled or already used: buy | support. */
+/** Free test disabled or already used: buy | support, then main menu. */
 export function trialUnavailableKeyboard(language: Language) {
   const fa = language === "fa";
   return new InlineKeyboard()
     .text(KEEP_ROW + (fa ? "🛒 خرید سرویس" : "🛒 Buy service"), "menu:buy")
-    .text(messages[language].menuSupport, "menu:support");
+    .text(messages[language].menuSupport, "menu:support")
+    .row()
+    .text(KEEP_ROW + (fa ? "🔙 منوی اصلی" : "🔙 Main menu"), "menu:home");
 }
 
 export const trialAlreadyUsedKeyboard = trialUnavailableKeyboard;

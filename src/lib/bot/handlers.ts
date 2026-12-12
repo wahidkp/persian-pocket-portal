@@ -1736,6 +1736,7 @@ async function handleMenu(
   const t = messages[language];
   switch (action) {
     case "home":
+      await setChatState(userId, null);
       await home(ctx, telegramId);
       return true;
     case "buy":

@@ -85,22 +85,17 @@ export function supportContactText(language: Language): string {
     ),
   ].join("\n\n");
 }
-/** Row 1 opens the support chat; row 2 opens the announcement channel when one is known. */
+/** Row 1 opens the support chat; row 2 returns to the main menu. */
 export function supportContactKeyboard(
   language: Language,
   username: string,
-  channelUrl: string | null = null,
+  _channelUrl: string | null = null,
 ): InlineKeyboard {
   const keyboard = new InlineKeyboard().url(
     KEEP_ROW + L(language, "👨‍💻 ارتباط با پشتیبانی", "👨‍💻 Contact support"),
     supportUrl(username),
   );
-  if (channelUrl !== null) {
-    keyboard
-      .row()
-      .url(KEEP_ROW + L(language, "📢 کانال اطلاع‌رسانی", "📢 Announcement channel"), channelUrl);
-  }
-  return keyboard;
+  return keyboard.row().text(KEEP_ROW + L(language, "🔙 منوی اصلی", "🔙 Main menu"), "menu:home");
 }
 
 /** Announcement channel link: the first switched-on channel registered in the bot that has a link. */
@@ -127,7 +122,7 @@ export function supportUnavailableText(language: Language): string {
   ].join("\n\n");
 }
 export const supportUnavailableKeyboard = (language: Language) =>
-  new InlineKeyboard().text(L(language, "🏠 منوی اصلی", "🏠 Main menu"), "menu:home");
+  new InlineKeyboard().text(KEEP_ROW + L(language, "🔙 منوی اصلی", "🔙 Main menu"), "menu:home");
 
 /* ---------- admin screens (admin message template) ---------- */
 
