@@ -46,18 +46,28 @@ describe("bot-wide two-column inline menus", () => {
     expect(rows(serviceKeyboard("fa", "x", false)).at(-1)).toEqual(["↩️ بازگشت"]);
   });
 
-  it("purchase review shows confirm, apply-discount, then cancel | back", () => {
+  it("purchase review shows confirm, discount code, then previous step | cancel", () => {
     expect(rows(reviewKeyboard("fa"))).toEqual([
       ["✅ تأیید و پرداخت"],
-      ["🎟 اعمال کد تخفیف"],
-      ["❌ لغو", "🔙 بازگشت"],
+      ["🎟 ثبت کد تخفیف"],
+      ["🔙 مرحله قبل", "❌ انصراف"],
     ]);
   });
 
-  it("purchase review hides the apply-discount button once a code is applied", () => {
+  it("purchase review offers add funds instead of pay when the wallet is short", () => {
+    const keyboard = reviewKeyboard("fa", false, false);
+    expect(rows(keyboard)).toEqual([
+      ["💳 افزایش موجودی"],
+      ["🎟 ثبت کد تخفیف"],
+      ["🔙 مرحله قبل", "❌ انصراف"],
+    ]);
+    expect(keyboard.inline_keyboard[0]?.[0]).toMatchObject({ callback_data: "wallet:add" });
+  });
+
+  it("purchase review hides the discount button once a code is applied", () => {
     expect(rows(reviewKeyboard("fa", true))).toEqual([
       ["✅ تأیید و پرداخت"],
-      ["❌ لغو", "🔙 بازگشت"],
+      ["🔙 مرحله قبل", "❌ انصراف"],
     ]);
   });
 

@@ -112,34 +112,51 @@ export function appsKeyboard(language: Language) {
   return keyboard.text(language === "fa" ? "🔙 بازگشت" : messages[language].back, "menu:guide");
 }
 
+const prevStep = (language: Language) => (language === "fa" ? "🔙 مرحله قبل" : "🔙 Previous step");
+const quit = (language: Language) => (language === "fa" ? "❌ انصراف" : "❌ Cancel");
+
+/** Previous step | cancel, kept side by side under every purchase step after the first. */
+function purchaseNav(keyboard: InlineKeyboard, language: Language) {
+  return keyboard
+    .text(KEEP_ROW + prevStep(language), "buy:back")
+    .text(quit(language), "buy:cancel");
+}
+
+/** Step 1: active locations two per row, then a full-width main menu button. */
 export function serverKeyboard(servers: Server[], language: Language) {
-  const t = messages[language];
   const keyboard = new InlineKeyboard();
   for (let i = 0; i < servers.length; i += 2) {
-    keyboard.text(`${servers[i]!.flag} ${servers[i]!.name}`, `buy:server:${servers[i]!.id}`);
+    keyboard.text(
+      `${KEEP_ROW}${servers[i]!.flag} ${servers[i]!.name}`,
+      `buy:server:${servers[i]!.id}`,
+    );
     const second = servers[i + 1];
     if (second) keyboard.text(`${second.flag} ${second.name}`, `buy:server:${second.id}`);
     keyboard.row();
   }
-  return keyboard.text(t.back, "menu:home").text(t.cancel, "buy:cancel");
+  return keyboard.text(
+    KEEP_ROW + (language === "fa" ? "🔙 منوی اصلی" : "🔙 Main menu"),
+    "menu:home",
+  );
 }
 
+/** Step 2: four preset volumes two per row, custom volume, then previous step | cancel. */
 export function volumeKeyboard(language: Language) {
   const keyboard = new InlineKeyboard();
   for (const [index, volume] of [1, 5, 10, 20].entries()) {
     keyboard.text(
-      `${new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(volume)} ${language === "fa" ? "گیگابایت" : "GB"}`,
+      `${index % 2 === 0 ? KEEP_ROW : ""}${new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(volume)} ${language === "fa" ? "گیگابایت" : "GB"}`,
       `buy:volume:${volume}`,
     );
     if (index % 2 === 1) keyboard.row();
   }
-  // 4 presets = clean 2x2 grid; custom volume gets its own full-width row
   keyboard
-    .text(language === "fa" ? "✏️ حجم دلخواه" : "✏️ Custom volume", "buy:volume:custom")
+    .text(
+      KEEP_ROW + (language === "fa" ? "✍️ حجم دلخواه" : "✍️ Custom volume"),
+      "buy:volume:custom",
+    )
     .row();
-  return keyboard
-    .text(messages[language].back, "buy:back")
-    .text(messages[language].cancel, "buy:cancel");
+  return purchaseNav(keyboard, language);
 }
 
 /** Cancel-only keyboard for the custom volume prompt; returns to the volume grid. */
@@ -147,19 +164,17 @@ export function customVolumeKeyboard(language: Language) {
   return new InlineKeyboard().text(messages[language].cancel, "buy:volume:cancel");
 }
 
+/** Step 3: durations two per row, then previous step | cancel. */
 export function durationKeyboard(language: Language) {
   const keyboard = new InlineKeyboard();
   for (const [index, days] of [30, 60, 90, 180].entries()) {
     keyboard.text(
-      `${new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(days)} ${language === "fa" ? "روز" : "days"}`,
+      `${index % 2 === 0 ? KEEP_ROW : ""}${new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(days)} ${language === "fa" ? "روز" : "days"}`,
       `buy:days:${days}`,
     );
     if (index % 2 === 1) keyboard.row();
   }
-  return keyboard
-    .row()
-    .text(messages[language].back, "buy:back")
-    .text(messages[language].cancel, "buy:cancel");
+  return purchaseNav(keyboard, language);
 }
 
 function discountButton(
@@ -183,20 +198,25 @@ function discountButton(
     .row();
 }
 
-/** Purchase review: confirm, apply-discount (hidden once a code is applied), then cancel | back. Rows are kept as built. */
-export function reviewKeyboard(language: Language, hasDiscount = false) {
+/**
+ * Step 4: pay (or add funds when the wallet is short), register a discount code
+ * (hidden once a code is applied), then previous step | cancel.
+ */
+export function reviewKeyboard(language: Language, hasDiscount = false, canPay = true) {
   const fa = language === "fa";
-  const keyboard = new InlineKeyboard()
-    .text(`${KEEP_ROW}${fa ? "✅ تأیید و پرداخت" : "✅ Confirm and pay"}`, "buy:confirm")
-    .row();
+  const keyboard = new InlineKeyboard();
+  if (canPay) {
+    keyboard.text(`${KEEP_ROW}${fa ? "✅ تأیید و پرداخت" : "✅ Confirm and pay"}`, "buy:confirm");
+  } else {
+    keyboard.text(`${KEEP_ROW}${fa ? "💳 افزایش موجودی" : "💳 Add funds"}`, "wallet:add");
+  }
+  keyboard.row();
   if (!hasDiscount) {
     keyboard
-      .text(`${KEEP_ROW}${fa ? "🎟 اعمال کد تخفیف" : "🎟 Apply discount code"}`, "buy:discount:apply")
+      .text(`${KEEP_ROW}${fa ? "🎟 ثبت کد تخفیف" : "🎟 Enter discount code"}`, "buy:discount:apply")
       .row();
   }
-  return keyboard
-    .text(`${KEEP_ROW}${fa ? "❌ لغو" : "❌ Cancel"}`, "buy:cancel")
-    .text(fa ? "🔙 بازگشت" : "🔙 Back", "buy:back");
+  return purchaseNav(keyboard, language);
 }
 
 export function servicesKeyboard(

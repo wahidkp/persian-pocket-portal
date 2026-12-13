@@ -561,6 +561,14 @@ async function revalidateDraftDiscount(
   return v;
 }
 
+/** Location as shown in every purchase step: name then flag, e.g. «سوئد 🇸🇪». */
+function locationLabel(
+  server: { name: string; location: string; flag: string },
+  language: Language,
+): string {
+  return `${language === "fa" ? server.name : server.location} ${server.flag}`;
+}
+
 async function showPurchaseReview(ctx: Context, userId: number, language: Language): Promise<void> {
   const draft = await activeDraft(ctx, userId, language);
   if (!draft || !draft.serverId || !draft.volumeGb || !draft.durationDays) {
@@ -586,7 +594,9 @@ async function showPurchaseReview(ctx: Context, userId: number, language: Langua
   });
   const user = await getUserById(userId);
   if (!user) return;
-  const location = `${language === "fa" ? server.name : server.location} ${server.flag}`;
+  const location = locationLabel(server, language);
+  const payable = discount ? discount.finalAmountToman : amount;
+  const ready = user.balanceToman >= payable;
   const volume = formatGigabytes(draft.volumeGb, language);
   const days = `${formatCount(draft.durationDays, language)} ${language === "fa" ? "روز" : "days"}`;
   await showHtml(
@@ -603,6 +613,7 @@ async function showPurchaseReview(ctx: Context, userId: number, language: Langua
             : formatToman(discount.discountAmountToman, language),
           formatToman(discount.finalAmountToman, language),
           formatToman(user.balanceToman, language),
+          ready,
         )
       : messages[language].review(
           location,
@@ -610,8 +621,9 @@ async function showPurchaseReview(ctx: Context, userId: number, language: Langua
           days,
           formatToman(amount, language),
           formatToman(user.balanceToman, language),
+          ready,
         ),
-    reviewKeyboard(language, !!discount),
+    reviewKeyboard(language, !!discount, ready),
   );
 }
 
@@ -802,7 +814,7 @@ async function handleCustomVolumeText(
   const server = draft.serverId ? await getServer(draft.serverId) : undefined;
   await ctx.reply(
     messages[language].chooseDuration(
-      server ? `${server.location} ${server.flag}` : "—",
+      server ? locationLabel(server, language) : "—",
       formatGigabytes(volume, language),
     ),
     { parse_mode: "HTML", reply_markup: durationKeyboard(language) },
@@ -816,6 +828,7 @@ async function startPurchase(ctx: Context, userId: number, language: Language): 
     await showHtml(ctx, messages[language].buyUnavailable, buyUnavailableKeyboard(language));
     return;
   }
+  await setChatState(userId, null);
   await setPurchaseDraft(userId, {
     step: "location",
     serverId: null,
@@ -1056,7 +1069,9 @@ async function handlePurchaseCallback(
       return true;
     }
     await deletePurchaseDraft(userId);
-    await show(ctx, messages[language].operationCancelled, mainKeyboard(language));
+    await setChatState(userId, null);
+    // home() removes the step message and sends the main menu with its keyboard.
+    await home(ctx, String(ctx.from?.id ?? ""));
     return true;
   }
 
@@ -1069,7 +1084,7 @@ async function handlePurchaseCallback(
       await showHtml(
         ctx,
         messages[language].chooseDuration(
-          server ? `${server.location} ${server.flag}` : "—",
+          server ? locationLabel(server, language) : "—",
           formatGigabytes(draft.volumeGb ?? 0, language),
         ),
         durationKeyboard(language),
@@ -1079,7 +1094,7 @@ async function handlePurchaseCallback(
       const server = draft.serverId ? await getServer(draft.serverId) : undefined;
       await showHtml(
         ctx,
-        messages[language].chooseVolume(server ? `${server.location} ${server.flag}` : "—"),
+        messages[language].chooseVolume(server ? locationLabel(server, language) : "—"),
         volumeKeyboard(language),
       );
     } else if (draft.step === "volume") {
@@ -1120,7 +1135,7 @@ async function handlePurchaseCallback(
       const server = draft.serverId ? await getServer(draft.serverId) : undefined;
       await showHtml(
         ctx,
-        messages[language].chooseVolume(server ? `${server.location} ${server.flag}` : "—"),
+        messages[language].chooseVolume(server ? locationLabel(server, language) : "—"),
         volumeKeyboard(language),
       );
     } else {
@@ -1133,7 +1148,7 @@ async function handlePurchaseCallback(
       await showHtml(
         ctx,
         messages[language].chooseDuration(
-          server ? `${server.location} ${server.flag}` : "—",
+          server ? locationLabel(server, language) : "—",
           formatGigabytes(draft.volumeGb ?? 0, language),
         ),
         durationKeyboard(language),
@@ -1161,7 +1176,7 @@ async function handlePurchaseCallback(
     });
     await showHtml(
       ctx,
-      messages[language].chooseVolume(`${server.location} ${server.flag}`),
+      messages[language].chooseVolume(locationLabel(server, language)),
       volumeKeyboard(language),
     );
     return true;
@@ -1175,7 +1190,7 @@ async function handlePurchaseCallback(
       return true;
     }
     const server = draft.serverId ? await getServer(draft.serverId) : undefined;
-    const location = server ? `${server.location} ${server.flag}` : "—";
+    const location = server ? locationLabel(server, language) : "—";
     if (callbackData === "buy:volume:custom") {
       await setChatState(userId, "buy:volume:custom");
       await showHtml(
@@ -1215,7 +1230,7 @@ async function handlePurchaseCallback(
     await showHtml(
       ctx,
       messages[language].chooseDuration(
-        server ? `${server.location} ${server.flag}` : "—",
+        server ? locationLabel(server, language) : "—",
         formatGigabytes(volume, language),
       ),
       durationKeyboard(language),

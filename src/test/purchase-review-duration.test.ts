@@ -118,4 +118,16 @@ describe("purchase review duration formatting", () => {
     expect(review.mock.calls[0]?.[2]).toBe("۳۰ روز");
     expect(state.draft.durationDays).toBe(30);
   });
+  it("marks the order as short of funds when the wallet is below the final price", async () => {
+    state.user.balanceToman = 2999;
+    const review = vi.spyOn(messages.fa, "review");
+    await selectDuration();
+    expect(review.mock.calls[0]?.[3]).toBe("۳٬۰۰۰ تومان");
+    expect(review.mock.calls[0]?.[5]).toBe(false);
+    state.user.balanceToman = 3000;
+    state.draft.step = "days";
+    await selectDuration();
+    expect(review.mock.calls[1]?.[5]).toBe(true);
+    state.user.balanceToman = 50000;
+  });
 });

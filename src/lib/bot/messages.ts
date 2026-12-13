@@ -185,23 +185,30 @@ const fa = {
   noServers:
     "در حال حاضر سرور قابل‌فروشی پیکربندی نشده است.\n\n⚠️ خرید تا زمان فعال‌شدن سرور و تعیین قیمت امکان‌پذیر نیست.",
   chooseServer:
-    "🌍 <b>انتخاب موقعیت</b>\n\nسرور موردنظر خود را انتخاب کنید.\n\n🧭 مرحله : ۱ از ۴\n📍 انتخاب شما : هنوز انتخاب نشده\n\n⚡️ تمامی لوکیشن‌ها فعال، پرسرعت و با تضمین کیفیت ارائه می‌شوند.",
+    "🌍 <b>انتخاب موقعیت</b>\n\nسرور موردنظر خود را انتخاب کنید.\n\n🧭 مرحله: ۱ از ۴  ▰▱▱▱\n📍 انتخاب شما: هنوز انتخاب نشده\n\n⚡️ تمامی لوکیشن‌ها فعال، پرسرعت و با تضمین کیفیت ارائه می‌شوند.",
   chooseVolume: (location: string) =>
-    `📦 <b>انتخاب حجم</b>\n\nحجم موردنیاز سرویس خود را انتخاب کنید.\n\n🧭 مرحله : ۲ از ۴\n🌍 موقعیت : ${escapeHtml(location)}\n📦 حجم : هنوز انتخاب نشده\n\n💡 حجم قابل انتخاب از ۱ تا ۲۰ گیگابایت است، یا حجم دلخواه خود را وارد کنید.`,
+    `📦 <b>انتخاب حجم</b>\n\nحجم موردنیاز سرویس خود را انتخاب کنید.\n\n🧭 مرحله: ۲ از ۴  ▰▰▱▱\n🌍 موقعیت: ${escapeHtml(location)}\n📦 حجم: هنوز انتخاب نشده\n\n💡 حجم قابل انتخاب از ۱ تا ۲۰ گیگابایت است، یا حجم دلخواه خود را وارد کنید.`,
   customVolumePrompt: (location: string) =>
     `✏️ حجم دلخواه\n\nمقدار حجم موردنظر خود را به گیگابایت ارسال کنید.\n\n🌍 موقعیت انتخاب‌شده : ${escapeHtml(location)}\n💡 عددی بین ۱ تا ۵۰ گیگابایت وارد کنید، مثل: ۳۵`,
   customVolumeInvalid:
     "⚠️ مقدار نامعتبر است\n\nحجم باید بین ۱ تا ۵۰ گیگابایت باشد.\n\n💡 دوباره تلاش کنید یا از گزینه‌های آماده استفاده کنید.",
   chooseDuration: (location: string, volume: string) =>
-    `📅 <b>انتخاب مدت</b>\n\nمدت اعتبار سرویس خود را انتخاب کنید.\n\n🧭 مرحله : ۳ از ۴\n🌍 موقعیت : ${escapeHtml(location)}\n📦 حجم : ${escapeHtml(volume)}\n📅 مدت : هنوز انتخاب نشده\n\n⏳ توجه: زمان سرویس از لحظه اتصال و اولین استفاده محاسبه خواهد شد.`,
+    `📅 <b>انتخاب مدت</b>\n\nمدت اعتبار سرویس خود را انتخاب کنید.\n\n🧭 مرحله: ۳ از ۴  ▰▰▰▱\n🌍 موقعیت: ${escapeHtml(location)}\n📦 حجم: ${escapeHtml(volume)}\n📅 مدت: هنوز انتخاب نشده\n\n⏳ زمان سرویس از لحظه اتصال و اولین استفاده محاسبه خواهد شد.`,
   renewChooseDuration: (location: string, volume: string, expires: string) =>
     `🔄 تمدید سرویس\n\nمدت جدید سرویس خود را انتخاب کنید.\n\n🌍 موقعیت سرور : ${location}\n📦 حجم سرویس : ${volume}\n📅 اعتبار فعلی تا : ${expires}`,
   renewReview: (location: string, volume: string, days: string, amount: string, balance: string) =>
     `🧾 تأیید تمدید\n\nاطلاعات تمدید را بررسی کنید.\n\n🌍 سرور : ${location}\n📦 حجم : ${volume}\n📅 مدت تمدید : ${days}\n💰 مبلغ : ${amount}\n💳 موجودی : ${balance}\n\n🟢 وضعیت : آماده پرداخت`,
   renewalSucceeded: (location: string, days: string, expires: string, amount: string) =>
     `✅ تمدید سرویس انجام شد\n\n🌍 سرور : ${location}\n📅 مدت افزوده‌شده : ${days}\n📅 اعتبار جدید تا : ${expires}\n💰 مبلغ پرداختی : ${amount}\n🟢 وضعیت : فعال`,
-  review: (location: string, volume: string, days: string, amount: string, balance: string) =>
-    `🧾 <b>سفارش شما</b>\n\nاطلاعات سفارش را بررسی کنید.\n\n🧭 مرحله: ۴ از ۴\n🌍 موقعیت سرور: ${escapeHtml(location)}\n📦 حجم سرویس: ${escapeHtml(volume)}\n📅 مدت سرویس: ${escapeHtml(days)}\n\n💵 مبلغ نهایی: ${escapeHtml(amount)}\n💳 موجودی کیف پول: ${escapeHtml(balance)}\n✅ وضعیت: آماده پرداخت\n\n📌 نکات مهم پیش از پرداخت:\n• اگر کد تخفیف دارید، ابتدا آن را ثبت و سپس تأیید کنید.\n• پس از پرداخت، سرویس بلافاصله ساخته و تحویل داده می‌شود.`,
+  review: (
+    location: string,
+    volume: string,
+    days: string,
+    amount: string,
+    balance: string,
+    ready = true,
+  ) =>
+    `🧾 <b>سفارش شما</b>\n\nاطلاعات سفارش را بررسی کنید.\n\n🧭 مرحله: ۴ از ۴  ▰▰▰▰\n🌍 موقعیت سرور: ${escapeHtml(location)}\n📦 حجم سرویس: ${escapeHtml(volume)}\n📅 مدت سرویس: ${escapeHtml(days)}\n\n💵 مبلغ نهایی: ${escapeHtml(amount)}\n💳 موجودی کیف پول: ${escapeHtml(balance)}\n✅ وضعیت: ${ready ? "آماده پرداخت" : "موجودی ناکافی"}\n\n📌 نکات مهم پیش از پرداخت:\n\n• اگر کد تخفیف دارید، ابتدا آن را ثبت و سپس تأیید کنید.\n• پس از پرداخت، سرویس بلافاصله ساخته و تحویل داده می‌شود.`,
   insufficient: (amount: string, balance: string, gap: string) =>
     `💳 موجودی کافی نیست\n\nموجودی کیف پول برای این سفارش کافی نیست.\n\n💰 مبلغ موردنیاز : ${amount}\n💳 موجودی فعلی : ${balance}\n📉 کمبود موجودی : ${gap}\n\n⚠️ درگاه پرداخت هنوز پیکربندی نشده است.`,
   paymentUnavailable:
@@ -227,8 +234,9 @@ const fa = {
     discountAmount: string,
     finalAmount: string,
     balance: string,
+    ready = true,
   ) =>
-    `🧾 <b>سفارش شما</b>\n\nاطلاعات سفارش را بررسی کنید.\n\n🧭 مرحله: ۴ از ۴\n🌍 موقعیت سرور: ${escapeHtml(location)}\n📦 حجم سرویس: ${escapeHtml(volume)}\n📅 مدت سرویس: ${escapeHtml(days)}\n\n💰 مبلغ اصلی: ${escapeHtml(baseAmount)}\n🎟 کد تخفیف: ${escapeHtml(discountCode)} ✅\n🔻 میزان تخفیف: ${escapeHtml(discountAmount)}\n💵 مبلغ نهایی: ${escapeHtml(finalAmount)}\n\n💳 موجودی کیف پول: ${escapeHtml(balance)}\n✅ وضعیت: آماده پرداخت\n\n📌 نکات مهم پیش از پرداخت:\n• پس از پرداخت، سرویس بلافاصله ساخته و تحویل داده می‌شود.`,
+    `🧾 <b>سفارش شما</b>\n\nاطلاعات سفارش را بررسی کنید.\n\n🧭 مرحله: ۴ از ۴  ▰▰▰▰\n🌍 موقعیت سرور: ${escapeHtml(location)}\n📦 حجم سرویس: ${escapeHtml(volume)}\n📅 مدت سرویس: ${escapeHtml(days)}\n\n💰 مبلغ اصلی: ${escapeHtml(baseAmount)}\n🎟 کد تخفیف: ${escapeHtml(discountCode)} ✅\n🔻 میزان تخفیف: ${escapeHtml(discountAmount)}\n💵 مبلغ نهایی: ${escapeHtml(finalAmount)}\n\n💳 موجودی کیف پول: ${escapeHtml(balance)}\n✅ وضعیت: ${ready ? "آماده پرداخت" : "موجودی ناکافی"}\n\n📌 نکات مهم پیش از پرداخت:\n\n• پس از پرداخت، سرویس بلافاصله ساخته و تحویل داده می‌شود.`,
   renewReviewWithDiscount: (
     location: string,
     volume: string,
