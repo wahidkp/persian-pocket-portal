@@ -57,3 +57,4 @@ belong to this project, so change one only when the user asks for a different
 standard. Only Oxlint loads `tools/oxlint/`, `@cloudflare/oxlint-config`,
 `@oxlint/plugins` and `oxlint-tsgolint`, so keep them even when a tool reports
 them unused.
+- The panel client re-reads the CSRF token after sign-in (`panel/csrf-token`, then the panel page) before any write. Why: the panel rejects the login-page token with HTTP 403 on client creation while read-only health checks still pass.

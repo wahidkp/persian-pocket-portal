@@ -63,6 +63,8 @@ export class PanelError extends Error {
   }
 }
 
+const CSRF_META = /<meta\s+name=["']csrf-token["']\s+content=["']([^"']+)["']/i;
+
 export class ThreeXUIClient {
   private cookie = "";
   private csrfToken = "";
@@ -179,8 +181,7 @@ export class ThreeXUIClient {
   private async login(): Promise<void> {
     const page = await this.request("", { method: "GET" }, false);
     const html = await page.text();
-    this.csrfToken =
-      html.match(/<meta\s+name=["']csrf-token["']\s+content=["']([^"']+)["']/i)?.[1] ?? "";
+    this.csrfToken = html.match(CSRF_META)?.[1] ?? "";
     if (!this.csrfToken) {
       throw new PanelError(
         "توکن امنیتی صفحه ورود پنل پیدا نشد",
@@ -207,6 +208,35 @@ export class ThreeXUIClient {
     }
     if (!this.cookie)
       throw new PanelError("پنل کوکی نشست صادر نکرد", "3X-UI did not issue a session cookie.");
+    await this.refreshCsrfToken();
+  }
+
+  /**
+   * The panel issues a new CSRF token for the signed-in session; the login-page token
+   * is rejected with HTTP 403 on every write. Older panels without the endpoint keep
+   * the login-page token.
+   */
+  private async refreshCsrfToken(): Promise<void> {
+    try {
+      const envelope = await this.json(
+        await this.request("panel/csrf-token", { method: "GET" }, false),
+      );
+      if (envelope.success === true && typeof envelope.obj === "string" && envelope.obj !== "") {
+        this.csrfToken = envelope.obj;
+        return;
+      }
+    } catch {
+      // Fall through to the panel page.
+    }
+    try {
+      const html = await (await this.request("panel/", { method: "GET" }, false)).text();
+      const token = html.match(CSRF_META)?.[1] ?? "";
+      if (token !== "") {
+        this.csrfToken = token;
+      }
+    } catch {
+      // Keep the login-page token.
+    }
   }
 
   private async inbounds(): Promise<Inbound[]> {
