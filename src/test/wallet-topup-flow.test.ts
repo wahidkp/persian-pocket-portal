@@ -1,6 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { Bot } from "grammy";
-import { Response } from "node-fetch";
 import type { User } from "@/lib/bot/db.server";
 import { handleAdminPanelCallback } from "@/lib/bot/admin";
 import {
