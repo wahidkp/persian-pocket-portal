@@ -199,8 +199,8 @@ function discountButton(
 }
 
 /**
- * Step 4: pay (or add funds when the wallet is short), register a discount code
- * (hidden once a code is applied), then previous step | cancel.
+ * Step 4, a 2x2 grid: pay (or add funds when the wallet is short) | register a discount code
+ * (remove it once one is applied), then back | cancel.
  */
 export function reviewKeyboard(language: Language, hasDiscount = false, canPay = true) {
   const fa = language === "fa";
@@ -210,13 +210,15 @@ export function reviewKeyboard(language: Language, hasDiscount = false, canPay =
   } else {
     keyboard.text(`${KEEP_ROW}${fa ? "💳 افزایش موجودی" : "💳 Add funds"}`, "wallet:add");
   }
-  keyboard.row();
-  if (!hasDiscount) {
-    keyboard
-      .text(`${KEEP_ROW}${fa ? "🎟 ثبت کد تخفیف" : "🎟 Enter discount code"}`, "buy:discount:apply")
-      .row();
+  if (hasDiscount) {
+    keyboard.text(fa ? "🗑 حذف کد تخفیف" : "🗑 Remove discount code", "buy:discount:remove");
+  } else {
+    keyboard.text(fa ? "🎟 ثبت کد تخفیف" : "🎟 Enter discount code", "buy:discount:apply");
   }
-  return purchaseNav(keyboard, language);
+  return keyboard
+    .row()
+    .text(`${KEEP_ROW}${fa ? "🔙 بازگشت" : "🔙 Back"}`, "buy:back")
+    .text(quit(language), "buy:cancel");
 }
 
 export function servicesKeyboard(

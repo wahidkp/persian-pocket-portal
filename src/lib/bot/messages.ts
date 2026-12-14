@@ -208,7 +208,7 @@ const fa = {
     balance: string,
     ready = true,
   ) =>
-    `🧾 <b>سفارش شما</b>\n\nاطلاعات سفارش را بررسی کنید.\n\n🧭 مرحله: ۴ از ۴  ▰▰▰▰\n🌍 موقعیت سرور: ${escapeHtml(location)}\n📦 حجم سرویس: ${escapeHtml(volume)}\n📅 مدت سرویس: ${escapeHtml(days)}\n\n💵 مبلغ نهایی: ${escapeHtml(amount)}\n💳 موجودی کیف پول: ${escapeHtml(balance)}\n✅ وضعیت: ${ready ? "آماده پرداخت" : "موجودی ناکافی"}\n\n📌 نکات مهم پیش از پرداخت:\n\n• اگر کد تخفیف دارید، ابتدا آن را ثبت و سپس تأیید کنید.\n• پس از پرداخت، سرویس بلافاصله ساخته و تحویل داده می‌شود.`,
+    `🧾 <b>سفارش شما</b>\n\nلطفاً سفارش خود را بررسی و تأیید کنید\n\n🧭 مرحله: ۴ از ۴  ▰▰▰▰\n🌍 موقعیت سرور: ${escapeHtml(location)}\n📦 حجم سرویس: ${escapeHtml(volume)}\n📅 مدت سرویس: ${escapeHtml(days)}\n\n💰 مبلغ قابل پرداخت: ${escapeHtml(amount)}\n💳 موجودی کیف پول: ${escapeHtml(balance)}\n✅ وضعیت: ${ready ? "آماده پرداخت" : "موجودی ناکافی"}\n\n📌 نکات مهم:\n\n• کد تخفیف را قبل از پرداخت ثبت کنید.\n• سرویس بلافاصله پس از پرداخت تحویل می‌شود.`,
   insufficient: (amount: string, balance: string, gap: string) =>
     `💳 موجودی کافی نیست\n\nموجودی کیف پول برای این سفارش کافی نیست.\n\n💰 مبلغ موردنیاز : ${amount}\n💳 موجودی فعلی : ${balance}\n📉 کمبود موجودی : ${gap}\n\n⚠️ درگاه پرداخت هنوز پیکربندی نشده است.`,
   paymentUnavailable:
@@ -236,7 +236,7 @@ const fa = {
     balance: string,
     ready = true,
   ) =>
-    `🧾 <b>سفارش شما</b>\n\nاطلاعات سفارش را بررسی کنید.\n\n🧭 مرحله: ۴ از ۴  ▰▰▰▰\n🌍 موقعیت سرور: ${escapeHtml(location)}\n📦 حجم سرویس: ${escapeHtml(volume)}\n📅 مدت سرویس: ${escapeHtml(days)}\n\n💰 مبلغ اصلی: ${escapeHtml(baseAmount)}\n🎟 کد تخفیف: ${escapeHtml(discountCode)} ✅\n🔻 میزان تخفیف: ${escapeHtml(discountAmount)}\n💵 مبلغ نهایی: ${escapeHtml(finalAmount)}\n\n💳 موجودی کیف پول: ${escapeHtml(balance)}\n✅ وضعیت: ${ready ? "آماده پرداخت" : "موجودی ناکافی"}\n\n📌 نکات مهم پیش از پرداخت:\n\n• پس از پرداخت، سرویس بلافاصله ساخته و تحویل داده می‌شود.`,
+    `🧾 <b>سفارش شما</b>\n\nلطفاً سفارش خود را بررسی و تأیید کنید\n\n🧭 مرحله: ۴ از ۴  ▰▰▰▰\n🌍 موقعیت سرور: ${escapeHtml(location)}\n📦 حجم سرویس: ${escapeHtml(volume)}\n📅 مدت سرویس: ${escapeHtml(days)}\n\n🏷 مبلغ اصلی: ${escapeHtml(baseAmount)}\n🎟 کد تخفیف: ${escapeHtml(discountCode)} ✅\n🔻 میزان تخفیف: ${escapeHtml(discountAmount)}\n\n💰 مبلغ قابل پرداخت: ${escapeHtml(finalAmount)}\n💳 موجودی کیف پول: ${escapeHtml(balance)}\n✅ وضعیت: ${ready ? "آماده پرداخت" : "موجودی ناکافی"}\n\n📌 نکات مهم:\n\n• برای حذف کد تخفیف از دکمه زیر استفاده کنید.\n• سرویس بلافاصله پس از پرداخت تحویل می‌شود.`,
   renewReviewWithDiscount: (
     location: string,
     volume: string,

@@ -1,6 +1,6 @@
 # ApexNet Bot — Complete Message & Menu Reference
 
-Generated from source code on 2026-12-13 by `scripts/generate-bot-messages-doc.ts`, which parses every file under `src/lib/bot/` (`admin-management.ts`, `admin-permissions.ts`, `admin-ui.ts`, `admin.ts`, `bot-deadline.ts`, `callback-ack.ts`, `card-payments.ts`, `commands.ts`, `crypto.ts`, `dashboard.ts`, `db.server.ts`, `forced.ts`, `handlers.ts`, `index.ts`, `item-grid.ts`, `keyboard-layout.ts`, `keyboards.ts`, `logger.ts`, `messages.ts`, `public-id.ts`, `purchase.ts`, `referrals.ts`, `repository.ts`, `sched-admin.ts`, `sched-config.ts`, `sched-engine.ts`, `sched-flags.ts`, `sched-pure.ts`, `server-config.ts`, `server-settings.ts`, `subscription.ts`, `support-contact.ts`, `support.ts`, `thank-you.ts`, `three-x-ui.ts`, `usage.ts`) with the TypeScript compiler. All text is copied verbatim from source. Template placeholders are shown as `{expression}` exactly as written in the code; conditional text is shown as `{condition ? «A» : «B»}` so every variant is visible.
+Generated from source code on 2026-12-14 by `scripts/generate-bot-messages-doc.ts`, which parses every file under `src/lib/bot/` (`admin-management.ts`, `admin-permissions.ts`, `admin-ui.ts`, `admin.ts`, `bot-deadline.ts`, `callback-ack.ts`, `card-payments.ts`, `commands.ts`, `crypto.ts`, `dashboard.ts`, `db.server.ts`, `forced.ts`, `handlers.ts`, `index.ts`, `item-grid.ts`, `keyboard-layout.ts`, `keyboards.ts`, `logger.ts`, `messages.ts`, `public-id.ts`, `purchase.ts`, `referrals.ts`, `repository.ts`, `sched-admin.ts`, `sched-config.ts`, `sched-engine.ts`, `sched-flags.ts`, `sched-pure.ts`, `server-config.ts`, `server-settings.ts`, `subscription.ts`, `support-contact.ts`, `support.ts`, `thank-you.ts`, `three-x-ui.ts`, `usage.ts`) with the TypeScript compiler. All text is copied verbatim from source. Template placeholders are shown as `{expression}` exactly as written in the code; conditional text is shown as `{condition ? «A» : «B»}` so every variant is visible.
 
 ## Table of Contents
 - [1. Navigation Tree — User Side](#1-navigation-tree--user-side)
@@ -1140,21 +1140,21 @@ Select your service duration.
 ```
 (location, volume, days, amount, balance, ready) → 🧾 <b>سفارش شما</b>
 
-اطلاعات سفارش را بررسی کنید.
+لطفاً سفارش خود را بررسی و تأیید کنید
 
 🧭 مرحله: ۴ از ۴  ▰▰▰▰
 🌍 موقعیت سرور: {escapeHtml(location)}
 📦 حجم سرویس: {escapeHtml(volume)}
 📅 مدت سرویس: {escapeHtml(days)}
 
-💵 مبلغ نهایی: {escapeHtml(amount)}
+💰 مبلغ قابل پرداخت: {escapeHtml(amount)}
 💳 موجودی کیف پول: {escapeHtml(balance)}
 ✅ وضعیت: {ready ? "آماده پرداخت" : "موجودی ناکافی"}
 
-📌 نکات مهم پیش از پرداخت:
+📌 نکات مهم:
 
-• اگر کد تخفیف دارید، ابتدا آن را ثبت و سپس تأیید کنید.
-• پس از پرداخت، سرویس بلافاصله ساخته و تحویل داده می‌شود.
+• کد تخفیف را قبل از پرداخت ثبت کنید.
+• سرویس بلافاصله پس از پرداخت تحویل می‌شود.
 ```
 
 **English:**
@@ -1312,24 +1312,25 @@ The server could not create your service. The reserved amount has been returned 
 ```
 (location, volume, days, baseAmount, discountCode, discountAmount, finalAmount, balance, ready) → 🧾 <b>سفارش شما</b>
 
-اطلاعات سفارش را بررسی کنید.
+لطفاً سفارش خود را بررسی و تأیید کنید
 
 🧭 مرحله: ۴ از ۴  ▰▰▰▰
 🌍 موقعیت سرور: {escapeHtml(location)}
 📦 حجم سرویس: {escapeHtml(volume)}
 📅 مدت سرویس: {escapeHtml(days)}
 
-💰 مبلغ اصلی: {escapeHtml(baseAmount)}
+🏷 مبلغ اصلی: {escapeHtml(baseAmount)}
 🎟 کد تخفیف: {escapeHtml(discountCode)} ✅
 🔻 میزان تخفیف: {escapeHtml(discountAmount)}
-💵 مبلغ نهایی: {escapeHtml(finalAmount)}
 
+💰 مبلغ قابل پرداخت: {escapeHtml(finalAmount)}
 💳 موجودی کیف پول: {escapeHtml(balance)}
 ✅ وضعیت: {ready ? "آماده پرداخت" : "موجودی ناکافی"}
 
-📌 نکات مهم پیش از پرداخت:
+📌 نکات مهم:
 
-• پس از پرداخت، سرویس بلافاصله ساخته و تحویل داده می‌شود.
+• برای حذف کد تخفیف از دکمه زیر استفاده کنید.
+• سرویس بلافاصله پس از پرداخت تحویل می‌شود.
 ```
 
 **English:**
@@ -7737,24 +7738,31 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 ```
 [L209] {KEEP_ROW}{fa ? "✅ تأیید و پرداخت" : "✅ Confirm and pay"}
 [L211] {KEEP_ROW}{fa ? "💳 افزایش موجودی" : "💳 Add funds"}
-[L217] {KEEP_ROW}{fa ? "🎟 ثبت کد تخفیف" : "🎟 Enter discount code"}
+[L214] 🗑 حذف کد تخفیف
+[L214] 🗑 Remove discount code
+[L216] 🎟 ثبت کد تخفیف
+[L216] 🎟 Enter discount code
+[L220] {KEEP_ROW}{fa ? "🔙 بازگشت" : "🔙 Back"}
 ```
 
 **Buttons:**
 ```
 [ {KEEP_ROW}{fa ? "✅ تأیید و پرداخت" : "✅ Confirm and pay"} ] → buy:confirm
 [ {KEEP_ROW}{fa ? "💳 افزایش موجودی" : "💳 Add funds"} ] → wallet:add
-[ {KEEP_ROW}{fa ? "🎟 ثبت کد تخفیف" : "🎟 Enter discount code"} ] → buy:discount:apply
+[ {fa ? «🗑 حذف کد تخفیف» : «🗑 Remove discount code»} ] → buy:discount:remove
+[ {fa ? «🎟 ثبت کد تخفیف» : «🎟 Enter discount code»} ] → buy:discount:apply
+[ {quit(language)} ] → buy:cancel
+[ {KEEP_ROW}{fa ? "🔙 بازگشت" : "🔙 Back"} ] → buy:back
 ```
 
 #### servicesKeyboard()
 **File:** `src/lib/bot/keyboards.ts`
 
 ```
-[L241] {first.status === "active" ? "🟢" : "🔴"} {first.isTrial ? "🆓 " : ""}{first.code} {first.flag}
-[L246] {second.status === "active" ? "🟢" : "🔴"} {second.isTrial ? "🆓 " : ""}{second.code} {second.flag}
-[L257] 🔙 منوی اصلی
-[L257] 🔙 Main menu
+[L240] {first.status === "active" ? "🟢" : "🔴"} {first.isTrial ? "🆓 " : ""}{first.code} {first.flag}
+[L245] {second.status === "active" ? "🟢" : "🔴"} {second.isTrial ? "🆓 " : ""}{second.code} {second.flag}
+[L256] 🔙 منوی اصلی
+[L256] 🔙 Main menu
 ```
 
 **Buttons:**
@@ -7772,16 +7780,16 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/keyboards.ts`
 
 ```
-[L268] 🔐 دریافت کانفیگ
-[L268] 🔐 Get configuration
-[L269] 📱 QR کد
-[L269] 📱 QR code
-[L271] 📊 مصرف سرویس
-[L271] 📊 Service usage
-[L273] 🔄 تمدید سرویس
-[L273] 🔄 Renew service
-[L273] ↩️ بازگشت
-[L273] ↩️ Back
+[L267] 🔐 دریافت کانفیگ
+[L267] 🔐 Get configuration
+[L268] 📱 QR کد
+[L268] 📱 QR code
+[L270] 📊 مصرف سرویس
+[L270] 📊 Service usage
+[L272] 🔄 تمدید سرویس
+[L272] 🔄 Renew service
+[L272] ↩️ بازگشت
+[L272] ↩️ Back
 ```
 
 **Buttons:**
@@ -7797,7 +7805,7 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/keyboards.ts`
 
 ```
-[L285] {new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(duration)} {language === "fa" ? "روز" : "days"}
+[L284] {new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(duration)} {language === "fa" ? "روز" : "days"}
 ```
 
 **Buttons:**
@@ -7811,14 +7819,14 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/keyboards.ts`
 
 ```
-[L306] 🔐 دریافت کانفیگ
-[L306] 🔐 Get configuration
-[L307] 📱 QR کد
-[L307] 📱 QR code
-[L309] 📦 سرویس‌های من
-[L309] 📦 My services
-[L310] 🏠 منوی اصلی
-[L310] 🏠 Main menu
+[L305] 🔐 دریافت کانفیگ
+[L305] 🔐 Get configuration
+[L306] 📱 QR کد
+[L306] 📱 QR code
+[L308] 📦 سرویس‌های من
+[L308] 📦 My services
+[L309] 🏠 منوی اصلی
+[L309] 🏠 Main menu
 ```
 
 **Buttons:**
@@ -7833,12 +7841,12 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/keyboards.ts`
 
 ```
-[L316] ➕ افزایش موجودی
-[L316] ➕ Add funds
-[L317] 📜 تاریخچه تراکنش‌ها
-[L317] 📜 Transaction history
-[L320] 🔙 منوی اصلی
-[L320] 🔙 Main menu
+[L315] ➕ افزایش موجودی
+[L315] ➕ Add funds
+[L316] 📜 تاریخچه تراکنش‌ها
+[L316] 📜 Transaction history
+[L319] 🔙 منوی اصلی
+[L319] 🔙 Main menu
 ```
 
 **Buttons:**
@@ -7853,23 +7861,23 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/keyboards.ts`
 
 ```
-[L326] 🔌 مشکل اتصال
-[L326] 🔌 Connection
-[L327] 📦 مشکل سرویس
-[L327] 📦 Service
-[L329] 💳 مشکل پرداخت
-[L329] 💳 Payment
-[L330] 🛒 مشکل خرید
-[L330] 🛒 Purchase
-[L332] ❓ سایر موارد
-[L332] ❓ Other
-[L334] 📋 درخواست‌های من
-[L334] 📋 My requests
-[L336]  ({new Intl.NumberFormat(fa ? "fa-IR" : "en-US").format(activeTickets)})
-[L341] ↩️ بازگشت
-[L341] ↩️ Back
-[L342] 🏠 منوی اصلی
-[L342] 🏠 Main menu
+[L325] 🔌 مشکل اتصال
+[L325] 🔌 Connection
+[L326] 📦 مشکل سرویس
+[L326] 📦 Service
+[L328] 💳 مشکل پرداخت
+[L328] 💳 Payment
+[L329] 🛒 مشکل خرید
+[L329] 🛒 Purchase
+[L331] ❓ سایر موارد
+[L331] ❓ Other
+[L333] 📋 درخواست‌های من
+[L333] 📋 My requests
+[L335]  ({new Intl.NumberFormat(fa ? "fa-IR" : "en-US").format(activeTickets)})
+[L340] ↩️ بازگشت
+[L340] ↩️ Back
+[L341] 🏠 منوی اصلی
+[L341] 🏠 Main menu
 ```
 
 **Buttons:**
@@ -7888,14 +7896,14 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/keyboards.ts`
 
 ```
-[L348] 🌐 تغییر زبان
-[L348] 🌐 Change language
-[L350] 🔔 اعلان سرویس
-[L350] 🔔 Service alerts
-[L351] 💳 اعلان پرداخت
-[L351] 💳 Payment alerts
-[L353] 📅 اعلان انقضا
-[L353] 📅 Expiry alerts
+[L347] 🌐 تغییر زبان
+[L347] 🌐 Change language
+[L349] 🔔 اعلان سرویس
+[L349] 🔔 Service alerts
+[L350] 💳 اعلان پرداخت
+[L350] 💳 Payment alerts
+[L352] 📅 اعلان انقضا
+[L352] 📅 Expiry alerts
 ```
 
 **Buttons:**
@@ -7911,16 +7919,16 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/keyboards.ts`
 
 ```
-[L361] 🔌 مشکل اتصال
-[L361] 🔌 Connection issue
-[L362] 📦 مشکل سرویس
-[L362] 📦 Service issue
-[L364] 💳 مشکل پرداخت
-[L364] 💳 Payment issue
-[L365] 🛒 مشکل خرید
-[L365] 🛒 Purchase issue
-[L367] ❓ سایر موارد
-[L367] ❓ Other
+[L360] 🔌 مشکل اتصال
+[L360] 🔌 Connection issue
+[L361] 📦 مشکل سرویس
+[L361] 📦 Service issue
+[L363] 💳 مشکل پرداخت
+[L363] 💳 Payment issue
+[L364] 🛒 مشکل خرید
+[L364] 🛒 Purchase issue
+[L366] ❓ سایر موارد
+[L366] ❓ Other
 ```
 
 **Buttons:**
@@ -7937,7 +7945,7 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/keyboards.ts`
 
 ```
-[L374] {prefix}:discount:cancel
+[L373] {prefix}:discount:cancel
 ```
 
 **Buttons:**
@@ -7949,24 +7957,24 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/keyboards.ts`
 
 ```
-[L377] 🏠 منوی اصلی
-[L377] 🏠 Main menu
+[L376] 🏠 منوی اصلی
+[L376] 🏠 Main menu
 ```
 
 #### trialBack()
 **File:** `src/lib/bot/keyboards.ts`
 
 ```
-[L378] ↩️ بازگشت
-[L378] ↩️ Back
+[L377] ↩️ بازگشت
+[L377] ↩️ Back
 ```
 
 #### trialNameKeyboard()
 **File:** `src/lib/bot/keyboards.ts`
 
 ```
-[L392] 👤 {name}
-[L393] ⚡ ApexNet Test
+[L391] 👤 {name}
+[L392] ⚡ ApexNet Test
 ```
 
 **Buttons:**
@@ -7980,10 +7988,10 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/keyboards.ts`
 
 ```
-[L402] 📦 سرویس‌های من
-[L402] 📦 My services
-[L404] 🛒 خرید سرویس
-[L404] 🛒 Buy service
+[L401] 📦 سرویس‌های من
+[L401] 📦 My services
+[L403] 🛒 خرید سرویس
+[L403] 🛒 Buy service
 ```
 
 **Buttons:**
@@ -7997,10 +8005,10 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 **File:** `src/lib/bot/keyboards.ts`
 
 ```
-[L412] 🛒 خرید سرویس
-[L412] 🛒 Buy service
-[L415] 🔙 منوی اصلی
-[L415] 🔙 Main menu
+[L411] 🛒 خرید سرویس
+[L411] 🛒 Buy service
+[L414] 🔙 منوی اصلی
+[L414] 🔙 Main menu
 ```
 
 **Buttons:**
@@ -12124,67 +12132,70 @@ Our team is available around the clock and will reply soon.
 | keyboards.ts:187 | discountButton | {hasDiscount ? «{fa ? «🗑️ حذف کد تخفیف» : «🗑️ Remove discount code»}» : «{fa ? «🏷️ اعمال کد تخفیف» : «🏷️ Apply discount code»}»} | `{hasDiscount ? «{prefix}:discount:remove» : «{prefix}:discount:apply»}` | — |
 | keyboards.ts:209 | reviewKeyboard | {KEEP_ROW}{fa ? "✅ تأیید و پرداخت" : "✅ Confirm and pay"} | `buy:confirm` | handlers.ts:1266 |
 | keyboards.ts:211 | reviewKeyboard | {KEEP_ROW}{fa ? "💳 افزایش موجودی" : "💳 Add funds"} | `wallet:add` | card-payments.ts:625 |
-| keyboards.ts:215 | reviewKeyboard | {KEEP_ROW}{fa ? "🎟 ثبت کد تخفیف" : "🎟 Enter discount code"} | `buy:discount:apply` | handlers.ts:2506 |
-| keyboards.ts:240 | servicesKeyboard | {first.status === "active" ? "🟢" : "🔴"} {first.isTrial ? "🆓 " : ""}{first.code} {first.flag} | `service:view:{first.id}` | handlers.ts:2626 |
-| keyboards.ts:245 | servicesKeyboard | {second.status === "active" ? "🟢" : "🔴"} {second.isTrial ? "🆓 " : ""}{second.code} {second.flag} | `service:view:{second.id}` | handlers.ts:2626 |
-| keyboards.ts:253 | servicesKeyboard | {KEEP_ROW}{(language === "fa" ? "🔙 منوی اصلی" : "🔙 Main menu")} | `menu:home` | handlers.ts:1753 |
-| keyboards.ts:253 | servicesKeyboard | 📱 راهنمای اتصال / 📲 Connection guide | `menu:guide` | handlers.ts:1809 |
-| keyboards.ts:253 | servicesKeyboard | {KEEP_ROW}🛒 خرید سرویس / 🛍️ Buy service | `menu:buy` | handlers.ts:1757 |
-| keyboards.ts:259 | servicesKeyboard | ↩️ بازگشت / ↩️ Back | `menu:home` | handlers.ts:1753 |
-| keyboards.ts:259 | servicesKeyboard | 🛒 خرید سرویس / 🛍️ Buy service | `menu:buy` | handlers.ts:1757 |
-| keyboards.ts:267 | serviceKeyboard | ↩️ بازگشت / ↩️ Back | `menu:services` | handlers.ts:1760 |
-| keyboards.ts:267 | serviceKeyboard | {canRenew ? «{(fa ? "🔄 تمدید سرویس" : "🔄 Renew service")}» : «{fa ? «↩️ بازگشت» : «↩️ Back»}»} | `{canRenew ? «service:renew:{serviceId}» : «menu:services»}` | — |
-| keyboards.ts:267 | serviceKeyboard | {fa ? «📊 مصرف سرویس» : «📊 Service usage»} | `service:usage:{serviceId}` | handlers.ts:2626 |
-| keyboards.ts:267 | serviceKeyboard | {fa ? «📱 QR کد» : «📱 QR code»} | `service:qr:{serviceId}` | handlers.ts:2626 |
-| keyboards.ts:267 | serviceKeyboard | {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} | `service:config:{serviceId}` | handlers.ts:2626 |
-| keyboards.ts:284 | renewalDurationKeyboard | {new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(duration)} {language === "fa" ? "روز" : "days"} | `renew:days:{duration}` | handlers.ts:1500 |
-| keyboards.ts:290 | renewalDurationKeyboard | ❌ لغو / ❌ Cancel | `renew:cancel` | handlers.ts:1504 |
-| keyboards.ts:290 | renewalDurationKeyboard | ↩️ بازگشت / ↩️ Back | `renew:back` | handlers.ts:1514 |
-| keyboards.ts:297 | renewalReviewKeyboard | ✅ تأیید / ✅ Confirm | `renew:confirm` | handlers.ts:1500 |
-| keyboards.ts:299 | renewalReviewKeyboard | ❌ لغو / ❌ Cancel | `renew:cancel` | handlers.ts:1504 |
-| keyboards.ts:299 | renewalReviewKeyboard | ↩️ بازگشت / ↩️ Back | `renew:back` | handlers.ts:1514 |
-| keyboards.ts:305 | purchaseSuccessKeyboard | {fa ? «🏠 منوی اصلی» : «🏠 Main menu»} | `menu:home` | handlers.ts:1753 |
-| keyboards.ts:305 | purchaseSuccessKeyboard | {fa ? «📦 سرویس‌های من» : «📦 My services»} | `menu:services` | handlers.ts:1760 |
-| keyboards.ts:305 | purchaseSuccessKeyboard | {fa ? «📱 QR کد» : «📱 QR code»} | `service:qr:{serviceId}` | handlers.ts:2626 |
-| keyboards.ts:305 | purchaseSuccessKeyboard | {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} | `service:config:{serviceId}` | handlers.ts:2626 |
-| keyboards.ts:315 | walletKeyboard | {fa ? «🔙 منوی اصلی» : «🔙 Main menu»} | `menu:home` | handlers.ts:1753 |
-| keyboards.ts:315 | walletKeyboard | {KEEP_ROW}🛒 خرید سرویس / 🛍️ Buy service | `menu:buy` | handlers.ts:1757 |
-| keyboards.ts:315 | walletKeyboard | {fa ? «📜 تاریخچه تراکنش‌ها» : «📜 Transaction history»} | `wallet:transactions` | handlers.ts:2523 |
-| keyboards.ts:315 | walletKeyboard | {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} | `wallet:add` | card-payments.ts:625 |
-| keyboards.ts:325 | supportKeyboard | {fa ? «🏠 منوی اصلی» : «🏠 Main menu»} | `menu:home` | handlers.ts:1753 |
-| keyboards.ts:325 | supportKeyboard | {fa ? «↩️ بازگشت» : «↩️ Back»} | `menu:home` | handlers.ts:1753 |
-| keyboards.ts:325 | supportKeyboard | {(fa ? "📋 درخواست‌های من" : "📋 My requests")}{(activeTickets > 0 ? ` (${new Intl.NumberFormat(fa ? "fa-IR" : "en-US").format(activeTickets)})` : "")} | `menu:tickets` | handlers.ts:1840 |
-| keyboards.ts:325 | supportKeyboard | {fa ? «❓ سایر موارد» : «❓ Other»} | `support:subject:other` | handlers.ts:2487 |
-| keyboards.ts:325 | supportKeyboard | {fa ? «🛒 مشکل خرید» : «🛒 Purchase»} | `support:subject:purchase` | handlers.ts:2487 |
-| keyboards.ts:325 | supportKeyboard | {fa ? «💳 مشکل پرداخت» : «💳 Payment»} | `support:subject:payment` | handlers.ts:2487 |
-| keyboards.ts:325 | supportKeyboard | {fa ? «📦 مشکل سرویس» : «📦 Service»} | `support:subject:service` | handlers.ts:2487 |
-| keyboards.ts:325 | supportKeyboard | {fa ? «🔌 مشکل اتصال» : «🔌 Connection»} | `support:subject:connection` | handlers.ts:2487 |
-| keyboards.ts:347 | settingsKeyboard | ↩️ بازگشت / ↩️ Back | `menu:home` | handlers.ts:1753 |
-| keyboards.ts:347 | settingsKeyboard | {fa ? «📅 اعلان انقضا» : «📅 Expiry alerts»} | `settings:toggle:expiry` | handlers.ts:2561 |
-| keyboards.ts:347 | settingsKeyboard | {fa ? «💳 اعلان پرداخت» : «💳 Payment alerts»} | `settings:toggle:payment` | handlers.ts:2561 |
-| keyboards.ts:347 | settingsKeyboard | {fa ? «🔔 اعلان سرویس» : «🔔 Service alerts»} | `settings:toggle:service` | handlers.ts:2561 |
-| keyboards.ts:347 | settingsKeyboard | {fa ? «🌐 تغییر زبان» : «🌐 Change language»} | `settings:language` | handlers.ts:2556 |
-| keyboards.ts:360 | ticketSubjectsKeyboard | ↩️ بازگشت / ↩️ Back | `menu:support` | handlers.ts:1815 |
-| keyboards.ts:360 | ticketSubjectsKeyboard | {fa ? «❓ سایر موارد» : «❓ Other»} | `support:subject:other` | handlers.ts:2487 |
-| keyboards.ts:360 | ticketSubjectsKeyboard | {fa ? «🛒 مشکل خرید» : «🛒 Purchase issue»} | `support:subject:purchase` | handlers.ts:2487 |
-| keyboards.ts:360 | ticketSubjectsKeyboard | {fa ? «💳 مشکل پرداخت» : «💳 Payment issue»} | `support:subject:payment` | handlers.ts:2487 |
-| keyboards.ts:360 | ticketSubjectsKeyboard | {fa ? «📦 مشکل سرویس» : «📦 Service issue»} | `support:subject:service` | handlers.ts:2487 |
-| keyboards.ts:360 | ticketSubjectsKeyboard | {fa ? «🔌 مشکل اتصال» : «🔌 Connection issue»} | `support:subject:connection` | handlers.ts:2487 |
-| keyboards.ts:374 | discountPromptKeyboard | ❌ لغو / ❌ Cancel | `{prefix}:discount:cancel` | — |
-| keyboards.ts:383 | trialIntroKeyboard | ❌ انصراف / ❌ Cancel | `trial:cancel` | admin.ts:6384 |
-| keyboards.ts:383 | trialIntroKeyboard | ✅ تایید و دریافت / ✅ Confirm and claim | `trial:confirm` | — |
-| keyboards.ts:391 | trialNameKeyboard | 🔙 بازگشت / 🔙 Back | `(reply-keyboard button — sends its label as text)` | menuActionFromLabel |
-| keyboards.ts:391 | trialNameKeyboard | ⚡ ApexNet Test | `(reply-keyboard button — sends its label as text)` | menuActionFromLabel |
-| keyboards.ts:391 | trialNameKeyboard | 👤 {name} | `(reply-keyboard button — sends its label as text)` | menuActionFromLabel |
-| keyboards.ts:401 | trialSuccessKeyboard | 📱 راهنمای اتصال / 📲 Connection guide | `menu:guide` | handlers.ts:1809 |
-| keyboards.ts:401 | trialSuccessKeyboard | {KEEP_ROW}{(fa ? "🛒 خرید سرویس" : "🛒 Buy service")} | `menu:buy` | handlers.ts:1757 |
-| keyboards.ts:401 | trialSuccessKeyboard | {KEEP_ROW}{(fa ? "📦 سرویس‌های من" : "📦 My services")} | `menu:services` | handlers.ts:1760 |
-| keyboards.ts:411 | trialUnavailableKeyboard | {KEEP_ROW}{(fa ? "🔙 منوی اصلی" : "🔙 Main menu")} | `menu:home` | handlers.ts:1753 |
-| keyboards.ts:411 | trialUnavailableKeyboard | 💬 پشتیبانی / 💬 Support | `menu:support` | handlers.ts:1815 |
-| keyboards.ts:411 | trialUnavailableKeyboard | {KEEP_ROW}{(fa ? "🛒 خرید سرویس" : "🛒 Buy service")} | `menu:buy` | handlers.ts:1757 |
-| keyboards.ts:423 | trialFailedKeyboard | {trialHome(fa)} | `menu:home` | handlers.ts:1753 |
-| keyboards.ts:423 | trialFailedKeyboard | {trialBack(fa)} | `menu:home` | handlers.ts:1753 |
-| keyboards.ts:423 | trialFailedKeyboard | 💬 پشتیبانی / 💬 Support | `menu:support` | handlers.ts:1815 |
+| keyboards.ts:214 | reviewKeyboard | {fa ? «🗑 حذف کد تخفیف» : «🗑 Remove discount code»} | `buy:discount:remove` | handlers.ts:2506 |
+| keyboards.ts:216 | reviewKeyboard | {fa ? «🎟 ثبت کد تخفیف» : «🎟 Enter discount code»} | `buy:discount:apply` | handlers.ts:2506 |
+| keyboards.ts:218 | reviewKeyboard | {quit(language)} | `buy:cancel` | handlers.ts:1065 |
+| keyboards.ts:218 | reviewKeyboard | {KEEP_ROW}{fa ? "🔙 بازگشت" : "🔙 Back"} | `buy:back` | handlers.ts:1078 |
+| keyboards.ts:239 | servicesKeyboard | {first.status === "active" ? "🟢" : "🔴"} {first.isTrial ? "🆓 " : ""}{first.code} {first.flag} | `service:view:{first.id}` | handlers.ts:2626 |
+| keyboards.ts:244 | servicesKeyboard | {second.status === "active" ? "🟢" : "🔴"} {second.isTrial ? "🆓 " : ""}{second.code} {second.flag} | `service:view:{second.id}` | handlers.ts:2626 |
+| keyboards.ts:252 | servicesKeyboard | {KEEP_ROW}{(language === "fa" ? "🔙 منوی اصلی" : "🔙 Main menu")} | `menu:home` | handlers.ts:1753 |
+| keyboards.ts:252 | servicesKeyboard | 📱 راهنمای اتصال / 📲 Connection guide | `menu:guide` | handlers.ts:1809 |
+| keyboards.ts:252 | servicesKeyboard | {KEEP_ROW}🛒 خرید سرویس / 🛍️ Buy service | `menu:buy` | handlers.ts:1757 |
+| keyboards.ts:258 | servicesKeyboard | ↩️ بازگشت / ↩️ Back | `menu:home` | handlers.ts:1753 |
+| keyboards.ts:258 | servicesKeyboard | 🛒 خرید سرویس / 🛍️ Buy service | `menu:buy` | handlers.ts:1757 |
+| keyboards.ts:266 | serviceKeyboard | ↩️ بازگشت / ↩️ Back | `menu:services` | handlers.ts:1760 |
+| keyboards.ts:266 | serviceKeyboard | {canRenew ? «{(fa ? "🔄 تمدید سرویس" : "🔄 Renew service")}» : «{fa ? «↩️ بازگشت» : «↩️ Back»}»} | `{canRenew ? «service:renew:{serviceId}» : «menu:services»}` | — |
+| keyboards.ts:266 | serviceKeyboard | {fa ? «📊 مصرف سرویس» : «📊 Service usage»} | `service:usage:{serviceId}` | handlers.ts:2626 |
+| keyboards.ts:266 | serviceKeyboard | {fa ? «📱 QR کد» : «📱 QR code»} | `service:qr:{serviceId}` | handlers.ts:2626 |
+| keyboards.ts:266 | serviceKeyboard | {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} | `service:config:{serviceId}` | handlers.ts:2626 |
+| keyboards.ts:283 | renewalDurationKeyboard | {new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(duration)} {language === "fa" ? "روز" : "days"} | `renew:days:{duration}` | handlers.ts:1500 |
+| keyboards.ts:289 | renewalDurationKeyboard | ❌ لغو / ❌ Cancel | `renew:cancel` | handlers.ts:1504 |
+| keyboards.ts:289 | renewalDurationKeyboard | ↩️ بازگشت / ↩️ Back | `renew:back` | handlers.ts:1514 |
+| keyboards.ts:296 | renewalReviewKeyboard | ✅ تأیید / ✅ Confirm | `renew:confirm` | handlers.ts:1500 |
+| keyboards.ts:298 | renewalReviewKeyboard | ❌ لغو / ❌ Cancel | `renew:cancel` | handlers.ts:1504 |
+| keyboards.ts:298 | renewalReviewKeyboard | ↩️ بازگشت / ↩️ Back | `renew:back` | handlers.ts:1514 |
+| keyboards.ts:304 | purchaseSuccessKeyboard | {fa ? «🏠 منوی اصلی» : «🏠 Main menu»} | `menu:home` | handlers.ts:1753 |
+| keyboards.ts:304 | purchaseSuccessKeyboard | {fa ? «📦 سرویس‌های من» : «📦 My services»} | `menu:services` | handlers.ts:1760 |
+| keyboards.ts:304 | purchaseSuccessKeyboard | {fa ? «📱 QR کد» : «📱 QR code»} | `service:qr:{serviceId}` | handlers.ts:2626 |
+| keyboards.ts:304 | purchaseSuccessKeyboard | {fa ? «🔐 دریافت کانفیگ» : «🔐 Get configuration»} | `service:config:{serviceId}` | handlers.ts:2626 |
+| keyboards.ts:314 | walletKeyboard | {fa ? «🔙 منوی اصلی» : «🔙 Main menu»} | `menu:home` | handlers.ts:1753 |
+| keyboards.ts:314 | walletKeyboard | {KEEP_ROW}🛒 خرید سرویس / 🛍️ Buy service | `menu:buy` | handlers.ts:1757 |
+| keyboards.ts:314 | walletKeyboard | {fa ? «📜 تاریخچه تراکنش‌ها» : «📜 Transaction history»} | `wallet:transactions` | handlers.ts:2523 |
+| keyboards.ts:314 | walletKeyboard | {KEEP_ROW}{(fa ? "➕ افزایش موجودی" : "➕ Add funds")} | `wallet:add` | card-payments.ts:625 |
+| keyboards.ts:324 | supportKeyboard | {fa ? «🏠 منوی اصلی» : «🏠 Main menu»} | `menu:home` | handlers.ts:1753 |
+| keyboards.ts:324 | supportKeyboard | {fa ? «↩️ بازگشت» : «↩️ Back»} | `menu:home` | handlers.ts:1753 |
+| keyboards.ts:324 | supportKeyboard | {(fa ? "📋 درخواست‌های من" : "📋 My requests")}{(activeTickets > 0 ? ` (${new Intl.NumberFormat(fa ? "fa-IR" : "en-US").format(activeTickets)})` : "")} | `menu:tickets` | handlers.ts:1840 |
+| keyboards.ts:324 | supportKeyboard | {fa ? «❓ سایر موارد» : «❓ Other»} | `support:subject:other` | handlers.ts:2487 |
+| keyboards.ts:324 | supportKeyboard | {fa ? «🛒 مشکل خرید» : «🛒 Purchase»} | `support:subject:purchase` | handlers.ts:2487 |
+| keyboards.ts:324 | supportKeyboard | {fa ? «💳 مشکل پرداخت» : «💳 Payment»} | `support:subject:payment` | handlers.ts:2487 |
+| keyboards.ts:324 | supportKeyboard | {fa ? «📦 مشکل سرویس» : «📦 Service»} | `support:subject:service` | handlers.ts:2487 |
+| keyboards.ts:324 | supportKeyboard | {fa ? «🔌 مشکل اتصال» : «🔌 Connection»} | `support:subject:connection` | handlers.ts:2487 |
+| keyboards.ts:346 | settingsKeyboard | ↩️ بازگشت / ↩️ Back | `menu:home` | handlers.ts:1753 |
+| keyboards.ts:346 | settingsKeyboard | {fa ? «📅 اعلان انقضا» : «📅 Expiry alerts»} | `settings:toggle:expiry` | handlers.ts:2561 |
+| keyboards.ts:346 | settingsKeyboard | {fa ? «💳 اعلان پرداخت» : «💳 Payment alerts»} | `settings:toggle:payment` | handlers.ts:2561 |
+| keyboards.ts:346 | settingsKeyboard | {fa ? «🔔 اعلان سرویس» : «🔔 Service alerts»} | `settings:toggle:service` | handlers.ts:2561 |
+| keyboards.ts:346 | settingsKeyboard | {fa ? «🌐 تغییر زبان» : «🌐 Change language»} | `settings:language` | handlers.ts:2556 |
+| keyboards.ts:359 | ticketSubjectsKeyboard | ↩️ بازگشت / ↩️ Back | `menu:support` | handlers.ts:1815 |
+| keyboards.ts:359 | ticketSubjectsKeyboard | {fa ? «❓ سایر موارد» : «❓ Other»} | `support:subject:other` | handlers.ts:2487 |
+| keyboards.ts:359 | ticketSubjectsKeyboard | {fa ? «🛒 مشکل خرید» : «🛒 Purchase issue»} | `support:subject:purchase` | handlers.ts:2487 |
+| keyboards.ts:359 | ticketSubjectsKeyboard | {fa ? «💳 مشکل پرداخت» : «💳 Payment issue»} | `support:subject:payment` | handlers.ts:2487 |
+| keyboards.ts:359 | ticketSubjectsKeyboard | {fa ? «📦 مشکل سرویس» : «📦 Service issue»} | `support:subject:service` | handlers.ts:2487 |
+| keyboards.ts:359 | ticketSubjectsKeyboard | {fa ? «🔌 مشکل اتصال» : «🔌 Connection issue»} | `support:subject:connection` | handlers.ts:2487 |
+| keyboards.ts:373 | discountPromptKeyboard | ❌ لغو / ❌ Cancel | `{prefix}:discount:cancel` | — |
+| keyboards.ts:382 | trialIntroKeyboard | ❌ انصراف / ❌ Cancel | `trial:cancel` | admin.ts:6384 |
+| keyboards.ts:382 | trialIntroKeyboard | ✅ تایید و دریافت / ✅ Confirm and claim | `trial:confirm` | — |
+| keyboards.ts:390 | trialNameKeyboard | 🔙 بازگشت / 🔙 Back | `(reply-keyboard button — sends its label as text)` | menuActionFromLabel |
+| keyboards.ts:390 | trialNameKeyboard | ⚡ ApexNet Test | `(reply-keyboard button — sends its label as text)` | menuActionFromLabel |
+| keyboards.ts:390 | trialNameKeyboard | 👤 {name} | `(reply-keyboard button — sends its label as text)` | menuActionFromLabel |
+| keyboards.ts:400 | trialSuccessKeyboard | 📱 راهنمای اتصال / 📲 Connection guide | `menu:guide` | handlers.ts:1809 |
+| keyboards.ts:400 | trialSuccessKeyboard | {KEEP_ROW}{(fa ? "🛒 خرید سرویس" : "🛒 Buy service")} | `menu:buy` | handlers.ts:1757 |
+| keyboards.ts:400 | trialSuccessKeyboard | {KEEP_ROW}{(fa ? "📦 سرویس‌های من" : "📦 My services")} | `menu:services` | handlers.ts:1760 |
+| keyboards.ts:410 | trialUnavailableKeyboard | {KEEP_ROW}{(fa ? "🔙 منوی اصلی" : "🔙 Main menu")} | `menu:home` | handlers.ts:1753 |
+| keyboards.ts:410 | trialUnavailableKeyboard | 💬 پشتیبانی / 💬 Support | `menu:support` | handlers.ts:1815 |
+| keyboards.ts:410 | trialUnavailableKeyboard | {KEEP_ROW}{(fa ? "🛒 خرید سرویس" : "🛒 Buy service")} | `menu:buy` | handlers.ts:1757 |
+| keyboards.ts:422 | trialFailedKeyboard | {trialHome(fa)} | `menu:home` | handlers.ts:1753 |
+| keyboards.ts:422 | trialFailedKeyboard | {trialBack(fa)} | `menu:home` | handlers.ts:1753 |
+| keyboards.ts:422 | trialFailedKeyboard | 💬 پشتیبانی / 💬 Support | `menu:support` | handlers.ts:1815 |
 | referrals.ts:79 | referralScreen | {KEEP_ROW}🔙 منوی اصلی | `menu:home` | handlers.ts:1753 |
 | referrals.ts:79 | referralScreen | {KEEP_ROW}📤 ارسال لینک برای دوستان | `URL: https://t.me/share/url?url={encodeURIComponent(link)}` | — |
 | referrals.ts:113 | referralList | {r.reward_status === "paid" ? "✅" : r.reward_status === "available" ? "🎁" : "⏳"} {name} · {jday(r.created_at)} | `{r.reward_status === "available" ? «referral:claim:{r.id}» : «ref:noop»}` | — |
@@ -14087,7 +14098,7 @@ Chat states (text input steps) recognised in `bot.on("message:text")` and `handl
 
 ## 8. Coverage Check
 
-Second pass: 512 message-sending calls (`ctx.reply`, `editMessageText`, `sendMessage`, `sendPhoto`, `show`, `edit`, `answerCallbackQuery`, …) were found. Every literal they send is either a messages.ts key (Section 3) or a literal inside the enclosing function (Section 4). messages.ts keys: 104. Buttons: 676. Functions with inline text: 549.
+Second pass: 512 message-sending calls (`ctx.reply`, `editMessageText`, `sendMessage`, `sendPhoto`, `show`, `edit`, `answerCallbackQuery`, …) were found. Every literal they send is either a messages.ts key (Section 3) or a literal inside the enclosing function (Section 4). messages.ts keys: 104. Buttons: 679. Functions with inline text: 549.
 
 <details><summary>All message-sending call sites</summary>
 

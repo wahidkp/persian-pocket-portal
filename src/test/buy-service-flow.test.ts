@@ -39,7 +39,7 @@ describe("buy service: four-step texts", () => {
   });
 
   const summary = (status: string) =>
-    `🧾 سفارش شما\n\nاطلاعات سفارش را بررسی کنید.\n\n🧭 مرحله: ۴ از ۴  ▰▰▰▰\n🌍 موقعیت سرور: سوئد 🇸🇪\n📦 حجم سرویس: ۱ گیگابایت\n📅 مدت سرویس: ۳۰ روز\n\n💵 مبلغ نهایی: ۴۵٬۰۰۰ تومان\n💳 موجودی کیف پول: ۵۰٬۰۰۰ تومان\n✅ وضعیت: ${status}\n\n📌 نکات مهم پیش از پرداخت:\n\n• اگر کد تخفیف دارید، ابتدا آن را ثبت و سپس تأیید کنید.\n• پس از پرداخت، سرویس بلافاصله ساخته و تحویل داده می‌شود.`;
+    `🧾 سفارش شما\n\nلطفاً سفارش خود را بررسی و تأیید کنید\n\n🧭 مرحله: ۴ از ۴  ▰▰▰▰\n🌍 موقعیت سرور: سوئد 🇸🇪\n📦 حجم سرویس: ۱ گیگابایت\n📅 مدت سرویس: ۳۰ روز\n\n💰 مبلغ قابل پرداخت: ۴۵٬۰۰۰ تومان\n💳 موجودی کیف پول: ۵۰٬۰۰۰ تومان\n✅ وضعیت: ${status}\n\n📌 نکات مهم:\n\n• کد تخفیف را قبل از پرداخت ثبت کنید.\n• سرویس بلافاصله پس از پرداخت تحویل می‌شود.`;
   const review = (ready: boolean) =>
     plain(
       messages.fa.review(
@@ -87,16 +87,30 @@ describe("buy service: four-step keyboards", () => {
     expect(all.at(-1)).toEqual(["🔙 مرحله قبل", "❌ انصراف"]);
   });
 
-  it("step 4 pays with enough balance and tops up otherwise", () => {
-    expect(actions(reviewKeyboard("fa", false, true))).toEqual([
-      ["buy:confirm"],
-      ["buy:discount:apply"],
+  it("step 4 is a 2x2 grid that pays with enough balance", () => {
+    const keyboard = reviewKeyboard("fa", false, true);
+    expect(rows(keyboard)).toEqual([
+      ["✅ تأیید و پرداخت", "🎟 ثبت کد تخفیف"],
+      ["🔙 بازگشت", "❌ انصراف"],
+    ]);
+    expect(actions(keyboard)).toEqual([
+      ["buy:confirm", "buy:discount:apply"],
       ["buy:back", "buy:cancel"],
     ]);
-    expect(actions(reviewKeyboard("fa", false, false))).toEqual([
-      ["wallet:add"],
-      ["buy:discount:apply"],
-      ["buy:back", "buy:cancel"],
+  });
+
+  it("step 4 offers the wallet top-up when the balance is short", () => {
+    const keyboard = reviewKeyboard("fa", false, false);
+    expect(rows(keyboard)).toEqual([
+      ["💳 افزایش موجودی", "🎟 ثبت کد تخفیف"],
+      ["🔙 بازگشت", "❌ انصراف"],
     ]);
+    expect(actions(keyboard)[0]).toEqual(["wallet:add", "buy:discount:apply"]);
+  });
+
+  it("step 4 swaps the discount button for «🗑 حذف کد تخفیف» once a code is applied", () => {
+    const keyboard = reviewKeyboard("fa", true, true);
+    expect(rows(keyboard)[0]).toEqual(["✅ تأیید و پرداخت", "🗑 حذف کد تخفیف"]);
+    expect(actions(keyboard)[0]).toEqual(["buy:confirm", "buy:discount:remove"]);
   });
 });
