@@ -229,14 +229,14 @@ describe("requested card-payment messages", () => {
     const user = { firstName: "سارا", lastName: "احمدی", telegramId: 123456789 } as unknown as User;
     expect(adminAlertCaption(alertPay, user, null)).toBe(
       [
-        `<b>💳 ${R}رسید جدید</b>`,
-        `${R}رسید پرداخت جدیدی ثبت شده و در انتظار بررسی است :`,
+        `<b>🧾 ${R}رسید جدید</b>`,
+        `${R}رسید پرداخت جدیدی ثبت شده و در انتظار بررسی است:`,
         [
-          `${R}👤 کاربر : سارا احمدی`,
-          `${R}🆔 شناسه : <code>123456789</code>`,
-          `${R}💰 مبلغ : ۲۰۰٬۰۰۰ تومان`,
-          `${R}🧾 کد پیگیری : <code>AX-123456</code>`,
-          `${R}🕒 زمان ارسال : ${cpWhen(alertPay.updatedAt)}`,
+          `${R}👤 کاربر: سارا احمدی`,
+          `${R}🆔 شناسه: <code>123456789</code>`,
+          `${R}💰 مبلغ: ۲۰۰٬۰۰۰ تومان`,
+          `${R}🧾 کد پیگیری: <code>AX-123456</code>`,
+          `${R}🕒 زمان ارسال: ${cpWhen(alertPay.updatedAt)}`,
         ].join("\n"),
         `${R}💡 لطفاً پیش از تأیید، مبلغ واریزی را با تصویر رسید بررسی کنید.`,
       ].join("\n\n"),

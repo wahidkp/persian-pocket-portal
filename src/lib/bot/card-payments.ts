@@ -252,14 +252,14 @@ export const STATUS_FA: Record<string, [string, string]> = {
 
 export function adminAlertCaption(p: CardPayment, user: User, _card: Card | null): string {
   return T(
-    "💳 رسید جدید",
-    "رسید پرداخت جدیدی ثبت شده و در انتظار بررسی است :",
+    "🧾 رسید جدید",
+    "رسید پرداخت جدیدی ثبت شده و در انتظار بررسی است:",
     [
-      L("👤", "کاربر", cpEsc(`${user.firstName} ${user.lastName ?? ""}`.trim())),
-      L("🆔", "شناسه", cpCode(user.telegramId)),
-      L("💰", "مبلغ", cpMoney(p.amount)),
-      L("🧾", "کد پیگیری", cpCode(p.publicId)),
-      L("🕒", "زمان ارسال", cpWhen(p.updatedAt)),
+      `👤 کاربر: ${cpEsc(`${user.firstName} ${user.lastName ?? ""}`.trim())}`,
+      `🆔 شناسه: ${cpCode(user.telegramId)}`,
+      `💰 مبلغ: ${cpMoney(p.amount)}`,
+      `🧾 کد پیگیری: ${cpCode(p.publicId)}`,
+      `🕒 زمان ارسال: ${cpWhen(p.updatedAt)}`,
     ],
     "💡 لطفاً پیش از تأیید، مبلغ واریزی را با تصویر رسید بررسی کنید.",
   );
@@ -267,9 +267,7 @@ export function adminAlertCaption(p: CardPayment, user: User, _card: Card | null
 export function adminAlertKeyboard(p: CardPayment) {
   return new InlineKeyboard()
     .text(KEEP_ROW + "✅ تأیید", `admin:payokc:${p.id}`)
-    .text("❌ رد", `admin:payno:${p.id}`)
-    .row()
-    .text(KEEP_ROW + "🖼 مشاهده رسید", `admin:payimg:${p.id}`);
+    .text("❌ رد", `admin:payno:${p.id}`);
 }
 
 export const userApprovedText = (p: CardPayment, balance: number | null | undefined) =>
@@ -714,7 +712,7 @@ export async function handleCardPayPhoto(
   user: User,
   fileId: string,
   adminIds: Iterable<string>,
-  _asDocument = false,
+  asDocument = false,
 ): Promise<boolean> {
   const state = user.chatState;
   if (!state?.startsWith("cpay:receipt:")) return false;
@@ -749,14 +747,23 @@ export async function handleCardPayPhoto(
   const updated = mapPayment(r.data);
   await ctx.reply(receivedText(updated), { ...HTML, reply_markup: receivedKeyboard() });
 
+  // The receipt itself is the alert: the image sits right above the caption and buttons.
   const options = {
     ...HTML,
+    caption: adminAlertCaption(updated, user, null),
     reply_markup: adminAlertKeyboard(updated),
   };
+  // A receipt sent as an image file cannot be shown as a photo; attach it as a file instead.
+  const sendAlert = (chatId: string) =>
+    asDocument
+      ? ctx.api.sendDocument(chatId, fileId, options)
+      : ctx.api
+          .sendPhoto(chatId, fileId, options)
+          .catch(() => ctx.api.sendDocument(chatId, fileId, options));
   const alerts: { chat_id: string; message_id: number }[] = [];
   for (const id of adminIds) {
     try {
-      const m = await ctx.api.sendMessage(id, adminAlertCaption(updated, user, null), options);
+      const m = await sendAlert(id);
       alerts.push({ chat_id: id, message_id: m.message_id });
     } catch (error) {
       logger.warn({ err: error, operation: "card_alert" }, "Admin receipt alert failed");

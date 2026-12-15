@@ -3061,16 +3061,17 @@ async function alreadyHandled(ctx: Context, p: CardPayment) {
   );
 }
 async function editAlerts(ctx: Context, p: CardPayment, caption: string) {
+  // Alerts are receipt photos with a caption; older alerts were plain text messages.
   for (const a of p.adminAlerts) {
     await ctx.api
-      .editMessageText(a.chat_id, a.message_id, caption, {
+      .editMessageCaption(a.chat_id, a.message_id, {
+        caption,
         parse_mode: "HTML",
         reply_markup: { inline_keyboard: [] },
       })
       .catch(() =>
         ctx.api
-          .editMessageCaption(a.chat_id, a.message_id, {
-            caption,
+          .editMessageText(a.chat_id, a.message_id, caption, {
             parse_mode: "HTML",
             reply_markup: { inline_keyboard: [] },
           })

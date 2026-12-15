@@ -1,9 +1,12 @@
 # Roadmap
 
+## Receipt photo as the admin alert (Dec 15, 2026)
+- [x] Send the receipt image with the new caption and a single approve/reject row; approve/reject rewrite the caption (targeted checks pass; live Telegram not exercised)
+
 ## Uploaded 4-step Buy Service flow (Dec 13, 2026)
 - [x] Apply the four step texts with progress bars, the button rows, and cancel → main menu
 - [x] Order summary shows ready / short-of-funds status and swaps pay for add funds (targeted checks pass; live Telegram not exercised)
-- [ ] Discount button after a code is applied — hidden for now, waits on the owner's answer
+- [x] Discount button after a code is applied — owner chose the remove-code button on step 4
 
 ## Purchase creation failure (Dec 12, 2026)
 - [x] Reproduced missing gen_random_bytes in the service trigger; applied schema-qualified extension fix

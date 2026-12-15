@@ -216,7 +216,11 @@ function flow() {
   });
   bot.api.config.use(async (previous, method, payload, signal) => {
     store.calls.push({ method, payload: { ...payload } });
-    if (method === "sendMessage" && "chat_id" in payload && String(payload.chat_id) === "99") {
+    if (
+      (method === "sendPhoto" || method === "sendDocument") &&
+      "chat_id" in payload &&
+      String(payload.chat_id) === "99"
+    ) {
       store.notifications += 1;
     }
     return previous(method, payload, signal);
@@ -441,19 +445,28 @@ describe("wallet top-up rules", () => {
     await expect(bot.photo()).rejects.toThrow("save failed");
     expect(store.state).toBe("cpay:receipt:11111111-1111-4111-8111-111111111111");
   });
-  it("sends the uploaded receipt to the admin as a reply to its text notification", async () => {
+  it("sends the receipt photo itself as the admin alert, with approve and reject only", async () => {
     const bot = flow();
     await bot.tap("cpay:card:100000");
     await bot.tap("cpay:rcpt:11111111-1111-4111-8111-111111111111");
     await bot.photo();
-    expect(store.calls.filter((call) => call.method === "sendPhoto")).toHaveLength(0);
-    await bot.tap("admin:payimg:11111111-1111-4111-8111-111111111111");
-    expect(store.calls.find((call) => call.method === "sendPhoto")?.payload).toMatchObject({
-      chat_id: 99,
-      photo: "receipt",
-      reply_parameters: { message_id: 1 },
-    });
+    const alert = store.calls.find((call) => call.method === "sendPhoto")?.payload;
+    expect(alert).toMatchObject({ chat_id: "99", photo: "receipt", parse_mode: "HTML" });
+    expect(String(alert?.["caption"])).toContain("رسید جدید");
+    expect(JSON.stringify(alert?.["reply_markup"])).toContain("admin:payokc:");
+    expect(JSON.stringify(alert?.["reply_markup"])).toContain("admin:payno:");
+    expect(JSON.stringify(alert?.["reply_markup"])).not.toContain("admin:payimg:");
     expect(store.payment?.["status"]).toBe("pending");
+  });
+  it("attaches a receipt sent as an image file to the admin alert as a file", async () => {
+    const bot = flow();
+    await bot.tap("cpay:card:50000");
+    await bot.tap("cpay:rcpt:11111111-1111-4111-8111-111111111111");
+    await bot.document("image/jpeg");
+    expect(store.calls.find((call) => call.method === "sendDocument")?.payload).toMatchObject({
+      chat_id: "99",
+      document: "receipt-document",
+    });
   });
   it("approval credits 100,000 toman once, updates the alert and notifies the user", async () => {
     const bot = flow();
@@ -465,11 +478,13 @@ describe("wallet top-up rules", () => {
     expect(store.balance).toBe(175000);
     expect(store.payment?.["status"]).toBe("approved");
     expect(store.calls.find((call) => call.method === "sendMessage")?.payload["chat_id"]).toBe("2");
-    expect(store.calls.find((call) => call.method === "editMessageText")?.payload).toMatchObject({
-      chat_id: "99",
-      message_id: 1,
-      reply_markup: { inline_keyboard: [] },
-    });
+    expect(store.calls.find((call) => call.method === "editMessageCaption")?.payload).toMatchObject(
+      {
+        chat_id: "99",
+        message_id: 1,
+        reply_markup: { inline_keyboard: [] },
+      },
+    );
     await bot.tap("admin:payokc:11111111-1111-4111-8111-111111111111");
     expect(store.balance).toBe(175000);
     expect(store.calls.filter((call) => call.method === "sendMessage")).toHaveLength(1);
@@ -484,11 +499,13 @@ describe("wallet top-up rules", () => {
     expect(store.payment?.["status"]).toBe("rejected");
     expect(store.balance).toBe(75000);
     expect(store.calls.find((call) => call.method === "sendMessage")?.payload["chat_id"]).toBe("2");
-    expect(store.calls.find((call) => call.method === "editMessageText")?.payload).toMatchObject({
-      chat_id: "99",
-      message_id: 1,
-      reply_markup: { inline_keyboard: [] },
-    });
+    expect(store.calls.find((call) => call.method === "editMessageCaption")?.payload).toMatchObject(
+      {
+        chat_id: "99",
+        message_id: 1,
+        reply_markup: { inline_keyboard: [] },
+      },
+    );
     await bot.tap("admin:payokc:11111111-1111-4111-8111-111111111111");
     expect(store.balance).toBe(75000);
     expect(store.payment?.["status"]).toBe("rejected");
