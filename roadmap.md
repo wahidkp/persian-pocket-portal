@@ -1,5 +1,8 @@
 # Roadmap
 
+## Receipt rejection steps on the admin alert (Dec 15, 2026)
+- [x] Reason list, custom reason, rejected caption and customer notice with the supplied texts and buttons (targeted checks pass; live Telegram not exercised)
+
 ## Receipt photo as the admin alert (Dec 15, 2026)
 - [x] Send the receipt image with the new caption and a single approve/reject row; approve/reject rewrite the caption (targeted checks pass; live Telegram not exercised)
 

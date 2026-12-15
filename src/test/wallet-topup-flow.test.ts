@@ -1,7 +1,7 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { Bot } from "grammy";
 import type { User } from "@/lib/bot/db.server";
-import { handleAdminPanelCallback } from "@/lib/bot/admin";
+import { handleAdminPanelCallback, handleAdminText } from "@/lib/bot/admin";
 import {
   handleCardPayCallback,
   handleCardPayPhoto,
@@ -74,10 +74,13 @@ vi.mock("@/lib/bot/db.server", async (original) => ({
       let status: string | null = null;
       let deadline: string | null = null;
       let expiredBefore: string | null = null;
+      let adminLookup = false;
       const result = () => {
         if (table === "apexnet_users") {
           return {
-            data: { id: 2, telegram_id: "2", first_name: "Ali", balance_toman: store.balance },
+            data: adminLookup
+              ? { id: 99, telegram_id: "99", first_name: "Admin", chat_state: store.state }
+              : { id: 2, telegram_id: "2", first_name: "Ali", balance_toman: store.balance },
             error: null,
           };
         }
@@ -128,9 +131,12 @@ vi.mock("@/lib/bot/db.server", async (original) => ({
       const query = {
         select: () => query,
         insert: () => query,
-        eq: (column: string, value: string | boolean) => {
+        eq: (column: string, value: string | boolean | number) => {
           if (column === "status" && typeof value === "string") {
             status = value;
+          }
+          if (table === "apexnet_users" && column === "id" && value === 99) {
+            adminLookup = true;
           }
           return query;
         },
@@ -227,7 +233,7 @@ function flow() {
   });
   bot.on("callback_query:data", async (ctx) => {
     if (ctx.callbackQuery.data.startsWith("admin:")) {
-      await handleAdminPanelCallback(ctx, ctx.callbackQuery.data, null);
+      await handleAdminPanelCallback(ctx, ctx.callbackQuery.data, 99);
     } else {
       await handleCardPayCallback(ctx, ctx.callbackQuery.data, user());
     }
@@ -239,6 +245,10 @@ function flow() {
     }
   });
   bot.on("message:text", async (ctx) => {
+    if (ctx.from.id === 99) {
+      await handleAdminText(ctx, { ...user(), id: 99, telegramId: "99" }, ctx.message.text);
+      return;
+    }
     await handleCardPayText(ctx, user(), ctx.message.text);
   });
   bot.on("message:document", async (ctx) => {
@@ -278,6 +288,17 @@ function flow() {
       }),
     say: async (text: string): Promise<void> =>
       bot.handleUpdate({ update_id: ++id, message: { message_id: id, date: 1, chat, from, text } }),
+    adminSay: async (text: string): Promise<void> =>
+      bot.handleUpdate({
+        update_id: ++id,
+        message: {
+          message_id: 500 + id,
+          date: 1,
+          chat: { ...chat, id: 99 },
+          from: { ...from, id: 99 },
+          text,
+        },
+      }),
     document: async (mimeType: string): Promise<void> =>
       bot.handleUpdate({
         update_id: ++id,
@@ -489,25 +510,102 @@ describe("wallet top-up rules", () => {
     expect(store.balance).toBe(175000);
     expect(store.calls.filter((call) => call.method === "sendMessage")).toHaveLength(1);
   });
-  it("rejection updates the alert and notifies the user without crediting the wallet", async () => {
+  const PAYMENT = "11111111-1111-4111-8111-111111111111";
+  const submitted = async (): Promise<ReturnType<typeof flow>> => {
     const bot = flow();
     await bot.tap("cpay:card:100000");
-    await bot.tap("cpay:rcpt:11111111-1111-4111-8111-111111111111");
+    await bot.tap(`cpay:rcpt:${PAYMENT}`);
     await bot.photo();
     store.calls = [];
-    await bot.tap("admin:payno:11111111-1111-4111-8111-111111111111");
+    return bot;
+  };
+  const captions = (): Record<string, unknown>[] =>
+    store.calls.filter((call) => call.method === "editMessageCaption").map((call) => call.payload);
+  it("tapping reject asks for a reason on the alert and rejects nothing yet", async () => {
+    const bot = await submitted();
+    await bot.tap(`admin:payno:${PAYMENT}`);
+    expect(store.payment?.["status"]).toBe("pending");
+    expect(store.calls.some((call) => call.method === "sendMessage")).toBe(false);
+    const asked = captions()[0];
+    expect(String(asked?.["caption"])).toContain("دلیل رد رسید را انتخاب کنید:");
+    const markup = JSON.stringify(asked?.["reply_markup"]);
+    for (const code of ["inv", "img", "dup", "amt", "date"]) {
+      expect(markup).toContain(`admin:payrj:${PAYMENT}:${code}`);
+    }
+    expect(markup).toContain(`admin:payrjc:${PAYMENT}`);
+    expect(markup).toContain(`admin:payrjb:${PAYMENT}`);
+  });
+  it("back from the reason list restores the original alert with approve and reject", async () => {
+    const bot = await submitted();
+    await bot.tap(`admin:payno:${PAYMENT}`);
+    store.calls = [];
+    await bot.tap(`admin:payrjb:${PAYMENT}`);
+    expect(store.payment?.["status"]).toBe("pending");
+    const restored = captions()[0];
+    expect(String(restored?.["caption"])).toContain("رسید جدید");
+    expect(JSON.stringify(restored?.["reply_markup"])).toContain(`admin:payokc:${PAYMENT}`);
+    expect(JSON.stringify(restored?.["reply_markup"])).toContain(`admin:payno:${PAYMENT}`);
+  });
+  it("a preset reason rejects at once with its label, without crediting the wallet", async () => {
+    const bot = await submitted();
+    await bot.tap(`admin:payno:${PAYMENT}`);
+    store.calls = [];
+    await bot.tap(`admin:payrj:${PAYMENT}:dup`);
     expect(store.payment?.["status"]).toBe("rejected");
+    expect(store.payment?.["reject_reason"]).toBe("🔁 رسید تکراری");
     expect(store.balance).toBe(75000);
-    expect(store.calls.find((call) => call.method === "sendMessage")?.payload["chat_id"]).toBe("2");
-    expect(store.calls.find((call) => call.method === "editMessageCaption")?.payload).toMatchObject(
-      {
-        chat_id: "99",
-        message_id: 1,
-        reply_markup: { inline_keyboard: [] },
-      },
-    );
-    await bot.tap("admin:payokc:11111111-1111-4111-8111-111111111111");
+    const notice = store.calls.find((call) => call.method === "sendMessage")?.payload;
+    expect(notice?.["chat_id"]).toBe("2");
+    expect(String(notice?.["text"])).toContain("📝 دلیل: 🔁 رسید تکراری");
+    const done = captions()[0];
+    expect(done).toMatchObject({
+      chat_id: "99",
+      message_id: 1,
+      reply_markup: { inline_keyboard: [] },
+    });
+    expect(String(done?.["caption"])).toContain("رسید رد شد");
+    await bot.tap(`admin:payokc:${PAYMENT}`);
     expect(store.balance).toBe(75000);
     expect(store.payment?.["status"]).toBe("rejected");
+  });
+  it("a typed custom reason rejects the receipt on the original alert", async () => {
+    const bot = await submitted();
+    await bot.tap(`admin:payno:${PAYMENT}`);
+    await bot.tap(`admin:payrjc:${PAYMENT}`);
+    expect(store.state).toBe(`admin:payrjc:${PAYMENT}:1`);
+    expect(store.payment?.["status"]).toBe("pending");
+    store.calls = [];
+    await bot.adminSay("کارت مقصد اشتباه است");
+    expect(store.state).toBeNull();
+    expect(store.payment?.["status"]).toBe("rejected");
+    expect(store.payment?.["reject_reason"]).toBe("کارت مقصد اشتباه است");
+    expect(store.calls.some((call) => call.method === "deleteMessage")).toBe(true);
+    const notice = store.calls.find((call) => call.method === "sendMessage")?.payload;
+    expect(notice?.["chat_id"]).toBe("2");
+    expect(String(notice?.["text"])).toContain("📝 دلیل: کارت مقصد اشتباه است");
+    expect(captions()[0]).toMatchObject({
+      chat_id: "99",
+      message_id: 1,
+      reply_markup: { inline_keyboard: [] },
+    });
+    expect(store.balance).toBe(75000);
+  });
+  it("back from custom reason clears the pending input and shows the reason list", async () => {
+    const bot = await submitted();
+    await bot.tap(`admin:payno:${PAYMENT}`);
+    await bot.tap(`admin:payrjc:${PAYMENT}`);
+    store.calls = [];
+    await bot.tap(`admin:payno:${PAYMENT}`);
+    expect(store.state).toBeNull();
+    expect(store.payment?.["status"]).toBe("pending");
+    expect(String(captions()[0]?.["caption"])).toContain("دلیل رد رسید را انتخاب کنید:");
+  });
+  it("a custom reason over 200 characters is refused and the receipt stays pending", async () => {
+    const bot = await submitted();
+    await bot.tap(`admin:payno:${PAYMENT}`);
+    await bot.tap(`admin:payrjc:${PAYMENT}`);
+    await bot.adminSay("ا".repeat(201));
+    expect(store.payment?.["status"]).toBe("pending");
+    expect(store.state).toBe(`admin:payrjc:${PAYMENT}:1`);
   });
 });

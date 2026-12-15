@@ -116,6 +116,7 @@ import {
   STATUS_FA,
   T as CT,
   adminAlertCaption,
+  adminAlertKeyboard,
   cpCode,
   cpWhen,
   expireStaleCardPayments,
@@ -132,6 +133,12 @@ import {
   userApprovedText,
   userRejectedKb,
   userRejectedText,
+  REJECT_PRESETS,
+  adminRejectedCaption,
+  rejectCustomKb,
+  rejectCustomText,
+  rejectReasonKb,
+  rejectReasonText,
   type Card,
   type CardPayment,
 } from "./card-payments";
@@ -3206,7 +3213,36 @@ async function approvePayment(ctx: Context, id: string, adminId: string) {
       kb([[`${KEEP_ROW}👤 پروفایل کاربر`, `admin:u:${p.userId}`], back("admin:fpay:0")]),
     );
 }
-async function rejectPayment(ctx: Context, id: string, adminId: string, reason: string) {
+/** Rewrites one receipt alert in place: photo caption first, plain text for legacy alerts. */
+async function editAlertMessage(
+  ctx: Context,
+  chatId: number | string,
+  messageId: number,
+  caption: string,
+  keyboard: InlineKeyboard,
+): Promise<void> {
+  const unchanged = (error: unknown): boolean =>
+    error instanceof Error && error.message.includes("message is not modified");
+  try {
+    await ctx.api.editMessageCaption(chatId, messageId, {
+      caption,
+      parse_mode: "HTML",
+      reply_markup: keyboard,
+    });
+  } catch (error) {
+    if (unchanged(error)) return;
+    await ctx.api
+      .editMessageText(chatId, messageId, caption, { parse_mode: "HTML", reply_markup: keyboard })
+      .catch(() => undefined);
+  }
+}
+async function rejectPayment(
+  ctx: Context,
+  id: string,
+  adminId: string,
+  reason: string,
+  onAlert = false,
+) {
   const now = new Date().toISOString();
   const r = await (adminDb() as any)
     .from("apexnet_payments")
@@ -3236,9 +3272,9 @@ async function rejectPayment(ctx: Context, id: string, adminId: string, reason: 
   });
   const delivered = u
     ? await ctx.api
-        .sendMessage(u.telegramId, userRejectedText(p, reason), {
+        .sendMessage(u.telegramId, userRejectedText(reason), {
           ...HTML,
-          reply_markup: userRejectedKb(p),
+          reply_markup: userRejectedKb(),
         })
         .then(
           () => true,
@@ -3257,10 +3293,10 @@ async function rejectPayment(ctx: Context, id: string, adminId: string, reason: 
     ],
     delivered ? tip("دلیل برای کاربر ارسال شد.") : warn("پرداخت رد شد ولی پیام به کاربر نرسید."),
   );
-  await editAlerts(ctx, p, text);
-  const fromAlert = p.adminAlerts.some(
-    (a) => a.message_id === (ctx.callbackQuery?.message as any)?.message_id,
-  );
+  await editAlerts(ctx, p, adminRejectedCaption(p, u, reason, p.reviewedAt ?? now));
+  const fromAlert =
+    onAlert ||
+    p.adminAlerts.some((a) => a.message_id === (ctx.callbackQuery?.message as any)?.message_id);
   if (!fromAlert)
     await edit(
       ctx,
@@ -3457,7 +3493,13 @@ async function cardRoute(
             alert.message_id === message.message_id && alert.chat_id === String(message.chat.id),
         )
       ) {
-        await rejectPayment(ctx, p.id, adminId, "رسید توسط مدیر رد شد.");
+        await editAlertMessage(
+          ctx,
+          message.chat.id,
+          message.message_id,
+          rejectReasonText(),
+          rejectReasonKb(p),
+        );
         return true;
       }
       await edit(
@@ -3477,6 +3519,55 @@ async function cardRoute(
           [["✏️ دلیل دلخواه", `admin:payrc:${p.id}`]],
           [back(`admin:pay:${p.id}`)],
         ),
+      );
+      return true;
+    }
+    case "payrj": {
+      // A preset reason tapped on the receipt alert rejects at once with that label.
+      const reason = c === undefined ? undefined : REJECT_PRESETS[c];
+      if (!isUuid(b) || reason === undefined) return false;
+      await rejectPayment(ctx, b!, adminId, reason);
+      return true;
+    }
+    case "payrjb": {
+      // Back from the reason list: restore the original receipt alert.
+      if (!isUuid(b)) return false;
+      const p = await getCardPayment(b!);
+      const message = ctx.callbackQuery?.message;
+      if (!p || message === undefined) return edit(ctx, GENERIC_ERROR, homeOnly()).then(() => true);
+      if (p.status !== "pending") {
+        await alreadyHandled(ctx, p);
+        return true;
+      }
+      const u = await findUser(p.userId);
+      if (!u) return edit(ctx, GENERIC_ERROR, homeOnly()).then(() => true);
+      await editAlertMessage(
+        ctx,
+        message.chat.id,
+        message.message_id,
+        adminAlertCaption(p, u, null),
+        adminAlertKeyboard(p),
+      );
+      return true;
+    }
+    case "payrjc": {
+      // Custom reason: the next text from this admin rejects the receipt on this alert.
+      if (!isUuid(b)) return false;
+      const p = await getCardPayment(b!);
+      const message = ctx.callbackQuery?.message;
+      if (!p || message === undefined || !adminUserId)
+        return edit(ctx, GENERIC_ERROR, homeOnly()).then(() => true);
+      if (p.status !== "pending") {
+        await alreadyHandled(ctx, p);
+        return true;
+      }
+      await setChatState(adminUserId, `admin:payrjc:${p.id}:${message.message_id}`);
+      await editAlertMessage(
+        ctx,
+        message.chat.id,
+        message.message_id,
+        rejectCustomText(),
+        rejectCustomKb(p),
       );
       return true;
     }
@@ -3876,6 +3967,22 @@ async function cardText(
 ): Promise<boolean> {
   const done = () => setChatState(admin.id, null);
   let m: RegExpMatchArray | null;
+  if ((m = state.match(/^admin:payrjc:([0-9a-f-]{36}):(\d+)$/i))) {
+    // Custom reason typed for a receipt alert: remove the typed message and finish on the alert.
+    const reason = text.trim();
+    if (ctx.chat && ctx.message)
+      await ctx.api.deleteMessage(ctx.chat.id, ctx.message.message_id).catch(() => undefined);
+    if (!validRejectionReason(reason)) {
+      await say(
+        ctx,
+        M("⚠️ دلیل نامعتبر", "دلیل باید بین ۱ تا ۲۰۰ کاراکتر باشد.", [], tip("دوباره بفرستید.")),
+      );
+      return true;
+    }
+    await done();
+    await rejectPayment(ctx, m[1]!, adminId, reason, true);
+    return true;
+  }
   if ((m = state.match(/^admin:payrsn:([0-9a-f-]{36})$/i))) {
     const reason = text.trim();
     if (!validRejectionReason(reason)) {

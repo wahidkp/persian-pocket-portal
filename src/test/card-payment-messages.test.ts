@@ -20,6 +20,13 @@ import {
   receivedText,
   userApprovedText,
   userApprovedKb,
+  adminRejectedCaption,
+  rejectCustomKb,
+  rejectCustomText,
+  rejectReasonKb,
+  rejectReasonText,
+  userRejectedKb,
+  userRejectedText,
   type Card,
   type CardPayment,
 } from "@/lib/bot/card-payments";
@@ -266,6 +273,86 @@ describe("requested card-payment messages", () => {
       ],
       [["🔙 منوی اصلی", "menu:home"]],
     ]);
+  });
+
+  const buttons = (k: { inline_keyboard: any[][] }): string[][][] =>
+    k.inline_keyboard.map((row) =>
+      row.map((b) => [
+        b.text.replace(/^\u2060+/u, ""),
+        "callback_data" in b ? b.callback_data : "",
+      ]),
+    );
+  const rejectPay = { ...payment, id: "p1" } as CardPayment;
+
+  it("asks for the rejection reason with five presets, custom reason and back", () => {
+    expect(rejectReasonText()).toBe(
+      "<b>📝 \u200Fدلیل رد رسید را انتخاب کنید:</b>\n\n\u200Fیکی از گزینه‌های زیر را انتخاب کنید یا دلیل دلخواه بنویسید.",
+    );
+    const kb = rejectReasonKb(rejectPay);
+    const expected = [
+      [
+        ["🚫 رسید نامعتبر", "admin:payrj:p1:inv"],
+        ["🖼️ تصویر ناخوانا", "admin:payrj:p1:img"],
+      ],
+      [
+        ["🔁 رسید تکراری", "admin:payrj:p1:dup"],
+        ["💰 مبلغ نامطابق", "admin:payrj:p1:amt"],
+      ],
+      [
+        ["⏰ تاریخ نامعتبر", "admin:payrj:p1:date"],
+        ["✍️ دلیل دلخواه", "admin:payrjc:p1"],
+      ],
+      [["🔙 بازگشت", "admin:payrjb:p1"]],
+    ];
+    expect(buttons(kb)).toEqual(expected);
+    expect(buttons({ inline_keyboard: layoutInlineKeyboard(kb.inline_keyboard) })).toEqual(
+      expected,
+    );
+  });
+
+  it("asks for a custom rejection reason with a single back button to the reason list", () => {
+    expect(rejectCustomText()).toBe(
+      "<b>✍️ \u200Fدلیل دلخواه را وارد کنید:</b>\n\n\u200Fمتن دلیل را در یک پیام بنویسید.",
+    );
+    expect(buttons(rejectCustomKb(rejectPay))).toEqual([[["🔙 بازگشت", "admin:payno:p1"]]]);
+  });
+
+  it("rewrites the rejected alert with id, amount, tracking code, reason and review time", () => {
+    const user = { telegramId: "123456789" } as User;
+    const at = new Date("2026-12-15T17:40:00Z");
+    expect(adminRejectedCaption(rejectPay, user, "🔁 رسید تکراری", at)).toBe(
+      [
+        "<b>❌ \u200Fرسید رد شد</b>",
+        "\u200F🧾 این تراکنش توسط ادمین رد شد.",
+        "\u200F🆔 شناسه: <code>123456789</code>\n\u200F💰 مبلغ: ۱۰۰٬۰۰۰ تومان\n\u200F🧾 کد پیگیری: <code>AX-123</code>",
+        `\u200F📝 دلیل: 🔁 رسید تکراری\n\u200F🕒 زمان بررسی: ${cpWhen(at)}`,
+      ].join("\n\n"),
+    );
+    expect(adminRejectedCaption(rejectPay, user, "<b>x</b>", at)).toContain(
+      "📝 دلیل: &lt;b&gt;x&lt;/b&gt;",
+    );
+  });
+
+  it("tells the customer the receipt was rejected, with the reason and three buttons", () => {
+    expect(userRejectedText("💰 مبلغ نامطابق")).toBe(
+      [
+        "<b>❌ \u200Fرسید شما تأیید نشد</b>",
+        "\u200F📝 دلیل: 💰 مبلغ نامطابق",
+        "\u200F📌 لطفاً رسید صحیح را مجدداً ارسال کنید یا با پشتیبانی تماس بگیرید.",
+        "\u200F💙 از صبر و همراهی شما سپاسگزاریم",
+      ].join("\n\n"),
+    );
+    const expected = [
+      [
+        ["💳 افزایش موجودی", "wallet:add"],
+        ["💬 پشتیبانی", "menu:support"],
+      ],
+      [["🔙 منوی اصلی", "menu:home"]],
+    ];
+    expect(buttons(userRejectedKb())).toEqual(expected);
+    expect(
+      buttons({ inline_keyboard: layoutInlineKeyboard(userRejectedKb().inline_keyboard) }),
+    ).toEqual(expected);
   });
 
   it("escapes the tracking code and displays missing values without fabricating zero", async () => {

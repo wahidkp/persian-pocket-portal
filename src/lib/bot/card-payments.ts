@@ -287,14 +287,77 @@ export const userApprovedKb = () =>
     .text("📦 سرویس‌های من", "menu:services")
     .row()
     .text(KEEP_ROW + "🔙 منوی اصلی", "menu:home");
-export const userRejectedText = (p: CardPayment, reason: string) =>
+/** Preset rejection reasons offered on the receipt alert; the label itself is the stored reason. */
+export const REJECT_PRESETS: Record<string, string> = {
+  inv: "🚫 رسید نامعتبر",
+  img: "🖼️ تصویر ناخوانا",
+  dup: "🔁 رسید تکراری",
+  amt: "💰 مبلغ نامطابق",
+  date: "⏰ تاریخ نامعتبر",
+};
+export const rejectReasonText = (): string =>
   T(
-    "❌ پرداخت شما تأیید نشد",
-    [L("🆔", "شناسه", cpCode(p.publicId)), L("📝", "دلیل", cpEsc(reason))],
-    "💡 اگر پرداخت کرده‌اید، رسید درست را دوباره بفرستید یا به پشتیبانی پیام دهید.",
+    "📝 دلیل رد رسید را انتخاب کنید:",
+    "یکی از گزینه‌های زیر را انتخاب کنید یا دلیل دلخواه بنویسید.",
   );
-export const userRejectedKb = (_p: CardPayment) =>
-  new InlineKeyboard().text("🎫 پشتیبانی", "menu:support").text("💳 تلاش دوباره", "menu:wallet");
+export function rejectReasonKb(p: CardPayment): InlineKeyboard {
+  const pick = (code: string): [string, string] => [
+    REJECT_PRESETS[code] ?? code,
+    `admin:payrj:${p.id}:${code}`,
+  ];
+  const [inv, img, dup, amt, date] = [
+    pick("inv"),
+    pick("img"),
+    pick("dup"),
+    pick("amt"),
+    pick("date"),
+  ];
+  return new InlineKeyboard()
+    .text(KEEP_ROW + inv[0], inv[1])
+    .text(img[0], img[1])
+    .row()
+    .text(KEEP_ROW + dup[0], dup[1])
+    .text(amt[0], amt[1])
+    .row()
+    .text(KEEP_ROW + date[0], date[1])
+    .text("✍️ دلیل دلخواه", `admin:payrjc:${p.id}`)
+    .row()
+    .text(KEEP_ROW + "🔙 بازگشت", `admin:payrjb:${p.id}`);
+}
+export const rejectCustomText = (): string =>
+  T("✍️ دلیل دلخواه را وارد کنید:", "متن دلیل را در یک پیام بنویسید.");
+export const rejectCustomKb = (p: CardPayment): InlineKeyboard =>
+  new InlineKeyboard().text(KEEP_ROW + "🔙 بازگشت", `admin:payno:${p.id}`);
+/** The receipt alert's caption once the receipt has been rejected. */
+export const adminRejectedCaption = (
+  p: CardPayment,
+  user: User | null,
+  reason: string,
+  reviewedAt: Date | string,
+): string =>
+  T(
+    "❌ رسید رد شد",
+    "🧾 این تراکنش توسط ادمین رد شد.",
+    [
+      `🆔 شناسه: ${cpCode(user?.telegramId)}`,
+      `💰 مبلغ: ${cpMoney(p.amount)}`,
+      `🧾 کد پیگیری: ${cpCode(p.publicId)}`,
+    ],
+    [`📝 دلیل: ${cpEsc(reason)}`, `🕒 زمان بررسی: ${cpWhen(reviewedAt)}`],
+  );
+export const userRejectedText = (reason: string): string =>
+  T(
+    "❌ رسید شما تأیید نشد",
+    `📝 دلیل: ${cpEsc(reason)}`,
+    "📌 لطفاً رسید صحیح را مجدداً ارسال کنید یا با پشتیبانی تماس بگیرید.",
+    "💙 از صبر و همراهی شما سپاسگزاریم",
+  );
+export const userRejectedKb = (): InlineKeyboard =>
+  new InlineKeyboard()
+    .text(KEEP_ROW + "💳 افزایش موجودی", "wallet:add")
+    .text("💬 پشتیبانی", "menu:support")
+    .row()
+    .text(KEEP_ROW + "🔙 منوی اصلی", "menu:home");
 
 /* ============ user flow ============ */
 
