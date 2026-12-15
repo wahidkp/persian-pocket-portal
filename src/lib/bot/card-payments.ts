@@ -275,15 +275,20 @@ export function adminAlertKeyboard(p: CardPayment) {
 export const userApprovedText = (p: CardPayment, balance: number | null | undefined) =>
   T(
     "✅ پرداخت شما تأیید شد",
+    "💙 از اعتماد شما سپاسگزاریم",
     [
-      L("💰", "مبلغ", cpMoney(p.amount)),
-      L("💳", "موجودی فعلی", cpMoney(balance)),
-      L("🆔", "شناسه", p.publicId ? cpEsc(p.publicId) : "—"),
+      `💰 مبلغ واریزی: ${cpMoney(p.amount)}`,
+      `💳 موجودی فعلی: ${cpMoney(balance)}`,
+      `🧾 شناسه تراکنش: ${cpCode(p.publicId)}`,
     ],
-    "💡 حالا می‌توانید سرویس بخرید یا تمدید کنید.",
+    "💡 حالا می‌توانید سرویس بخرید یا سرویس فعلی خود را تمدید کنید.",
   );
 export const userApprovedKb = () =>
-  new InlineKeyboard().text("🛍️ خرید سرویس", "menu:buy").text("📦 سرویس‌های من", "menu:services");
+  new InlineKeyboard()
+    .text("🛒 خرید سرویس", "menu:buy")
+    .text("📦 سرویس‌های من", "menu:services")
+    .row()
+    .text(KEEP_ROW + "🔙 منوی اصلی", "menu:home");
 export const userRejectedText = (p: CardPayment, reason: string) =>
   T(
     "❌ پرداخت شما تأیید نشد",

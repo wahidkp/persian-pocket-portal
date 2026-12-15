@@ -243,34 +243,45 @@ describe("requested card-payment messages", () => {
     );
   });
 
-  it("renders approval with stored Jalali Tehran time and plain tracking text", () => {
+  it("renders the approval notice with the owner's exact rows and buttons", () => {
     expect(userApprovedText(payment, 175000)).toBe(
       [
         "<b>✅ \u200Fپرداخت شما تأیید شد</b>",
-        "\u200F💰 مبلغ : ۱۰۰٬۰۰۰ تومان\n\u200F💳 موجودی فعلی : ۱۷۵٬۰۰۰ تومان\n\u200F🆔 شناسه : AX-123",
-        "\u200F💡 حالا می‌توانید سرویس بخرید یا تمدید کنید.",
+        "\u200F💙 از اعتماد شما سپاسگزاریم",
+        "\u200F💰 مبلغ واریزی: ۱۰۰٬۰۰۰ تومان\n\u200F💳 موجودی فعلی: ۱۷۵٬۰۰۰ تومان\n\u200F🧾 شناسه تراکنش: <code>AX-123</code>",
+        "\u200F💡 حالا می‌توانید سرویس بخرید یا سرویس فعلی خود را تمدید کنید.",
       ].join("\n\n"),
     );
-    expect(userApprovedKb().inline_keyboard.map((row) => row.map((b) => b.text))).toEqual([
-      ["🛍️ خرید سرویس", "📦 سرویس‌های من"],
+    expect(
+      userApprovedKb().inline_keyboard.map((row) =>
+        row.map((b) => [
+          b.text.replace(/^\u2060+/u, ""),
+          "callback_data" in b ? b.callback_data : "",
+        ]),
+      ),
+    ).toEqual([
+      [
+        ["🛒 خرید سرویس", "menu:buy"],
+        ["📦 سرویس‌های من", "menu:services"],
+      ],
+      [["🔙 منوی اصلی", "menu:home"]],
     ]);
   });
 
-  it("escapes tracking text and displays missing values without fabricating zero", async () => {
+  it("escapes the tracking code and displays missing values without fabricating zero", async () => {
     const text = userApprovedText(
       { ...payment, amount: NaN, publicId: "<tag>&", reviewedAt: null },
       undefined,
     );
-    expect(text).toContain("🆔 شناسه : &lt;tag&gt;&amp;");
-    expect(text).not.toContain("<code>");
-    expect(text).toContain("💰 مبلغ : —");
-    expect(text).toContain("💳 موجودی فعلی : —");
+    expect(text).toContain("🧾 شناسه تراکنش: <code>&lt;tag&gt;&amp;</code>");
+    expect(text).toContain("💰 مبلغ واریزی: —");
+    expect(text).toContain("💳 موجودی فعلی: —");
     expect(
       userApprovedText({ ...payment, publicId: "", reviewedAt: new Date(NaN) }, null),
-    ).toContain("🆔 شناسه : —");
+    ).toContain("🧾 شناسه تراکنش: —");
     const [amountText] = await amountView(null);
     expect(amountText).toContain("👛 موجودی فعلی : —");
-    expect(userApprovedText(payment, 0)).toContain("💳 موجودی فعلی : ۰ تومان");
+    expect(userApprovedText(payment, 0)).toContain("💳 موجودی فعلی: ۰ تومان");
   });
 
   it("formats separate Jalali date and Tehran time with an RTL prefix, including midnight", () => {
