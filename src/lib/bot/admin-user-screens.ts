@@ -209,9 +209,9 @@ export function userTxListText(telegramId: string, total: number): string {
   if (total === 0) {
     return T(
       "🧾 تراکنش‌های کاربر",
-      `هیچ تراکنش مالی برای کاربر ${cpCode(telegramId)} ثبت نشده است :`,
-      [L("📊", "تعداد تراکنش‌ها", "۰ مورد")],
-      "💡 پس از اولین شارژ کیف پول یا خرید سرویس، سوابق در این بخش ثبت می‌شود.",
+      "اطلاعات سوابق مالی کاربر :",
+      [L("🆔", "شناسه کاربر", cpCode(telegramId)), L("⚠️", "وضعیت سوابق", "بدون تراکنش")],
+      "💡 پس از اولین شارژ کیف پول یا خرید سرویس، سوابق در این بخش نمایش داده می‌شود.",
     );
   }
   return T(
@@ -228,6 +228,9 @@ export function userTxListKb(
   page: number,
   total: number,
 ): InlineKeyboard {
+  if (total === 0) {
+    return new InlineKeyboard().text("🔙 بازگشت", `admin:u:${id}`);
+  }
   const keyboard = new InlineKeyboard();
   items.forEach((item, index) => {
     const label = userTxLabel(item);

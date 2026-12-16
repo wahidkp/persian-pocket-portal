@@ -58,14 +58,9 @@ describe("admin user transactions", () => {
 
   it("uses the supplied text and buttons without transactions", () => {
     expect(plain(userTxListText("123456789", 0))).toBe(
-      "<b>🧾 تراکنش‌های کاربر</b>\n\nهیچ تراکنش مالی برای کاربر <code>123456789</code> ثبت نشده است :\n\n📊 تعداد تراکنش‌ها : ۰ مورد\n\n💡 پس از اولین شارژ کیف پول یا خرید سرویس، سوابق در این بخش ثبت می‌شود.",
+      "<b>🧾 تراکنش‌های کاربر</b>\n\nاطلاعات سوابق مالی کاربر :\n\n🆔 شناسه کاربر : <code>123456789</code>\n⚠️ وضعیت سوابق : بدون تراکنش\n\n💡 پس از اولین شارژ کیف پول یا خرید سرویس، سوابق در این بخش نمایش داده می‌شود.",
     );
-    expect(rows(userTxListKb(7, [], 0, 0))).toEqual([
-      [
-        ["👤 بازگشت به پروفایل", "admin:u:7"],
-        ["🔙 بازگشت", "admin:users"],
-      ],
-    ]);
+    expect(rows(userTxListKb(7, [], 0, 0))).toEqual([[["🔙 بازگشت", "admin:u:7"]]]);
   });
 
   it("keeps an odd last transaction alone, above the navigation row", () => {
