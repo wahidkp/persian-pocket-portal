@@ -52,7 +52,7 @@ describe("support screens", () => {
       { callback_data: "menu:home" },
     ]);
     expect(messages.fa.buyUnavailable).toBe(
-      "🛒 <b>خرید سرویس</b>\n\nدر حال حاضر سرویس فعالی برای فروش موجود نیست\n\n💡 لطفاً دقایقی دیگر مجدداً تلاش کنید یا با پشتیبانی در ارتباط باشید",
+      "🛒 <b>خرید سرویس</b>\n\n⚠️ در حال حاضر سرویس فعالی برای فروش موجود نیست.\n\n💡 لطفاً دقایقی دیگر مجدداً تلاش کنید یا با پشتیبانی در ارتباط باشید.",
     );
     expect(messages.fa.buyStillUnavailable).toBe("هنوز سرویس فعالی موجود نشده است ⏳");
     expect(`${messages.fa.servicesTitle}\n\n${messages.fa.noServices}`).toBe(
