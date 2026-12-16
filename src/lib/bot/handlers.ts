@@ -376,7 +376,6 @@ async function renderServices(ctx: Context, userId: number, language: Language) 
   const keyboardRows = rows.map(({ service, server }) => ({
     id: service.id,
     code: service.publicId,
-    isTrial: service.isTrial,
     location: server.location,
     flag: server.flag,
     status:

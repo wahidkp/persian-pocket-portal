@@ -221,6 +221,10 @@ export function reviewKeyboard(language: Language, hasDiscount = false, canPay =
     .text(quit(language), "buy:cancel");
 }
 
+/**
+ * «سرویس‌های من»: service buttons in their own two-column grid (an odd last one stays alone),
+ * then a separate bottom row that only holds buy | main menu.
+ */
 export function servicesKeyboard(
   rows: Array<{
     id: string;
@@ -228,37 +232,35 @@ export function servicesKeyboard(
     location: string;
     flag: string;
     status: string;
-    isTrial?: boolean;
   }>,
   language: Language,
 ) {
-  const keyboard = new InlineKeyboard();
-  for (let index = 0; index < rows.length; index += 2) {
-    const first = rows[index]!;
-    const second = rows[index + 1];
-    keyboard.text(
-      `${first.status === "active" ? "🟢" : "🔴"} ${first.isTrial ? "🆓 " : ""}${first.code} ${first.flag}`,
-      `service:view:${first.id}`,
-    );
-    if (second) {
-      keyboard.text(
-        `${second.status === "active" ? "🟢" : "🔴"} ${second.isTrial ? "🆓 " : ""}${second.code} ${second.flag}`,
-        `service:view:${second.id}`,
-      );
-    }
-    keyboard.row();
-  }
+  const mainMenu = language === "fa" ? "🔙 منوی اصلی" : "🔙 Main menu";
   if (rows.length === 0) {
-    return keyboard
+    return new InlineKeyboard()
       .text(KEEP_ROW + messages[language].menuBuy, "menu:buy")
       .text(messages[language].menuGuide, "menu:guide")
       .row()
-      .text(KEEP_ROW + (language === "fa" ? "🔙 منوی اصلی" : "🔙 Main menu"), "menu:home");
+      .text(KEEP_ROW + mainMenu, "menu:home");
+  }
+  const keyboard = new InlineKeyboard();
+  rows.forEach((service, index) => {
+    const dot = service.status === "active" ? "🟢" : "🔴";
+    // Each service row is marked so the bot-wide re-flow never pulls another button into it.
+    keyboard.text(
+      `${index % 2 === 0 ? KEEP_ROW : ""}${dot} ${service.code} ${service.flag}`,
+      `service:view:${service.id}`,
+    );
+    if (index % 2 === 1) {
+      keyboard.row();
+    }
+  });
+  if (rows.length % 2 === 1) {
+    keyboard.row();
   }
   return keyboard
-    .text(messages[language].menuBuy, "menu:buy")
-    .row()
-    .text(messages[language].back, "menu:home");
+    .text(KEEP_ROW + messages[language].menuBuy, "menu:buy")
+    .text(mainMenu, "menu:home");
 }
 
 export function serviceKeyboard(language: Language, serviceId: string, canRenew = true) {

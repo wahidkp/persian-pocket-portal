@@ -60,6 +60,28 @@ describe("user reply menu", () => {
       ["🔙 منوی اصلی"],
     ]);
   });
+  it.each([
+    [1, [["🟢 AX-1 🇸🇪"]]],
+    [2, [["🟢 AX-1 🇸🇪", "🔴 AX-2 🇸🇪"]]],
+    [3, [["🟢 AX-1 🇸🇪", "🔴 AX-2 🇸🇪"], ["🟢 AX-3 🇸🇪"]]],
+  ])("keeps %i service buttons in their own grid above buy | main menu", (count, grid) => {
+    const services = Array.from({ length: count }, (_, i) => ({
+      id: `id${String(i + 1)}`,
+      code: `AX-${String(i + 1)}`,
+      location: "Sweden",
+      flag: "🇸🇪",
+      status: i % 2 === 0 ? "active" : "expired",
+    }));
+    const laid = layoutInlineKeyboard(servicesKeyboard(services, "fa").inline_keyboard);
+    expect(laid.map((row) => row.map((b) => b.text))).toEqual([
+      ...grid,
+      ["🛒 خرید سرویس", "🔙 منوی اصلی"],
+    ]);
+    expect(laid.at(-1)?.map((b) => ("callback_data" in b ? b.callback_data : ""))).toEqual([
+      "menu:buy",
+      "menu:home",
+    ]);
+  });
   it("writes profile and wallet rows with Persian digits and a spaced colon", () => {
     const profile = messages.fa.accountBody("123", "۱ دی", 2, "۱۲٬۰۰۰ تومان", 1500, "فعال");
     expect(profile).toContain("🪪 شناسه کاربری : <code>123</code>");
