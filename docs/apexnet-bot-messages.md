@@ -10257,6 +10257,40 @@ Set APEXNET_SERVERS_JSON in Secrets. A placeholder structure is documented in .e
 [ {language === "fa" ? «🎁 دریافت پاداش» : «🎁 Claim reward»} ] → {data}
 ```
 
+#### referralRewardText()
+**File:** `src/lib/bot/referrals.ts`
+
+```
+[L192] 🎉 پاداش دعوت شما واریز شد
+[L193] یک کاربر جدید با لینک دعوت شما عضو شد :
+[L195] 💵 مبلغ پاداش : {cpMoney(rewardToman)}
+[L196] 💳 موجودی فعلی : {cpMoney(balance)}
+[L197] 👥 کل دعوت‌ها : {cpFa(total)} نفر
+[L199] 💡 با دعوت دوستان بیشتر، موجودی کیف پول خود را رایگان افزایش دهید 💙
+```
+
+#### referralRewardKeyboard()
+**File:** `src/lib/bot/referrals.ts`
+
+```
+[L203] 🎁 لینک دعوت من
+[L203] 🎁 My invite link
+[L204] 🛒 خرید سرویس
+[L204] 🛒 Buy service
+[L206] 👛 کیف پول
+[L206] 👛 Wallet
+[L207] 🔙 منوی اصلی
+[L207] 🔙 Main menu
+```
+
+**Buttons:**
+```
+[ {fa ? «🔙 منوی اصلی» : «🔙 Main menu»} ] → menu:home
+[ {KEEP_ROW}{(fa ? "👛 کیف پول" : "👛 Wallet")} ] → menu:wallet
+[ {fa ? «🛒 خرید سرویس» : «🛒 Buy service»} ] → menu:buy
+[ {KEEP_ROW}{(fa ? "🎁 لینک دعوت من" : "🎁 My invite link")} ] → menu:referrals
+```
+
 ### 4.0 src/lib/bot/sched-admin.ts
 
 #### BACK()
@@ -12295,6 +12329,10 @@ Our team is available around the clock and will reply soon.
 | referrals.ts:121 | referralList | ↩️ بازگشت | `menu:referrals` | handlers.ts:1791 |
 | referrals.ts:149 | handleReferralCallback | {language === "fa" ? «🏠 منوی اصلی» : «🏠 Main menu»} | `menu:home` | handlers.ts:1753 |
 | referrals.ts:149 | handleReferralCallback | {language === "fa" ? «🎁 دریافت پاداش» : «🎁 Claim reward»} | `{data}` | — |
+| referrals.ts:202 | referralRewardKeyboard | {fa ? «🔙 منوی اصلی» : «🔙 Main menu»} | `menu:home` | handlers.ts:1753 |
+| referrals.ts:202 | referralRewardKeyboard | {KEEP_ROW}{(fa ? "👛 کیف پول" : "👛 Wallet")} | `menu:wallet` | handlers.ts:1766 |
+| referrals.ts:202 | referralRewardKeyboard | {fa ? «🛒 خرید سرویس» : «🛒 Buy service»} | `menu:buy` | handlers.ts:1757 |
+| referrals.ts:202 | referralRewardKeyboard | {KEEP_ROW}{(fa ? "🎁 لینک دعوت من" : "🎁 My invite link")} | `menu:referrals` | handlers.ts:1791 |
 | sched-admin.ts:387 | settingsScreen | 🔐 امنیت | `admin:sec` | admin.ts:8343 |
 | sched-admin.ts:388 | settingsScreen | 💬 تنظیمات پشتیبانی | `admin:spc` | admin-permissions.ts:120 |
 | sched-admin.ts:389 | settingsScreen | 👥 مدیران | `admin:am` | admin-management.ts:233 |
@@ -12771,7 +12809,7 @@ Please try again. Contact support if the issue continues.
 ```
 👛 کیف پول
 ```
-**Used in:** `src/lib/bot/admin.ts → userDetail()`, `src/lib/bot/card-payments.ts → receivedKeyboard()`
+**Used in:** `src/lib/bot/admin.ts → userDetail()`, `src/lib/bot/card-payments.ts → receivedKeyboard()`, `src/lib/bot/referrals.ts → referralRewardKeyboard()`
 
 ```
 🧾 تراکنش‌ها
@@ -13781,7 +13819,7 @@ Please try again. Contact support if the issue continues.
 ```
 🛒 خرید سرویس
 ```
-**Used in:** `src/lib/bot/card-payments.ts → userApprovedKb()`, `src/lib/bot/commands.ts → publicCommands()`, `src/lib/bot/keyboards.ts → trialSuccessKeyboard()`, `src/lib/bot/keyboards.ts → trialUnavailableKeyboard()`, `src/lib/bot/sched-pure.ts → trialEndMessage()`
+**Used in:** `src/lib/bot/card-payments.ts → userApprovedKb()`, `src/lib/bot/commands.ts → publicCommands()`, `src/lib/bot/keyboards.ts → trialSuccessKeyboard()`, `src/lib/bot/keyboards.ts → trialUnavailableKeyboard()`, `src/lib/bot/referrals.ts → referralRewardKeyboard()`, `src/lib/bot/sched-pure.ts → trialEndMessage()`
 
 ```
 📦 سرویس‌های من
@@ -13791,7 +13829,7 @@ Please try again. Contact support if the issue continues.
 ```
 🔙 منوی اصلی
 ```
-**Used in:** `src/lib/bot/card-payments.ts → userApprovedKb()`, `src/lib/bot/card-payments.ts → userRejectedKb()`, `src/lib/bot/keyboards.ts → accountKeyboard()`, `src/lib/bot/keyboards.ts → buyUnavailableKeyboard()`, `src/lib/bot/keyboards.ts → guideKeyboard()`, `src/lib/bot/keyboards.ts → serverKeyboard()`, `src/lib/bot/keyboards.ts → servicesKeyboard()`, `src/lib/bot/keyboards.ts → walletKeyboard()`, `src/lib/bot/keyboards.ts → trialUnavailableKeyboard()`, `src/lib/bot/support-contact.ts → supportContactKeyboard()`, `src/lib/bot/support-contact.ts → supportUnavailableKeyboard()`
+**Used in:** `src/lib/bot/card-payments.ts → userApprovedKb()`, `src/lib/bot/card-payments.ts → userRejectedKb()`, `src/lib/bot/keyboards.ts → accountKeyboard()`, `src/lib/bot/keyboards.ts → buyUnavailableKeyboard()`, `src/lib/bot/keyboards.ts → guideKeyboard()`, `src/lib/bot/keyboards.ts → serverKeyboard()`, `src/lib/bot/keyboards.ts → servicesKeyboard()`, `src/lib/bot/keyboards.ts → walletKeyboard()`, `src/lib/bot/keyboards.ts → trialUnavailableKeyboard()`, `src/lib/bot/referrals.ts → referralRewardKeyboard()`, `src/lib/bot/support-contact.ts → supportContactKeyboard()`, `src/lib/bot/support-contact.ts → supportUnavailableKeyboard()`
 
 ```
 🆔 شناسه: {cpCode(user?.telegramId)}
@@ -14011,7 +14049,7 @@ Waiting for you
 ```
 🔙 Main menu
 ```
-**Used in:** `src/lib/bot/keyboards.ts → accountKeyboard()`, `src/lib/bot/keyboards.ts → buyUnavailableKeyboard()`, `src/lib/bot/keyboards.ts → guideKeyboard()`, `src/lib/bot/keyboards.ts → serverKeyboard()`, `src/lib/bot/keyboards.ts → servicesKeyboard()`, `src/lib/bot/keyboards.ts → walletKeyboard()`, `src/lib/bot/keyboards.ts → trialUnavailableKeyboard()`, `src/lib/bot/support-contact.ts → supportContactKeyboard()`, `src/lib/bot/support-contact.ts → supportUnavailableKeyboard()`
+**Used in:** `src/lib/bot/keyboards.ts → accountKeyboard()`, `src/lib/bot/keyboards.ts → buyUnavailableKeyboard()`, `src/lib/bot/keyboards.ts → guideKeyboard()`, `src/lib/bot/keyboards.ts → serverKeyboard()`, `src/lib/bot/keyboards.ts → servicesKeyboard()`, `src/lib/bot/keyboards.ts → walletKeyboard()`, `src/lib/bot/keyboards.ts → trialUnavailableKeyboard()`, `src/lib/bot/referrals.ts → referralRewardKeyboard()`, `src/lib/bot/support-contact.ts → supportContactKeyboard()`, `src/lib/bot/support-contact.ts → supportUnavailableKeyboard()`
 
 ```
 ❌ Cancel
@@ -14091,7 +14129,7 @@ Waiting for you
 ```
 🛒 Buy service
 ```
-**Used in:** `src/lib/bot/keyboards.ts → trialSuccessKeyboard()`, `src/lib/bot/keyboards.ts → trialUnavailableKeyboard()`
+**Used in:** `src/lib/bot/keyboards.ts → trialSuccessKeyboard()`, `src/lib/bot/keyboards.ts → trialUnavailableKeyboard()`, `src/lib/bot/referrals.ts → referralRewardKeyboard()`
 
 ```
 آخرین اجرا
@@ -14199,7 +14237,7 @@ Chat states (text input steps) recognised in `bot.on("message:text")` and `handl
 
 ## 8. Coverage Check
 
-Second pass: 519 message-sending calls (`ctx.reply`, `editMessageText`, `sendMessage`, `sendPhoto`, `show`, `edit`, `answerCallbackQuery`, …) were found. Every literal they send is either a messages.ts key (Section 3) or a literal inside the enclosing function (Section 4). messages.ts keys: 104. Buttons: 689. Functions with inline text: 556.
+Second pass: 519 message-sending calls (`ctx.reply`, `editMessageText`, `sendMessage`, `sendPhoto`, `show`, `edit`, `answerCallbackQuery`, …) were found. Every literal they send is either a messages.ts key (Section 3) or a literal inside the enclosing function (Section 4). messages.ts keys: 104. Buttons: 693. Functions with inline text: 558.
 
 <details><summary>All message-sending call sites</summary>
 
@@ -14693,7 +14731,7 @@ src/lib/bot/referrals.ts:157 editMessageText() in handleReferralCallback()
 src/lib/bot/referrals.ts:166 reply() in handleReferralCallback()
 src/lib/bot/referrals.ts:176 editMessageText() in handleReferralCallback()
 src/lib/bot/referrals.ts:185 reply() in handleReferralCallback()
-src/lib/bot/referrals.ts:198 sendMessage() in notifyReferralJoinReward()
+src/lib/bot/referrals.ts:229 sendMessage() in notifyReferralJoinReward()
 src/lib/bot/sched-admin.ts:382 edit() in settingsScreen()
 src/lib/bot/sched-admin.ts:437 edit() in show()
 src/lib/bot/sched-admin.ts:441 show() in schedulerCallback()

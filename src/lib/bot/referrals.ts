@@ -186,6 +186,26 @@ export async function handleReferralCallback(
   return true;
 }
 
+/** The inviter's notice once a friend joined and the reward was credited. */
+export const referralRewardText = (rewardToman: number, balance: number, total: number): string =>
+  T(
+    "🎉 پاداش دعوت شما واریز شد",
+    "یک کاربر جدید با لینک دعوت شما عضو شد :",
+    [
+      `💵 مبلغ پاداش : ${cpMoney(rewardToman)}`,
+      `💳 موجودی فعلی : ${cpMoney(balance)}`,
+      `👥 کل دعوت‌ها : ${cpFa(total)} نفر`,
+    ],
+    "💡 با دعوت دوستان بیشتر، موجودی کیف پول خود را رایگان افزایش دهید 💙",
+  );
+export const referralRewardKeyboard = (fa = true): InlineKeyboard =>
+  new InlineKeyboard()
+    .text(KEEP_ROW + (fa ? "🎁 لینک دعوت من" : "🎁 My invite link"), "menu:referrals")
+    .text(fa ? "🛒 خرید سرویس" : "🛒 Buy service", "menu:buy")
+    .row()
+    .text(KEEP_ROW + (fa ? "👛 کیف پول" : "👛 Wallet"), "menu:wallet")
+    .text(fa ? "🔙 منوی اصلی" : "🔙 Main menu", "menu:home");
+
 /** Tells the inviter that a friend joined and the reward was already credited; best-effort only. */
 export async function notifyReferralJoinReward(
   api: Api,
@@ -195,14 +215,21 @@ export async function notifyReferralJoinReward(
     const referrer = await getUserById(reward.referrerUserId);
     if (!referrer) return;
     const language = referrer.language;
-    await api.sendMessage(
-      referrer.telegramId,
-      messages[language].referralJoinRewarded(
-        formatToman(reward.rewardToman, language),
-        formatToman(reward.newBalance, language),
-      ),
-      { ...HTML, reply_markup: backKeyboard(language) },
-    );
+    const text =
+      language === "fa"
+        ? referralRewardText(
+            reward.rewardToman,
+            reward.newBalance,
+            (await referralStats(referrer.id)).total,
+          )
+        : messages[language].referralJoinRewarded(
+            formatToman(reward.rewardToman, language),
+            formatToman(reward.newBalance, language),
+          );
+    await api.sendMessage(referrer.telegramId, text, {
+      ...HTML,
+      reply_markup: referralRewardKeyboard(language === "fa"),
+    });
   } catch (error) {
     logger.error(
       {
