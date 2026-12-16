@@ -51,6 +51,19 @@ import { messages } from "./messages";
 import { adminKb, adminPage, editAdmin, truncate as truncateText, sparkline } from "./admin-ui";
 import { setChatState } from "./repository";
 import {
+  adminUserProfileKb,
+  adminUserProfileText,
+  balanceDoneKb,
+  balanceDoneText,
+  balanceNoticeKb,
+  balanceNoticeText,
+  balancePromptKb,
+  balancePromptText,
+  balanceTooHighText,
+  checkBalanceAmount,
+  type BalanceSign,
+} from "./admin-user-screens";
+import {
   SERVER_EDIT_ACTIONS,
   serverSettingsCallback,
   serverSettingsText,
@@ -850,53 +863,23 @@ async function usersList(ctx: Context, filter: string, page: number) {
 async function userDetail(ctx: Context, id: number) {
   const u = await findUser(id);
   if (!u) return edit(ctx, userNotFound(), homeOnly());
-  const [total, active, refs] = await Promise.all([
-    count("apexnet_services", (q) => q.eq("user_id", id)),
+  const [active, refs] = await Promise.all([
     count("apexnet_services", (q) => q.eq("user_id", id).eq("status", "active")),
     count("apexnet_referrals", (q) => q.eq("referrer_user_id", id)),
   ]);
   const blocked = u.status === "blocked";
   await edit(
     ctx,
-    M(
-      "👤 پروفایل کاربر",
-      "اطلاعات و وضعیت حساب کاربر.",
-      [
-        [
-          R("🆔", "شناسه تلگرام", code(u.telegramId)),
-          R("👤", "نام کاربری", u.username ? "@" + esc(u.username) : "ندارد"),
-          R("👤", "نام", payUserName(u)),
-          R("📅", "عضویت", day(u.createdAt)),
-          R(blocked ? "⚪" : "🟢", "وضعیت", blocked ? "مسدود" : "فعال"),
-        ],
-        [
-          R("📦", "سرویس‌ها", `${fa(active)} فعال از ${fa(total)}`),
-          R("👛", "موجودی کیف پول", money(u.balanceToman)),
-          R("🎁", "دعوت موفق", refs),
-        ],
-      ],
-      tip(
-        blocked
-          ? "این کاربر مسدود است."
-          : total === 0
-            ? "این کاربر هنوز سرویسی خریداری نکرده است."
-            : active === 0
-              ? "این کاربر سرویس فعالی ندارد."
-              : "این کاربر سرویس فعال دارد.",
-      ),
-    ),
-    kb(
-      [
-        ["📦 سرویس‌ها", `admin:us:${id}:0`],
-        ["👛 کیف پول", `admin:uw:${id}`],
-      ],
-      [
-        ["🧾 تراکنش‌ها", `admin:ut:${id}:0`],
-        ["🎁 دعوت‌ها", `admin:ur:${id}:0`],
-      ],
-      [["⚙️ عملیات کاربر", `admin:ua:${id}`]],
-      [back("admin:users")],
-    ),
+    adminUserProfileText({
+      telegramId: u.telegramId,
+      username: u.username ?? null,
+      balanceToman: u.balanceToman,
+      activeServices: active,
+      referrals: refs,
+      joined: day(u.createdAt),
+      blocked,
+    }),
+    adminUserProfileKb(id, blocked),
   );
 }
 const userNotFound = () =>
@@ -6780,12 +6763,8 @@ async function route(ctx: Context, data: string, adminUserId: number | null): Pr
         return edit(ctx, userNotFound(), homeOnly()).then(() => true);
       await ask(
         `admin:wamount:${u.id}:${c}`,
-        M(
-          c === "+" ? "➕ افزایش موجودی" : "➖ کاهش موجودی",
-          "مبلغ را به تومان ارسال کنید.",
-          [[R("💵", "نمونه", code("50000"))]],
-          tip("فقط عدد مثبت پذیرفته می‌شود؛ ارقام فارسی و عربی هم مجازند."),
-        ),
+        balancePromptText(c, u.telegramId, u.balanceToman),
+        balancePromptKb(u.id),
       );
       return true;
     }
@@ -8678,55 +8657,61 @@ export async function handleAdminText(ctx: Context, admin: User, text: string): 
     return true;
   }
   if ((m = state.match(/^admin:wamount:(\d+):([+-])$/))) {
-    const digits = toLatin(text).replace(/[,،٬\s]/g, "");
-    if (!/^\d{1,10}$/.test(digits) || Number(digits) <= 0) {
-      await say(
-        ctx,
-        M("⚠️ مبلغ نامعتبر است", "فقط عدد مثبت ارسال کنید.", [[R("💵", "نمونه", code("50000"))]]),
-        cancelOnly(),
-      );
-      return true;
-    }
-    const u = await findUser(Number(m[1]));
-    await done();
+    const userId = Number(m[1]);
+    const sign: BalanceSign = m[2] === "-" ? "-" : "+";
+    const u = await findUser(userId);
     if (!u) {
+      await done();
       await say(ctx, userNotFound(), homeOnly());
       return true;
     }
-    const amount = Number(digits) * (m[2] === "-" ? -1 : 1);
-    if (u.balanceToman + amount < 0) {
+    // Invalid answers keep the step open so the admin can simply send the amount again.
+    const checked = checkBalanceAmount(sign, text, u.balanceToman);
+    if (!checked.ok) {
+      await say(ctx, checked.message, balancePromptKb(u.id));
+      return true;
+    }
+    const typed = checked.amount;
+    const amount = sign === "-" ? -typed : typed;
+    // Keyed by the admin's own message, so a redelivered update cannot apply the change twice.
+    const { data: res, error } = await adminDb().rpc("apexnet_admin_adjust_wallet", {
+      p_user_id: u.id,
+      p_amount: amount,
+      p_idempotency_key: `admin-adjust:${ctx.chat?.id ?? adminId}:${ctx.msg?.message_id ?? Date.now()}`,
+      p_description: amount > 0 ? "Admin wallet credit" : "Admin wallet debit",
+    });
+    if (error) throw new Error(error.message);
+    const r = res as any;
+    if (r?.error === "insufficient_balance") {
+      const fresh = await findUser(u.id);
       await say(
         ctx,
-        M(
-          "⚠️ موجودی کافی نیست",
-          "موجودی کاربر برای این کاهش کافی نیست.",
-          [],
-          tip("مبلغ کمتری وارد کنید."),
-        ),
-        walletKb(u.id),
+        balanceTooHighText(fresh?.balanceToman ?? u.balanceToman),
+        balancePromptKb(u.id),
       );
       return true;
     }
-    const nonce = Array.from(crypto.getRandomValues(new Uint8Array(8)), (x) =>
-      x.toString(16).padStart(2, "0"),
-    ).join("");
+    await done();
+    if (r?.error === "duplicate") return true;
+    if (r?.error) {
+      await say(ctx, GENERIC_ERROR, balanceDoneKb(u.id));
+      return true;
+    }
+    await audit(adminId, "wallet_adjust", "user", String(u.id), {
+      amount,
+      before: r.before,
+      after: r.after,
+    });
+    const notified = await notify(
+      ctx,
+      u.telegramId,
+      balanceNoticeText(sign, typed, Number(r.after)),
+      balanceNoticeKb(sign),
+    );
     await say(
       ctx,
-      M(
-        "👛 تأیید اصلاح موجودی",
-        "لطفاً جزئیات عملیات را بررسی و تأیید کنید.",
-        [
-          [
-            R("👤", "کاربر", payUserName(u)),
-            R(amount > 0 ? "➕" : "➖", "نوع عملیات", amount > 0 ? "افزایش" : "کاهش"),
-            R("💵", "مبلغ", money(Math.abs(amount))),
-            R("👛", "موجودی فعلی", money(u.balanceToman)),
-            R("👛", "موجودی پس از عملیات", money(u.balanceToman + amount)),
-          ],
-        ],
-        warn("پس از تأیید، عملیات قابل بازگشت نیست."),
-      ),
-      kb([["✅ تأیید و اعمال", `admin:wok:${u.id}:${amount}:${nonce}`], CANCEL]),
+      balanceDoneText(sign, u.telegramId, typed, Number(r.after), notified),
+      balanceDoneKb(u.id),
     );
     return true;
   }

@@ -1,5 +1,8 @@
 # Roadmap
 
+## Admin user profile and balance changes (Dec 16, 2026)
+- [x] Supplied profile text and four button rows, add/deduct prompts, admin confirmations and customer notices; amount applied without a confirm step (targeted checks pass; live Telegram not exercised)
+
 ## Empty «سرویس‌های من» and unavailable «خرید سرویس» (Dec 16, 2026)
 - [x] Supplied texts, check-again | support row and the still-unavailable toast (targeted checks pass; live Telegram not exercised)
 
