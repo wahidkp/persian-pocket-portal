@@ -1,5 +1,8 @@
 # Roadmap
 
+## Admin user transactions, blocking and direct message (Dec 16, 2026)
+- [x] Profile back row, transaction grid with detail and receipt image, one-tap block/unblock with the blocked-customer notice, and the direct message steps (targeted checks pass; live Telegram not exercised)
+
 ## Admin user profile and balance changes (Dec 16, 2026)
 - [x] Supplied profile text and four button rows, add/deduct prompts, admin confirmations and customer notices; amount applied without a confirm step (targeted checks pass; live Telegram not exercised)
 

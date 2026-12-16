@@ -42,7 +42,7 @@ describe("admin user profile", () => {
     expect(text).toContain("\n🔴 وضعیت حساب : مسدود\n\n");
   });
 
-  it("lays the buttons out in four rows of two", () => {
+  it("lays the buttons out in three rows of two above a single back row", () => {
     expect(rows(adminUserProfileKb(7, false))).toEqual([
       [
         ["➕ افزایش موجودی", "admin:wadd:7:+"],
@@ -56,10 +56,7 @@ describe("admin user profile", () => {
         ["✉️ ارسال پیام", "admin:um:7"],
         ["🚫 مسدود کردن", "admin:ub:7"],
       ],
-      [
-        ["🔍 جستجوی مجدد", "admin:usearch"],
-        ["🔙 مدیریت کاربران", "admin:users"],
-      ],
+      [["🔙 بازگشت", "admin:users"]],
     ]);
   });
 

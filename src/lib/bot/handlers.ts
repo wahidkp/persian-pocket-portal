@@ -149,6 +149,15 @@ import {
 } from "./admin-permissions";
 import { handleAdminsInput } from "./admin-management";
 import { COMMAND_ACTIONS } from "./commands";
+import { blockedNoticeKb, blockedNoticeText } from "./admin-user-screens";
+
+/** A blocked customer gets this for every message and button except Support. */
+async function replyBlocked(ctx: Context): Promise<void> {
+  await ctx.reply(blockedNoticeText(String(ctx.from?.id ?? "")), {
+    parse_mode: "HTML",
+    reply_markup: blockedNoticeKb(),
+  });
+}
 
 const escapeHtml = (v: string) =>
   v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -2088,8 +2097,11 @@ export function registerBotHandlers(bot: Bot): void {
         await sendWithoutBottomKeyboard(ctx, messages.fa.languageTitle, languageKeyboard());
         return;
       }
+      if (user.status === "blocked" && !(await isAdmin(ctx.from.id))) {
+        await replyBlocked(ctx);
+        return;
+      }
       await home(ctx, String(ctx.from.id));
-      void user;
     } catch (error) {
       logger.error(
         { err: error, telegramUserId: String(ctx.from.id), operation: "start" },
@@ -2139,7 +2151,11 @@ export function registerBotHandlers(bot: Bot): void {
     }
     const admin = await isAdmin(ctx.from.id);
     if (user.status === "blocked" && !admin) {
-      await ctx.reply("⛔ حساب شما مسدود شده است. برای پیگیری با پشتیبانی تماس بگیرید.");
+      if (action === "support") {
+        await handleMenu(ctx, "support", user.id, String(ctx.from.id), languageOf(user.language));
+      } else {
+        await replyBlocked(ctx);
+      }
       return;
     }
     if (!admin && !(await userAcceptedTerms(user.id))) {
@@ -2253,7 +2269,11 @@ export function registerBotHandlers(bot: Bot): void {
     if (await forcedUsageGuard(ctx, membershipPassed)) return;
     const user = await getUser(String(ctx.from.id));
     if (user && user.status === "blocked" && !(await isAdmin(ctx.from.id))) {
-      await ctx.reply("⛔ حساب شما مسدود شده است. برای پیگیری با پشتیبانی تماس بگیرید.");
+      if (menuActionFromLabel(text) === "support") {
+        await handleMenu(ctx, "support", user.id, String(ctx.from.id), languageOf(user.language));
+      } else {
+        await replyBlocked(ctx);
+      }
       return;
     }
     if (user && !(await isAdmin(ctx.from.id)) && !(await userAcceptedTerms(user.id))) {
@@ -2491,7 +2511,11 @@ export function registerBotHandlers(bot: Bot): void {
       }
       const language = languageOf(user.language);
       if (user.status === "blocked" && !(await isAdmin(ctx.from.id))) {
-        await show(ctx, "⛔ حساب شما مسدود شده است. برای پیگیری با پشتیبانی تماس بگیرید.");
+        if (callbackData === "menu:support") {
+          await handleMenu(ctx, "support", user.id, telegramId, language);
+        } else {
+          await replyBlocked(ctx);
+        }
         return;
       }
       if (

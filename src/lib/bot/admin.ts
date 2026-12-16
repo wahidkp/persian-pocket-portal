@@ -62,6 +62,25 @@ import {
   balanceTooHighText,
   checkBalanceAmount,
   type BalanceSign,
+  USER_TX_PAGE,
+  accessChangedKb,
+  accessChangedText,
+  messagePromptKb,
+  messagePromptText,
+  messageSentKb,
+  messageSentText,
+  receiptImageCaption,
+  receiptImageKb,
+  userMessageKb,
+  userMessageText,
+  userTxDetailKb,
+  userTxDetailText,
+  userTxListKb,
+  userTxListText,
+  walletTxCode,
+  type UserTxDetail,
+  type UserTxItem,
+  type UserTxKind,
 } from "./admin-user-screens";
 import {
   SERVER_EDIT_ACTIONS,
@@ -1155,6 +1174,186 @@ async function txDetail(ctx: Context, id: string) {
       tip("برای بررسی سابقهٔ کامل، پروفایل کاربر را ببینید."),
     ),
     kb([["👤 اطلاعات کاربر", `admin:u:${t.userId}`]], [back("admin:ftx:0")]),
+  );
+}
+
+/* ---- 🧾 تراکنش‌های کاربر: card top-ups (their own rows, so rejected ones show too) merged
+ * with wallet records; the wallet deposit of an approved top-up is skipped as a duplicate. ---- */
+const USER_TX_PAYMENT_STATUSES = ["pending", "approved", "rejected"];
+const USER_TX_MAX_PAGE = 90;
+
+function walletTxKind(t: { type: string; amountToman: number }): UserTxKind {
+  if (t.type === "adjustment") return t.amountToman < 0 ? "admin_debit" : "admin_credit";
+  if (t.type === "service_purchase") return "purchase";
+  if (t.type === "service_renewal") return "renewal";
+  if (t.type === "refund") return "refund";
+  if (t.type === "referral_reward") return "referral";
+  return "deposit";
+}
+function paymentTxKind(status: string): UserTxKind {
+  if (status === "approved") return "topup_approved";
+  if (status === "rejected") return "topup_rejected";
+  return "topup_pending";
+}
+type TxService = {
+  id: string;
+  public_id: string;
+  volume_gb: number;
+  volume_gb_exact: number | string | null;
+  duration_days: number;
+};
+async function txServices(ids: string[]): Promise<Map<string, TxService>> {
+  const wanted = [...new Set(ids.filter((id) => isUuid(id)))];
+  if (wanted.length === 0) return new Map();
+  const rows: TxService[] =
+    unwrap(
+      await adminDb()
+        .from("apexnet_services")
+        .select("id, public_id, volume_gb, volume_gb_exact, duration_days")
+        .in("id", wanted),
+    ) ?? [];
+  return new Map(rows.map((row) => [row.id, row]));
+}
+
+async function userTransactions(ctx: Context, id: number, requested: number) {
+  const u = await findUser(id);
+  if (!u) return edit(ctx, userNotFound(), homeOnly());
+  const load = async (page: number) => {
+    const upto = (page + 1) * USER_TX_PAGE - 1;
+    const [pay, wal] = await Promise.all([
+      adminDb()
+        .from("apexnet_payments")
+        .select("*", { count: "exact" })
+        .eq("user_id", id)
+        .eq("method", "card")
+        .in("status", USER_TX_PAYMENT_STATUSES)
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(0, upto),
+      adminDb()
+        .from("apexnet_wallet_transactions")
+        .select("*", { count: "exact" })
+        .eq("user_id", id)
+        .not("idempotency_key", "like", "card:%")
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(0, upto),
+    ]);
+    if (pay.error) throw new Error(pay.error.message);
+    if (wal.error) throw new Error(wal.error.message);
+    return { pay, wal, total: (pay.count ?? 0) + (wal.count ?? 0) };
+  };
+  let page = Math.min(Math.max(requested, 0), USER_TX_MAX_PAGE);
+  let data = await load(page);
+  const lastPage = Math.max(0, Math.ceil(data.total / USER_TX_PAGE) - 1);
+  if (page > lastPage) {
+    page = lastPage;
+    data = await load(page);
+  }
+  const wallet = (data.wal.data ?? []).map(mapTransaction);
+  const services = await txServices(wallet.map((t) => t.referenceId ?? ""));
+  const merged: { at: number; item: UserTxItem }[] = [
+    ...(data.pay.data ?? []).map(mapPayment).map((p) => ({
+      at: p.createdAt.getTime(),
+      item: {
+        ref: `p:${p.id}`,
+        kind: paymentTxKind(p.status),
+        code: p.publicId,
+        amountToman: p.amount,
+      },
+    })),
+    ...wallet.map((t) => ({
+      at: t.createdAt.getTime(),
+      item: {
+        ref: `w:${t.id}`,
+        kind: walletTxKind(t),
+        code: services.get(t.referenceId ?? "")?.public_id ?? walletTxCode(t.id),
+        amountToman: t.amountToman,
+      },
+    })),
+  ];
+  merged.sort((x, y) => y.at - x.at);
+  const items = merged
+    .slice(page * USER_TX_PAGE, (page + 1) * USER_TX_PAGE)
+    .map((entry) => entry.item);
+  await edit(
+    ctx,
+    userTxListText(u.telegramId, data.total),
+    userTxListKb(id, items, page, data.total),
+  );
+}
+
+const userTxNotFound = () =>
+  M(
+    "ℹ️ تراکنش پیدا نشد",
+    "تراکنش مورد نظر در سیستم وجود ندارد.",
+    [],
+    tip("شناسهٔ تراکنش را بررسی کنید."),
+  );
+
+async function userTransactionDetail(ctx: Context, source: string, recordId: string) {
+  let userId: number;
+  let detail: Omit<UserTxDetail, "telegramId">;
+  let receiptPaymentId: string | null = null;
+  if (source === "p") {
+    const p = await getCardPayment(recordId);
+    if (!p) return edit(ctx, userTxNotFound(), homeOnly());
+    userId = p.userId;
+    const hasReceipt = p.receiptFileId !== null && p.receiptFileId !== "";
+    if (hasReceipt) receiptPaymentId = p.id;
+    detail = {
+      code: p.publicId,
+      typeLabel: "شارژ کیف پول (کارت به کارت)",
+      amountToman: p.amount,
+      createdAt: cpWhen(p.createdAt),
+      status:
+        p.status === "approved" ? "approved" : p.status === "rejected" ? "rejected" : "pending",
+      rejectReason: p.rejectReason,
+      hasReceipt,
+    };
+  } else {
+    const row = unwrap(
+      await adminDb()
+        .from("apexnet_wallet_transactions")
+        .select("*")
+        .eq("id", recordId)
+        .maybeSingle(),
+    );
+    if (!row) return edit(ctx, userTxNotFound(), homeOnly());
+    const t = mapTransaction(row);
+    userId = t.userId;
+    const service = (await txServices([t.referenceId ?? ""])).get(t.referenceId ?? "");
+    const plan = service
+      ? ` (${fa(Number(service.volume_gb_exact ?? service.volume_gb))} گیگابایت، ${fa(service.duration_days)} روز)`
+      : "";
+    const kind = walletTxKind(t);
+    const labels: Record<UserTxKind, string> = {
+      topup_approved: "شارژ کیف پول",
+      topup_rejected: "شارژ کیف پول",
+      topup_pending: "شارژ کیف پول",
+      deposit: "شارژ کیف پول",
+      admin_credit: "شارژ دستی ادمین",
+      admin_debit: "کسر دستی ادمین",
+      purchase: `خرید سرویس${plan}`,
+      renewal: `تمدید سرویس${plan}`,
+      refund: "بازگشت وجه",
+      referral: "پاداش دعوت دوستان",
+    };
+    detail = {
+      code: service?.public_id ?? walletTxCode(t.id),
+      typeLabel: labels[kind],
+      amountToman: t.amountToman,
+      createdAt: cpWhen(t.createdAt),
+      status: "success",
+      rejectReason: null,
+      hasReceipt: false,
+    };
+  }
+  const u = await findUser(userId);
+  await edit(
+    ctx,
+    userTxDetailText({ ...detail, telegramId: u?.telegramId ?? String(userId) }),
+    userTxDetailKb(userId, receiptPaymentId),
   );
 }
 
@@ -6609,20 +6808,32 @@ async function route(ctx: Context, data: string, adminUserId: number | null): Pr
     case "uw":
       if (!isNaN(num(b))) await userWallet(ctx, num(b));
       return true;
-    case "ut": {
-      const u = await findUser(num(b));
-      if (!u) return edit(ctx, userNotFound(), homeOnly()).then(() => true);
-      await txList(ctx, {
-        base: `admin:ut:${b}`,
-        backTo: `admin:uw:${b}`,
-        title: "🧾 تراکنش‌های کاربر",
-        desc: `فهرست تراکنش‌های ${payUserName(u)}.`,
-        page: num(c) || 0,
-        profileOf: u.id,
-        apply: (q) => q.eq("user_id", u.id),
-      });
+    case "ut":
+      if (!isNaN(num(b))) await userTransactions(ctx, num(b), num(c) || 0);
+      return true;
+    case "utd":
+      if ((b === "p" || b === "w") && isUuid(c)) await userTransactionDetail(ctx, b, c!);
+      return true;
+    case "utimg": {
+      if (!isUuid(b)) return true;
+      const p = await getCardPayment(b!);
+      const fileId = p?.receiptFileId;
+      if (p && fileId) {
+        const options = {
+          caption: receiptImageCaption(p.publicId),
+          parse_mode: "HTML" as const,
+          reply_markup: receiptImageKb(),
+        };
+        // A receipt sent as an image file cannot be shown as a photo; send it as a file instead.
+        await ctx
+          .replyWithPhoto(fileId, options)
+          .catch(() => ctx.replyWithDocument(fileId, options));
+      }
       return true;
     }
+    case "utcl":
+      await ctx.deleteMessage().catch(() => undefined);
+      return true;
     case "ur":
       if (!isNaN(num(b))) await userReferrals(ctx, num(b), num(c) || 0);
       return true;
@@ -6650,58 +6861,13 @@ async function route(ctx: Context, data: string, adminUserId: number | null): Pr
     case "um": {
       const u = await findUser(num(b));
       if (!u) return edit(ctx, userNotFound(), homeOnly()).then(() => true);
-      await ask(
-        `admin:um:${u.id}`,
-        M(
-          "✉️ ارسال پیام به کاربر",
-          `متن پیام برای ${payUserName(u)} را ارسال کنید.`,
-          [],
-          tip("پیام با عنوان «پیام از مدیریت ApexNet» ارسال می‌شود."),
-        ),
-      );
+      await ask(`admin:um:${u.id}`, messagePromptText(u.telegramId), messagePromptKb(u.id));
       return true;
     }
+    // Blocking and unblocking apply at once; the *ok actions remain for confirm buttons on
+    // already-sent messages.
     case "ub":
-    case "uub": {
-      const u = await findUser(num(b));
-      if (!u) return edit(ctx, userNotFound(), homeOnly()).then(() => true);
-      if (await isAdminId(u.telegramId)) {
-        await edit(
-          ctx,
-          M(
-            "⚠️ عملیات ممکن نیست",
-            "این عملیات برای این کاربر قابل انجام نیست.",
-            [],
-            tip("مسدودسازی مدیر سیستم امکان‌پذیر نیست."),
-          ),
-          backOnly(`admin:ua:${u.id}`),
-        );
-        return true;
-      }
-      if (a === "ub")
-        await edit(
-          ctx,
-          M(
-            "⚠️ مسدود کردن کاربر",
-            `آیا از مسدودسازی ${payUserName(u)} مطمئن هستید؟`,
-            [],
-            warn("کاربر مسدود دیگر به ربات دسترسی نخواهد داشت."),
-          ),
-          kb([["🚫 تأیید مسدودسازی", `admin:ubok:${u.id}`], CANCEL]),
-        );
-      else
-        await edit(
-          ctx,
-          M(
-            "🔓 رفع مسدودی کاربر",
-            `آیا از رفع مسدودی ${payUserName(u)} مطمئن هستید؟`,
-            [],
-            tip("کاربر دوباره به ربات دسترسی خواهد داشت."),
-          ),
-          kb([["🔓 تأیید رفع مسدودی", `admin:uubok:${u.id}`], CANCEL]),
-        );
-      return true;
-    }
+    case "uub":
     case "ubok":
     case "uubok": {
       const u = await findUser(num(b));
@@ -6715,11 +6881,12 @@ async function route(ctx: Context, data: string, adminUserId: number | null): Pr
             [],
             tip("مسدودسازی مدیر سیستم امکان‌پذیر نیست."),
           ),
-          backOnly(`admin:ua:${u.id}`),
+          backOnly(`admin:u:${u.id}`),
         );
         return true;
       }
-      const next = a === "ubok" ? "blocked" : "active";
+      const block = a === "ub" || a === "ubok";
+      const next = block ? "blocked" : "active";
       if (u.status !== next) {
         unwrap(
           await adminDb()
@@ -6728,33 +6895,16 @@ async function route(ctx: Context, data: string, adminUserId: number | null): Pr
             .eq("id", u.id)
             .select("id"),
         );
-        await audit(
-          adminId,
-          next === "blocked" ? "user_block" : "user_unblock",
-          "user",
-          String(u.id),
-        );
+        await audit(adminId, block ? "user_block" : "user_unblock", "user", String(u.id));
         await notify(
           ctx,
           u.telegramId,
-          next === "blocked"
+          block
             ? M("⚠️ حساب مسدود شد", "حساب ApexNet شما توسط مدیریت مسدود شد.")
             : M("✅ حساب فعال شد", "حساب ApexNet شما دوباره فعال شد."),
         );
       }
-      await edit(
-        ctx,
-        M("✅ عملیات انجام شد", "وضعیت کاربر بروزرسانی شد.", [
-          [
-            R(
-              next === "blocked" ? "⚪" : "🟢",
-              "وضعیت جدید",
-              next === "blocked" ? "مسدود" : "فعال",
-            ),
-          ],
-        ]),
-        userActKb({ ...u, status: next }),
-      );
+      await edit(ctx, accessChangedText(block, u.telegramId), accessChangedKb(u.id, block));
       return true;
     }
     case "wadd": {
@@ -8725,11 +8875,12 @@ export async function handleAdminText(ctx: Context, admin: User, text: string): 
     const sent = await notify(
       ctx,
       u.telegramId,
-      M("✉️ پیام از مدیریت ApexNet", esc(text.slice(0, 3500))),
+      userMessageText(text.slice(0, 3500)),
+      userMessageKb(),
     );
     if (sent) {
       await audit(adminId, "user_message", "user", String(u.id));
-      await say(ctx, M("✅ پیام ارسال شد", "پیام شما با موفقیت به کاربر رسید."), userActKb(u));
+      await say(ctx, messageSentText(u.telegramId), messageSentKb(u.id));
     } else {
       await say(
         ctx,
@@ -8739,7 +8890,7 @@ export async function handleAdminText(ctx: Context, admin: User, text: string): 
           [],
           tip("ممکن است کاربر ربات را مسدود کرده باشد."),
         ),
-        userActKb(u),
+        messageSentKb(u.id),
       );
     }
     return true;
