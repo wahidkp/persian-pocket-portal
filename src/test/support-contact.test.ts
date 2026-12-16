@@ -9,6 +9,7 @@ import {
   supportSettingsKeyboard,
   supportUnavailableKeyboard,
 } from "@/lib/bot/support-contact";
+import { messages } from "@/lib/bot/messages";
 import { appsKeyboard, buyUnavailableKeyboard, guideKeyboard } from "@/lib/bot/keyboards";
 
 const labels = (rows: InlineKeyboardButton[][]) =>
@@ -42,10 +43,21 @@ describe("support screens", () => {
       ["🔙 منوی اصلی"],
     ]);
   });
-  it("buy with nothing for sale offers support | main menu", () => {
-    expect(labels(buyUnavailableKeyboard("fa").inline_keyboard)).toEqual([
-      ["💬 پشتیبانی", "🔙 منوی اصلی"],
+  it("buy with nothing for sale offers check again | support, then main menu", () => {
+    const k = buyUnavailableKeyboard("fa").inline_keyboard;
+    expect(labels(k)).toEqual([["🔄 بررسی مجدد", "💬 پشتیبانی"], ["🔙 منوی اصلی"]]);
+    expect(layoutInlineKeyboard(k).flat()).toMatchObject([
+      { callback_data: "buy:recheck" },
+      { callback_data: "menu:support" },
+      { callback_data: "menu:home" },
     ]);
+    expect(messages.fa.buyUnavailable).toBe(
+      "🛒 <b>خرید سرویس</b>\n\nدر حال حاضر سرویس فعالی برای فروش موجود نیست\n\n💡 لطفاً دقایقی دیگر مجدداً تلاش کنید یا با پشتیبانی در ارتباط باشید",
+    );
+    expect(messages.fa.buyStillUnavailable).toBe("هنوز سرویس فعالی موجود نشده است ⏳");
+    expect(`${messages.fa.servicesTitle}\n\n${messages.fa.noServices}`).toBe(
+      "<b>📦 سرویس‌های من</b>\n\n⚠️ در حال حاضر هیچ سرویس فعالی برای حساب شما ثبت نشده است.\n\n💡 برای شروع، می‌توانید اولین اشتراک خود را خریداری کرده و بلافاصله متصل شوید.",
+    );
   });
   it("connection guide offers download apps | services, support, then main menu", () => {
     expect(labels(guideKeyboard("fa").inline_keyboard)).toEqual([

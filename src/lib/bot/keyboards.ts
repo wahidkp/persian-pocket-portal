@@ -75,12 +75,14 @@ export function backKeyboard(language: Language, callback = "menu:home") {
   return new InlineKeyboard().text(messages[language].back, callback);
 }
 
-/** Buy service with nothing for sale: support | main menu. */
+/** Buy service with nothing for sale: check again | support, then main menu. */
 export function buyUnavailableKeyboard(language: Language) {
   const fa = language === "fa";
   return new InlineKeyboard()
-    .text(KEEP_ROW + messages[language].menuSupport, "menu:support")
-    .text(fa ? "🔙 منوی اصلی" : "🔙 Main menu", "menu:home");
+    .text(KEEP_ROW + (fa ? "🔄 بررسی مجدد" : "🔄 Check again"), "buy:recheck")
+    .text(messages[language].menuSupport, "menu:support")
+    .row()
+    .text(KEEP_ROW + (fa ? "🔙 منوی اصلی" : "🔙 Main menu"), "menu:home");
 }
 
 /** Connection guide: download apps | services, support, then main menu. */

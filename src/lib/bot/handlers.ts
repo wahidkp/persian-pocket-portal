@@ -1061,6 +1061,18 @@ async function handlePurchaseCallback(
   language: Language,
 ): Promise<boolean> {
   if (await handleDiscountCallback(ctx, callbackData, userId, language)) return true;
+  if (callbackData === "buy:recheck") {
+    // Answers its own callback: a toast while nothing is for sale, otherwise step 1.
+    if ((await listSellableServers()).length === 0) {
+      await ctx
+        .answerCallbackQuery({ text: messages[language].buyStillUnavailable })
+        .catch(() => undefined);
+      return true;
+    }
+    await ctx.answerCallbackQuery().catch(() => undefined);
+    await startPurchase(ctx, userId, language);
+    return true;
+  }
   if (callbackData === "buy:cancel") {
     const draft = await getPurchaseDraft(userId);
     if (draft?.step === "processing") {
@@ -2448,6 +2460,7 @@ export function registerBotHandlers(bot: Bot): void {
       /^service:refresh:[a-f\d-]{36}$/i.test(callbackData) ||
       /^al:(rn|us|off|on):[a-f\d-]{36}$/i.test(callbackData) ||
       callbackData === "al:test" ||
+      callbackData === "buy:recheck" ||
       /^admin:am/.test(callbackData) ||
       /^sch:/.test(callbackData);
     if (!deferAnswer) await ctx.answerCallbackQuery();

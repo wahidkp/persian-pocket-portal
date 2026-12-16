@@ -181,7 +181,7 @@ const fa = {
   servicesTitle: "<b>📦 سرویس‌های من</b>",
   servicesBody: () => `برای مشاهده جزئیات روی یکی از سرویس‌ها کلیک کنید:`,
   noServices:
-    "⚠️ در حال حاضر هیچ سرویس فعالی در حساب شما ثبت نشده است.\n\n💡 برای شروع، می‌توانید اولین اشتراک خود را خریداری کرده و بلافاصله متصل شوید.",
+    "⚠️ در حال حاضر هیچ سرویس فعالی برای حساب شما ثبت نشده است.\n\n💡 برای شروع، می‌توانید اولین اشتراک خود را خریداری کرده و بلافاصله متصل شوید.",
   noServers:
     "در حال حاضر سرور قابل‌فروشی پیکربندی نشده است.\n\n⚠️ خرید تا زمان فعال‌شدن سرور و تعیین قیمت امکان‌پذیر نیست.",
   chooseServer:
@@ -312,7 +312,8 @@ const fa = {
   appsText:
     "📥 <b>دانلود برنامه‌ها</b>\n\nبرنامه مناسب سیستم‌عامل خود را از دکمه‌های زیر دریافت و نصب کنید.\n\n💡 پس از نصب، لینک یا بارکد سرویس را از بخش «سرویس‌های من» در برنامه وارد کنید.",
   buyUnavailable:
-    "🛒 <b>خرید سرویس</b>\n\n⚠️ در حال حاضر سرویس فعالی برای فروش موجود نیست.\n\n⏳ لطفاً دقایقی دیگر مجدداً تلاش کنید\n\nیا برای راهنمایی و رزرو اشتراک با پشتیبانی در ارتباط باشید.",
+    "🛒 <b>خرید سرویس</b>\n\nدر حال حاضر سرویس فعالی برای فروش موجود نیست\n\n💡 لطفاً دقایقی دیگر مجدداً تلاش کنید یا با پشتیبانی در ارتباط باشید",
+  buyStillUnavailable: "هنوز سرویس فعالی موجود نشده است ⏳",
   supportTitle: "🎫 <b>مرکز پشتیبانی</b>",
   supportBody: (openTickets: number) =>
     `در فرآیند خرید، فعال‌سازی یا اتصال سؤالی دارید؟ در کنارتان هستیم.\n\n📨 درخواست‌های فعال : ${formatCount(openTickets, "fa")}\n🟢 وضعیت پاسخگویی : آنلاین\n\n💡 نوع مشکل را از گزینه‌های زیر انتخاب کنید و شرح آن را بنویسید.`,
@@ -652,7 +653,8 @@ const en = {
   appsText:
     "📥 <b>Download apps</b>\n\nGet the app for your operating system from the buttons below.\n\n💡 After installing, add your service link or QR code from “My services” to the app.",
   buyUnavailable:
-    "🛒 <b>Buy service</b>\n\n⚠️ No service is available for sale at the moment.\n\n💬 Please try again in a few minutes\n\nor contact support for guidance and to reserve a subscription.",
+    "🛒 <b>Buy service</b>\n\nNo service is available for sale at the moment\n\n💡 Please try again in a few minutes or contact support",
+  buyStillUnavailable: "No service is available yet ⏳",
   supportTitle: "💬 Support",
   supportBody: (openTickets: number) =>
     `If you have trouble buying, connecting, or using a service, submit a request.\n\n🎫 Open requests: ${openTickets}\n🟢 Status: request submission is available\n\n💡 Describe the issue clearly for faster review.`,

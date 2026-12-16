@@ -1,5 +1,8 @@
 # Roadmap
 
+## Empty «سرویس‌های من» and unavailable «خرید سرویس» (Dec 16, 2026)
+- [x] Supplied texts, check-again | support row and the still-unavailable toast (targeted checks pass; live Telegram not exercised)
+
 ## Remove the receipt photo once an admin acts (Dec 16, 2026)
 - [x] Reject and approve replace the photo with a text-only message; back re-sends the photo (targeted checks pass; live Telegram not exercised)
 
