@@ -3346,7 +3346,7 @@ async function rejectPayment(
   });
   const delivered = u
     ? await ctx.api
-        .sendMessage(u.telegramId, userRejectedText(reason), {
+        .sendMessage(u.telegramId, userRejectedText(p, reason), {
           ...HTML,
           reply_markup: userRejectedKb(),
         })

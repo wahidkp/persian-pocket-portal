@@ -348,17 +348,18 @@ describe("requested card-payment messages", () => {
   });
 
   it("tells the customer the receipt was rejected, with the reason and three buttons", () => {
-    expect(userRejectedText("💰 مبلغ نامطابق")).toBe(
+    expect(userRejectedText(rejectPay, "💰 مبلغ نامطابق")).toBe(
       [
         "<b>❌ \u200Fرسید شما تأیید نشد</b>",
-        "\u200F📝 دلیل: 💰 مبلغ نامطابق",
-        "\u200F📌 لطفاً رسید صحیح را مجدداً ارسال کنید یا با پشتیبانی تماس بگیرید.",
-        "\u200F💙 از صبر و همراهی شما سپاسگزاریم",
+        "\u200Fمتأسفانه رسید ارسالی شما پس از بررسی تأیید نشد :",
+        "\u200F🧾 کد پیگیری : <code>AX-123</code>\n\u200F💰 مبلغ ثبت‌شده : ۱۰۰٬۰۰۰ تومان\n\u200F📝 دلیل رد : 💰 مبلغ نامطابق",
+        "\u200F💡 لطفاً رسید صحیح را دوباره ارسال کنید یا با پشتیبانی در ارتباط باشید 💙",
       ].join("\n\n"),
     );
+    expect(userRejectedText(rejectPay, "<b>x</b>")).toContain("📝 دلیل رد : &lt;b&gt;x&lt;/b&gt;");
     const expected = [
       [
-        ["💳 افزایش موجودی", "wallet:add"],
+        ["💳 ارسال مجدد رسید", "wallet:add"],
         ["💬 پشتیبانی", "menu:support"],
       ],
       [["🔙 منوی اصلی", "menu:home"]],

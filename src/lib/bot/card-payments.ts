@@ -361,16 +361,20 @@ export const adminRejectedCaption = (
     ],
     [`📝 دلیل: ${cpEsc(reason)}`, `🕒 زمان بررسی: ${cpWhen(reviewedAt)}`],
   );
-export const userRejectedText = (reason: string): string =>
+export const userRejectedText = (p: CardPayment, reason: string): string =>
   T(
     "❌ رسید شما تأیید نشد",
-    `📝 دلیل: ${cpEsc(reason)}`,
-    "📌 لطفاً رسید صحیح را مجدداً ارسال کنید یا با پشتیبانی تماس بگیرید.",
-    "💙 از صبر و همراهی شما سپاسگزاریم",
+    "متأسفانه رسید ارسالی شما پس از بررسی تأیید نشد :",
+    [
+      `🧾 کد پیگیری : ${cpCode(p.publicId)}`,
+      `💰 مبلغ ثبت‌شده : ${cpMoney(p.amount)}`,
+      `📝 دلیل رد : ${cpEsc(reason)}`,
+    ],
+    "💡 لطفاً رسید صحیح را دوباره ارسال کنید یا با پشتیبانی در ارتباط باشید 💙",
   );
 export const userRejectedKb = (): InlineKeyboard =>
   new InlineKeyboard()
-    .text(KEEP_ROW + "💳 افزایش موجودی", "wallet:add")
+    .text(KEEP_ROW + "💳 ارسال مجدد رسید", "wallet:add")
     .text("💬 پشتیبانی", "menu:support")
     .row()
     .text(KEEP_ROW + "🔙 منوی اصلی", "menu:home");

@@ -600,7 +600,7 @@ describe("wallet top-up rules", () => {
     expect(store.payment?.["reject_reason"]).toBe("🔁 رسید تکراری");
     expect(store.balance).toBe(75000);
     const notice = sent("sendMessage", "2")[0];
-    expect(String(notice?.["text"])).toContain("📝 دلیل: 🔁 رسید تکراری");
+    expect(String(notice?.["text"])).toContain("📝 دلیل رد : 🔁 رسید تکراری");
     const done = sent("editMessageText", "99")[0];
     expect(done).toMatchObject({ message_id: list, reply_markup: { inline_keyboard: [] } });
     expect(String(done?.["text"])).toContain("رسید رد شد");
@@ -623,7 +623,7 @@ describe("wallet top-up rules", () => {
     expect(store.payment?.["reject_reason"]).toBe("کارت مقصد اشتباه است");
     expect(sent("deleteMessage", "99")).toHaveLength(1);
     expect(String(sent("sendMessage", "2")[0]?.["text"])).toContain(
-      "📝 دلیل: کارت مقصد اشتباه است",
+      "📝 دلیل رد : کارت مقصد اشتباه است",
     );
     expect(sent("editMessageText", "99")[0]).toMatchObject({
       message_id: list,
