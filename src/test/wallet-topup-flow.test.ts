@@ -19,7 +19,13 @@ const store = vi.hoisted(
     failSave: boolean;
     balance: number;
     calls: { method: string; payload: Record<string, unknown> }[];
+    lastId: number;
+    media: number[];
+    reply: { ok: boolean; id: number };
   } => ({
+    lastId: 100,
+    media: [],
+    reply: { ok: true, id: 1 },
     state: null,
     payment: null,
     amount: 0,
@@ -193,10 +199,14 @@ function flow() {
     client: {
       fetch: async (): Promise<Response> => {
         return new Response(
-          JSON.stringify({
-            ok: true,
-            result: { message_id: 1, chat: { id: 2, type: "private" }, date: 1 },
-          }),
+          JSON.stringify(
+            store.reply.ok
+              ? {
+                  ok: true,
+                  result: { message_id: store.reply.id, chat: { id: 2, type: "private" }, date: 1 },
+                }
+              : { ok: false, error_code: 400, description: "Bad Request: wrong message type" },
+          ),
           { headers: { "content-type": "application/json" } },
         );
       },
@@ -222,6 +232,23 @@ function flow() {
   });
   bot.api.config.use(async (previous, method, payload, signal) => {
     store.calls.push({ method, payload: { ...payload } });
+    // A small stand-in for Telegram: media messages have no text, text messages have no caption.
+    const target = "message_id" in payload ? Number(payload.message_id) : 0;
+    const isMedia = store.media.includes(target);
+    store.reply = { ok: true, id: target };
+    if (method === "sendPhoto" || method === "sendDocument" || method === "sendMessage") {
+      store.lastId += 1;
+      store.reply = { ok: true, id: store.lastId };
+      if (method !== "sendMessage") {
+        store.media.push(store.lastId);
+      }
+    } else if (method === "editMessageText") {
+      store.reply = { ok: !isMedia, id: target };
+    } else if (method === "editMessageCaption") {
+      store.reply = { ok: isMedia, id: target };
+    } else if (method === "deleteMessage") {
+      store.media = store.media.filter((id) => id !== target);
+    }
     if (
       (method === "sendPhoto" || method === "sendDocument") &&
       "chat_id" in payload &&
@@ -269,7 +296,15 @@ function flow() {
     first_name: "Ali",
   };
   let id = 0;
+  const alertId = (): number => {
+    const alerts = store.payment?.["admin_alerts"];
+    const first: unknown = Array.isArray(alerts) ? alerts[0] : undefined;
+    return typeof first === "object" && first !== null && "message_id" in first
+      ? Number(first.message_id)
+      : 1;
+  };
   return {
+    alertId,
     tap: async (data: string): Promise<void> =>
       bot.handleUpdate({
         update_id: ++id,
@@ -279,7 +314,7 @@ function flow() {
           from: data.startsWith("admin:") ? { ...from, id: 99 } : from,
           chat_instance: "c",
           message: {
-            message_id: 1,
+            message_id: data.startsWith("admin:") ? alertId() : 1,
             date: 1,
             chat: data.startsWith("admin:") ? { ...chat, id: 99 } : chat,
             text: "x",
@@ -350,6 +385,9 @@ describe("wallet top-up rules", () => {
     store.failSave = false;
     store.balance = 75000;
     store.calls = [];
+    store.lastId = 100;
+    store.media = [];
+    store.reply = { ok: true, id: 1 };
   });
   afterEach(() => {
     vi.useRealTimers();
@@ -489,27 +527,6 @@ describe("wallet top-up rules", () => {
       document: "receipt-document",
     });
   });
-  it("approval credits 100,000 toman once, updates the alert and notifies the user", async () => {
-    const bot = flow();
-    await bot.tap("cpay:card:100000");
-    await bot.tap("cpay:rcpt:11111111-1111-4111-8111-111111111111");
-    await bot.photo();
-    store.calls = [];
-    await bot.tap("admin:payokc:11111111-1111-4111-8111-111111111111");
-    expect(store.balance).toBe(175000);
-    expect(store.payment?.["status"]).toBe("approved");
-    expect(store.calls.find((call) => call.method === "sendMessage")?.payload["chat_id"]).toBe("2");
-    expect(store.calls.find((call) => call.method === "editMessageCaption")?.payload).toMatchObject(
-      {
-        chat_id: "99",
-        message_id: 1,
-        reply_markup: { inline_keyboard: [] },
-      },
-    );
-    await bot.tap("admin:payokc:11111111-1111-4111-8111-111111111111");
-    expect(store.balance).toBe(175000);
-    expect(store.calls.filter((call) => call.method === "sendMessage")).toHaveLength(1);
-  });
   const PAYMENT = "11111111-1111-4111-8111-111111111111";
   const submitted = async (): Promise<ReturnType<typeof flow>> => {
     const bot = flow();
@@ -519,15 +536,38 @@ describe("wallet top-up rules", () => {
     store.calls = [];
     return bot;
   };
-  const captions = (): Record<string, unknown>[] =>
-    store.calls.filter((call) => call.method === "editMessageCaption").map((call) => call.payload);
-  it("tapping reject asks for a reason on the alert and rejects nothing yet", async () => {
+  const sent = (method: string, chat: string): Record<string, unknown>[] =>
+    store.calls
+      .filter((call) => call.method === method && String(call.payload["chat_id"]) === chat)
+      .map((call) => call.payload);
+  it("approval credits 100,000 toman once, removes the receipt photo and notifies the user", async () => {
     const bot = await submitted();
+    const photo = bot.alertId();
+    await bot.tap(`admin:payokc:${PAYMENT}`);
+    expect(store.balance).toBe(175000);
+    expect(store.payment?.["status"]).toBe("approved");
+    expect(sent("sendMessage", "2")).toHaveLength(1);
+    expect(sent("deleteMessage", "99")[0]).toMatchObject({ message_id: photo });
+    const result = sent("sendMessage", "99")[0];
+    expect(String(result?.["text"])).toContain("رسید تأیید شد");
+    expect(String(result?.["text"])).toContain("👤 وضعیت: تأیید شده");
+    expect(result?.["reply_markup"]).toBeUndefined();
+    expect(store.media).toEqual([]);
+    await bot.tap(`admin:payokc:${PAYMENT}`);
+    expect(store.balance).toBe(175000);
+    expect(sent("sendMessage", "2")).toHaveLength(1);
+  });
+  it("tapping reject replaces the photo with a text reason list and rejects nothing yet", async () => {
+    const bot = await submitted();
+    const photo = bot.alertId();
     await bot.tap(`admin:payno:${PAYMENT}`);
     expect(store.payment?.["status"]).toBe("pending");
-    expect(store.calls.some((call) => call.method === "sendMessage")).toBe(false);
-    const asked = captions()[0];
-    expect(String(asked?.["caption"])).toContain("دلیل رد رسید را انتخاب کنید:");
+    expect(sent("sendMessage", "2")).toHaveLength(0);
+    expect(sent("deleteMessage", "99")[0]).toMatchObject({ message_id: photo });
+    expect(store.media).toEqual([]);
+    expect(bot.alertId()).not.toBe(photo);
+    const asked = sent("sendMessage", "99")[0];
+    expect(String(asked?.["text"])).toContain("دلیل رد رسید را انتخاب کنید:");
     const markup = JSON.stringify(asked?.["reply_markup"]);
     for (const code of ["inv", "img", "dup", "amt", "date"]) {
       expect(markup).toContain(`admin:payrj:${PAYMENT}:${code}`);
@@ -535,57 +575,58 @@ describe("wallet top-up rules", () => {
     expect(markup).toContain(`admin:payrjc:${PAYMENT}`);
     expect(markup).toContain(`admin:payrjb:${PAYMENT}`);
   });
-  it("back from the reason list restores the original alert with approve and reject", async () => {
+  it("back from the reason list deletes it and sends the receipt photo again", async () => {
     const bot = await submitted();
     await bot.tap(`admin:payno:${PAYMENT}`);
+    const list = bot.alertId();
     store.calls = [];
     await bot.tap(`admin:payrjb:${PAYMENT}`);
     expect(store.payment?.["status"]).toBe("pending");
-    const restored = captions()[0];
+    expect(sent("deleteMessage", "99")[0]).toMatchObject({ message_id: list });
+    const restored = sent("sendPhoto", "99")[0];
+    expect(restored?.["photo"]).toBe("receipt");
     expect(String(restored?.["caption"])).toContain("رسید جدید");
     expect(JSON.stringify(restored?.["reply_markup"])).toContain(`admin:payokc:${PAYMENT}`);
     expect(JSON.stringify(restored?.["reply_markup"])).toContain(`admin:payno:${PAYMENT}`);
+    expect(store.media).toEqual([bot.alertId()]);
   });
-  it("a preset reason rejects at once with its label, without crediting the wallet", async () => {
+  it("a preset reason rejects at once on the text message, without crediting the wallet", async () => {
     const bot = await submitted();
     await bot.tap(`admin:payno:${PAYMENT}`);
+    const list = bot.alertId();
     store.calls = [];
     await bot.tap(`admin:payrj:${PAYMENT}:dup`);
     expect(store.payment?.["status"]).toBe("rejected");
     expect(store.payment?.["reject_reason"]).toBe("🔁 رسید تکراری");
     expect(store.balance).toBe(75000);
-    const notice = store.calls.find((call) => call.method === "sendMessage")?.payload;
-    expect(notice?.["chat_id"]).toBe("2");
+    const notice = sent("sendMessage", "2")[0];
     expect(String(notice?.["text"])).toContain("📝 دلیل: 🔁 رسید تکراری");
-    const done = captions()[0];
-    expect(done).toMatchObject({
-      chat_id: "99",
-      message_id: 1,
-      reply_markup: { inline_keyboard: [] },
-    });
-    expect(String(done?.["caption"])).toContain("رسید رد شد");
+    const done = sent("editMessageText", "99")[0];
+    expect(done).toMatchObject({ message_id: list, reply_markup: { inline_keyboard: [] } });
+    expect(String(done?.["text"])).toContain("رسید رد شد");
+    expect(sent("sendMessage", "99")).toHaveLength(0);
     await bot.tap(`admin:payokc:${PAYMENT}`);
     expect(store.balance).toBe(75000);
     expect(store.payment?.["status"]).toBe("rejected");
   });
-  it("a typed custom reason rejects the receipt on the original alert", async () => {
+  it("a typed custom reason rejects the receipt on the text message", async () => {
     const bot = await submitted();
     await bot.tap(`admin:payno:${PAYMENT}`);
+    const list = bot.alertId();
     await bot.tap(`admin:payrjc:${PAYMENT}`);
-    expect(store.state).toBe(`admin:payrjc:${PAYMENT}:1`);
+    expect(store.state).toBe(`admin:payrjc:${PAYMENT}:${list}`);
     expect(store.payment?.["status"]).toBe("pending");
     store.calls = [];
     await bot.adminSay("کارت مقصد اشتباه است");
     expect(store.state).toBeNull();
     expect(store.payment?.["status"]).toBe("rejected");
     expect(store.payment?.["reject_reason"]).toBe("کارت مقصد اشتباه است");
-    expect(store.calls.some((call) => call.method === "deleteMessage")).toBe(true);
-    const notice = store.calls.find((call) => call.method === "sendMessage")?.payload;
-    expect(notice?.["chat_id"]).toBe("2");
-    expect(String(notice?.["text"])).toContain("📝 دلیل: کارت مقصد اشتباه است");
-    expect(captions()[0]).toMatchObject({
-      chat_id: "99",
-      message_id: 1,
+    expect(sent("deleteMessage", "99")).toHaveLength(1);
+    expect(String(sent("sendMessage", "2")[0]?.["text"])).toContain(
+      "📝 دلیل: کارت مقصد اشتباه است",
+    );
+    expect(sent("editMessageText", "99")[0]).toMatchObject({
+      message_id: list,
       reply_markup: { inline_keyboard: [] },
     });
     expect(store.balance).toBe(75000);
@@ -598,7 +639,10 @@ describe("wallet top-up rules", () => {
     await bot.tap(`admin:payno:${PAYMENT}`);
     expect(store.state).toBeNull();
     expect(store.payment?.["status"]).toBe("pending");
-    expect(String(captions()[0]?.["caption"])).toContain("دلیل رد رسید را انتخاب کنید:");
+    expect(String(sent("editMessageText", "99")[0]?.["text"])).toContain(
+      "دلیل رد رسید را انتخاب کنید:",
+    );
+    expect(sent("deleteMessage", "99")).toHaveLength(0);
   });
   it("a custom reason over 200 characters is refused and the receipt stays pending", async () => {
     const bot = await submitted();
@@ -606,6 +650,6 @@ describe("wallet top-up rules", () => {
     await bot.tap(`admin:payrjc:${PAYMENT}`);
     await bot.adminSay("ا".repeat(201));
     expect(store.payment?.["status"]).toBe("pending");
-    expect(store.state).toBe(`admin:payrjc:${PAYMENT}:1`);
+    expect(store.state).toBe(`admin:payrjc:${PAYMENT}:${bot.alertId()}`);
   });
 });

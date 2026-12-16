@@ -20,6 +20,7 @@ import {
   receivedText,
   userApprovedText,
   userApprovedKb,
+  adminApprovedCaption,
   adminRejectedCaption,
   rejectCustomKb,
   rejectCustomText,
@@ -330,6 +331,19 @@ describe("requested card-payment messages", () => {
     );
     expect(adminRejectedCaption(rejectPay, user, "<b>x</b>", at)).toContain(
       "📝 دلیل: &lt;b&gt;x&lt;/b&gt;",
+    );
+  });
+
+  it("shows the approved result without the photo, with status and review time", () => {
+    const user = { telegramId: "123456789" } as User;
+    const at = new Date("2026-12-15T10:20:00Z");
+    expect(adminApprovedCaption(rejectPay, user, at)).toBe(
+      [
+        "<b>✅ \u200Fرسید تأیید شد</b>",
+        "\u200F🧾 این تراکنش توسط ادمین تأیید و شارژ شد.",
+        "\u200F🆔 شناسه: <code>123456789</code>\n\u200F💰 مبلغ: ۱۰۰٬۰۰۰ تومان\n\u200F🧾 کد پیگیری: <code>AX-123</code>",
+        `\u200F👤 وضعیت: تأیید شده\n\u200F🕒 زمان بررسی: ${cpWhen(at)}`,
+      ].join("\n\n"),
     );
   });
 

@@ -328,6 +328,22 @@ export const rejectCustomText = (): string =>
   T("✍️ دلیل دلخواه را وارد کنید:", "متن دلیل را در یک پیام بنویسید.");
 export const rejectCustomKb = (p: CardPayment): InlineKeyboard =>
   new InlineKeyboard().text(KEEP_ROW + "🔙 بازگشت", `admin:payno:${p.id}`);
+/** The receipt alert's text once the receipt has been approved and credited. */
+export const adminApprovedCaption = (
+  p: CardPayment,
+  user: User | null,
+  reviewedAt: Date | string,
+): string =>
+  T(
+    "✅ رسید تأیید شد",
+    "🧾 این تراکنش توسط ادمین تأیید و شارژ شد.",
+    [
+      `🆔 شناسه: ${cpCode(user?.telegramId)}`,
+      `💰 مبلغ: ${cpMoney(p.amount)}`,
+      `🧾 کد پیگیری: ${cpCode(p.publicId)}`,
+    ],
+    ["👤 وضعیت: تأیید شده", `🕒 زمان بررسی: ${cpWhen(reviewedAt)}`],
+  );
 /** The receipt alert's caption once the receipt has been rejected. */
 export const adminRejectedCaption = (
   p: CardPayment,

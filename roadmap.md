@@ -1,5 +1,8 @@
 # Roadmap
 
+## Remove the receipt photo once an admin acts (Dec 16, 2026)
+- [x] Reject and approve replace the photo with a text-only message; back re-sends the photo (targeted checks pass; live Telegram not exercised)
+
 ## Receipt rejection steps on the admin alert (Dec 15, 2026)
 - [x] Reason list, custom reason, rejected caption and customer notice with the supplied texts and buttons (targeted checks pass; live Telegram not exercised)
 

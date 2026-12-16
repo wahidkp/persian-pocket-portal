@@ -117,6 +117,7 @@ import {
   T as CT,
   adminAlertCaption,
   adminAlertKeyboard,
+  adminApprovedCaption,
   cpCode,
   cpWhen,
   expireStaleCardPayments,
@@ -3067,23 +3068,93 @@ async function alreadyHandled(ctx: Context, p: CardPayment) {
     kb([["🧾 جزئیات پرداخت", `admin:pay:${p.id}`]], [back("admin:fpay:0")]),
   );
 }
-async function editAlerts(ctx: Context, p: CardPayment, caption: string) {
-  // Alerts are receipt photos with a caption; older alerts were plain text messages.
-  for (const a of p.adminAlerts) {
+type AlertRef = { chat_id: string; message_id: number };
+/**
+ * Shows a receipt alert as a text-only message and returns the id of the message now holding it.
+ * Telegram cannot turn a photo into text, so a photo alert is deleted and a new message is sent.
+ */
+async function alertAsText(
+  ctx: Context,
+  chatId: number | string,
+  messageId: number,
+  text: string,
+  keyboard?: InlineKeyboard,
+): Promise<number> {
+  const markup = keyboard ?? { inline_keyboard: [] };
+  try {
+    await ctx.api.editMessageText(chatId, messageId, text, {
+      parse_mode: "HTML",
+      reply_markup: markup,
+    });
+    return messageId;
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("message is not modified")) {
+      return messageId;
+    }
+  }
+  const deleted = await ctx.api.deleteMessage(chatId, messageId).then(
+    () => true,
+    () => false,
+  );
+  if (!deleted) {
+    // Too old to delete: keep the alert usable by rewriting its caption in place.
     await ctx.api
-      .editMessageCaption(a.chat_id, a.message_id, {
-        caption,
+      .editMessageCaption(chatId, messageId, {
+        caption: text,
         parse_mode: "HTML",
-        reply_markup: { inline_keyboard: [] },
+        reply_markup: markup,
       })
-      .catch(() =>
-        ctx.api
-          .editMessageText(a.chat_id, a.message_id, caption, {
-            parse_mode: "HTML",
-            reply_markup: { inline_keyboard: [] },
-          })
-          .catch(() => undefined),
-      );
+      .catch(() => undefined);
+    return messageId;
+  }
+  const sent = await ctx.api
+    .sendMessage(chatId, text, {
+      parse_mode: "HTML",
+      ...(keyboard === undefined ? {} : { reply_markup: keyboard }),
+    })
+    .catch(() => undefined);
+  return sent?.message_id ?? messageId;
+}
+async function saveAlerts(paymentId: string, alerts: AlertRef[]): Promise<void> {
+  await adminDb()
+    .from("apexnet_payments")
+    .update({ admin_alerts: alerts } as any)
+    .eq("id", paymentId);
+}
+/** Points the stored alert of one chat at the message that replaced it. */
+async function moveAlert(
+  paymentId: string,
+  chatId: string,
+  from: number,
+  to: number,
+): Promise<void> {
+  if (from === to) {
+    return;
+  }
+  const fresh = await getCardPayment(paymentId);
+  if (fresh === null) {
+    return;
+  }
+  await saveAlerts(
+    paymentId,
+    fresh.adminAlerts.map((alert) =>
+      alert.chat_id === chatId && alert.message_id === from
+        ? { chat_id: chatId, message_id: to }
+        : alert,
+    ),
+  );
+}
+/** Closes every admin's receipt alert as a text-only result without buttons or photo. */
+async function editAlerts(ctx: Context, p: CardPayment, text: string) {
+  const alerts: AlertRef[] = [];
+  let moved = false;
+  for (const a of p.adminAlerts) {
+    const id = await alertAsText(ctx, a.chat_id, a.message_id, text);
+    moved = moved || id !== a.message_id;
+    alerts.push({ chat_id: a.chat_id, message_id: id });
+  }
+  if (moved) {
+    await saveAlerts(p.id, alerts);
   }
 }
 async function paymentDetail(ctx: Context, id: string) {
@@ -3205,8 +3276,11 @@ async function approvePayment(ctx: Context, id: string, adminId: string) {
       ? tip("این عملیات در لاگ ثبت می‌شود.")
       : warn("پرداخت ثبت شد ولی پیام به کاربر نرسید؛ موجودی او بدون مشکل شارژ شد."),
   );
-  await editAlerts(ctx, p, text);
-  if (!p.adminAlerts.some((a) => a.message_id === (ctx.callbackQuery?.message as any)?.message_id))
+  const fromAlert = p.adminAlerts.some(
+    (a) => a.message_id === (ctx.callbackQuery?.message as any)?.message_id,
+  );
+  await editAlerts(ctx, p, adminApprovedCaption(p, u, p.reviewedAt ?? new Date()));
+  if (!fromAlert)
     await edit(
       ctx,
       text,
@@ -3293,10 +3367,10 @@ async function rejectPayment(
     ],
     delivered ? tip("دلیل برای کاربر ارسال شد.") : warn("پرداخت رد شد ولی پیام به کاربر نرسید."),
   );
-  await editAlerts(ctx, p, adminRejectedCaption(p, u, reason, p.reviewedAt ?? now));
   const fromAlert =
     onAlert ||
     p.adminAlerts.some((a) => a.message_id === (ctx.callbackQuery?.message as any)?.message_id);
+  await editAlerts(ctx, p, adminRejectedCaption(p, u, reason, p.reviewedAt ?? now));
   if (!fromAlert)
     await edit(
       ctx,
@@ -3493,13 +3567,15 @@ async function cardRoute(
             alert.message_id === message.message_id && alert.chat_id === String(message.chat.id),
         )
       ) {
-        await editAlertMessage(
+        // The receipt photo is removed: the reason list is a text-only message.
+        const shown = await alertAsText(
           ctx,
           message.chat.id,
           message.message_id,
           rejectReasonText(),
           rejectReasonKb(p),
         );
+        await moveAlert(p.id, String(message.chat.id), message.message_id, shown);
         return true;
       }
       await edit(
@@ -3541,13 +3617,28 @@ async function cardRoute(
       }
       const u = await findUser(p.userId);
       if (!u) return edit(ctx, GENERIC_ERROR, homeOnly()).then(() => true);
-      await editAlertMessage(
-        ctx,
-        message.chat.id,
-        message.message_id,
-        adminAlertCaption(p, u, null),
-        adminAlertKeyboard(p),
-      );
+      const fileId = p.receiptFileId;
+      if (fileId === null) {
+        await editAlertMessage(
+          ctx,
+          message.chat.id,
+          message.message_id,
+          adminAlertCaption(p, u, null),
+          adminAlertKeyboard(p),
+        );
+        return true;
+      }
+      // Text cannot become a photo again: drop the reason list and send the receipt anew.
+      await ctx.api.deleteMessage(message.chat.id, message.message_id).catch(() => undefined);
+      const options = {
+        caption: adminAlertCaption(p, u, null),
+        parse_mode: "HTML" as const,
+        reply_markup: adminAlertKeyboard(p),
+      };
+      const sent = await ctx.api
+        .sendPhoto(message.chat.id, fileId, options)
+        .catch(() => ctx.api.sendDocument(message.chat.id, fileId, options));
+      await moveAlert(p.id, String(message.chat.id), message.message_id, sent.message_id);
       return true;
     }
     case "payrjc": {
@@ -3561,14 +3652,15 @@ async function cardRoute(
         await alreadyHandled(ctx, p);
         return true;
       }
-      await setChatState(adminUserId, `admin:payrjc:${p.id}:${message.message_id}`);
-      await editAlertMessage(
+      const shown = await alertAsText(
         ctx,
         message.chat.id,
         message.message_id,
         rejectCustomText(),
         rejectCustomKb(p),
       );
+      await moveAlert(p.id, String(message.chat.id), message.message_id, shown);
+      await setChatState(adminUserId, `admin:payrjc:${p.id}:${shown}`);
       return true;
     }
     case "paynor": {
